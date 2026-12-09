@@ -5,7 +5,6 @@ export default function AuditPage({ slug }) {
   const normalizedSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, '');
   const entry = AUDITS[normalizedSlug];
 
-  // Fallback: falls noch kein Eintrag in AUDITS steht, aber /audits/<slug>.mp4 abgelegt wurde
   const fallbackCompany = normalizedSlug
     .split('-')
     .filter(Boolean)
@@ -15,13 +14,20 @@ export default function AuditPage({ slug }) {
   const audit = entry || {
     firstName: 'there',
     companyName: fallbackCompany || 'your team',
+    lang: 'en',
     videoSrc: `/audits/${normalizedSlug}.mp4`,
     posterSrc: '',
-    calLink: 'https://cal.com/dein-handle/15min?embed=true',
+    calLink: 'https://cal.com/dein-handle/15min?embed=true&theme=dark',
   };
 
+  const isGerman = audit.lang === 'de';
+
   useEffect(() => {
-    document.title = `VELTOR | Walkthrough for ${audit.companyName}`;
+    document.documentElement.lang = isGerman ? 'de' : 'en';
+    document.title = isGerman
+      ? `VELTOR | 45-Sekunden-Walkthrough für ${audit.companyName}`
+      : `VELTOR | 45-Second Walkthrough for ${audit.companyName}`;
+
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
       metaRobots = document.createElement('meta');
@@ -29,13 +35,12 @@ export default function AuditPage({ slug }) {
       document.head.appendChild(metaRobots);
     }
     metaRobots.content = 'noindex, nofollow';
-  }, [audit.companyName]);
+  }, [audit.companyName, isGerman]);
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-white px-4 py-10 sm:py-14">
-      <div className="max-w-3xl mx-auto">
-        {/* VELTOR-Logo ohne Navigation */}
-        <header className="mb-10 flex items-center justify-between">
+    <div className="min-h-screen bg-[#0B0F17] text-white px-4 py-8 sm:py-12">
+      <div className="max-w-5xl mx-auto">
+        <header className="mb-8 flex items-center justify-between">
           <a
             href="/"
             className="inline-flex items-center gap-2.5 text-lg font-black tracking-[0.18em] text-white"
@@ -52,16 +57,28 @@ export default function AuditPage({ slug }) {
         </header>
 
         <main>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-6 leading-snug">
-            Hi {audit.firstName}, hier ist der 45-Sekunden-Walkthrough für{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
-              {audit.companyName}
-            </span>
-            :
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-6 leading-snug max-w-3xl">
+            {isGerman ? (
+              <>
+                Hi {audit.firstName}, hier ist der 45-Sekunden-Walkthrough für{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
+                  {audit.companyName}
+                </span>
+                :
+              </>
+            ) : (
+              <>
+                Hi {audit.firstName}, here is the 45-second walkthrough for{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
+                  {audit.companyName}
+                </span>
+                :
+              </>
+            )}
           </h1>
 
           {/* 45s Video-Player */}
-          <div className="rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-800 shadow-2xl mb-10">
+          <div className="max-w-3xl rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-800 shadow-2xl mb-10">
             <video
               controls
               playsInline
@@ -72,13 +89,13 @@ export default function AuditPage({ slug }) {
             />
           </div>
 
-          {/* Cal.com Inline-Embed (15-Minuten-Slot, lazy) */}
-          <div className="rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-800 shadow-2xl">
+          {/* Cal.com Inline-Embed */}
+          <div className="rounded-2xl overflow-hidden bg-[#111315] border border-slate-800 shadow-2xl">
             <iframe
               src={audit.calLink}
               title={`15-Minute Call with VELTOR — ${audit.companyName}`}
               loading="lazy"
-              className="w-full min-h-[640px] border-0"
+              className="w-full h-[680px] border-0"
             />
           </div>
         </main>
