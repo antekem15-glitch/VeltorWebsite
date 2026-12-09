@@ -17,7 +17,7 @@ export default function AuditPage({ slug }) {
     lang: 'en',
     videoSrc: `/audits/${normalizedSlug}.mp4`,
     posterSrc: '',
-    calLink: 'https://cal.com/dein-handle/15min?embed=true&theme=dark',
+    calLink: 'https://cal.com/veltorcore/15min',
   };
 
   const isGerman = audit.lang === 'de';
@@ -25,8 +25,8 @@ export default function AuditPage({ slug }) {
   useEffect(() => {
     document.documentElement.lang = isGerman ? 'de' : 'en';
     document.title = isGerman
-      ? `VELTOR | 45-Sekunden-Walkthrough für ${audit.companyName}`
-      : `VELTOR | 45-Second Walkthrough for ${audit.companyName}`;
+      ? `VELTOR | Walkthrough für ${audit.companyName}`
+      : `VELTOR | Walkthrough for ${audit.companyName}`;
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
@@ -60,7 +60,7 @@ export default function AuditPage({ slug }) {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-6 leading-snug max-w-3xl">
             {isGerman ? (
               <>
-                Hi {audit.firstName}, hier ist der 45-Sekunden-Walkthrough für{' '}
+                Hi {audit.firstName}, hier ist ein kurzer Walkthrough für{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
                   {audit.companyName}
                 </span>
@@ -68,7 +68,7 @@ export default function AuditPage({ slug }) {
               </>
             ) : (
               <>
-                Hi {audit.firstName}, here is the 45-second walkthrough for{' '}
+                Hi {audit.firstName}, here is your quick walkthrough for{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
                   {audit.companyName}
                 </span>
