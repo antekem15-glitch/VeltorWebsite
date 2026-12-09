@@ -95,7 +95,7 @@ export default function AuditPage({ slug }) {
               src={audit.calLink}
               title={`15-Minute Call with VELTOR — ${audit.companyName}`}
               loading="lazy"
-              className="w-full h-[680px] border-0"
+              className="w-full h-[720px] border-0"
             />
           </div>
         </main>
