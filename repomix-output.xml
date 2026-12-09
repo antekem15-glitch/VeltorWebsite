@@ -47,6 +47,7 @@ src/
   assets/
     hero.png
   components/
+    AuditPage.jsx
     CookieBanner.jsx
     HeroAuthority.jsx
     LeadQualifierFunnel.jsx
@@ -55,6 +56,8 @@ src/
     PricingMatrix.jsx
     ProblemSpeedLeak.jsx
     SolutionPillars.jsx
+  data/
+    audits.js
   i18n/
     veltorContent.js
   App.css
@@ -72,6 +75,26 @@ vite.config.js
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="src/data/audits.js">
+export const AUDITS = {
+  demo: {
+    firstName: 'Alex',
+    companyName: 'Apex Roofing Ltd',
+    videoSrc: '/audits/demo.mp4',
+    posterSrc: '',
+    calLink: 'https://cal.com/veltorcore/15min',
+  },
+  // Beispiel für einen echten Lead:
+  // 'firma-xy': {
+  //   firstName: 'Max',
+  //   companyName: 'Firma XY GmbH',
+  //   videoSrc: '/audits/firma-xy.mp4',
+  //   posterSrc: '/audits/firma-xy.jpg',
+  //   calLink: 'https://cal.com/dein-handle/15min?embed=true',
+  // },
+};
+</file>
 
 <file path="src/App.css">
 .counter {
@@ -343,22 +366,6 @@ The React Compiler is not enabled on this template because of its impact on dev 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
 </file>
 
-<file path="vercel.json">
-{
-  "headers": [
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    }
-  ]
-}
-</file>
-
 <file path="public/favicon.svg">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <defs>
@@ -485,6 +492,25 @@ div[id="funnel"] {
 :focus-visible {
   outline: 2px solid #38bdf8;
   outline-offset: 2px;
+}
+</file>
+
+<file path="vercel.json">
+{
+  "rewrites": [
+    { "source": "/audit/:slug", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }
 </file>
 
@@ -2254,6 +2280,115 @@ export const CONTENT = {
 };
 </file>
 
+<file path="src/components/AuditPage.jsx">
+import React, { useEffect } from 'react';
+import { AUDITS } from '../data/audits';
+
+export default function AuditPage({ slug }) {
+  const normalizedSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const entry = AUDITS[normalizedSlug];
+
+  const fallbackCompany = normalizedSlug
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+  const audit = entry || {
+    firstName: 'there',
+    companyName: fallbackCompany || 'your team',
+    lang: 'en',
+    videoSrc: `/audits/${normalizedSlug}.mp4`,
+    posterSrc: '',
+    calLink: 'https://cal.com/veltorcore/15min',
+  };
+
+  const isGerman = audit.lang === 'de';
+
+  useEffect(() => {
+    document.documentElement.lang = isGerman ? 'de' : 'en';
+    document.title = isGerman
+      ? `VELTOR | Walkthrough für ${audit.companyName}`
+      : `VELTOR | Walkthrough for ${audit.companyName}`;
+
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement('meta');
+      metaRobots.name = 'robots';
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.content = 'noindex, nofollow';
+  }, [audit.companyName, isGerman]);
+
+  return (
+    <div className="min-h-screen bg-[#0B0F17] text-white px-4 py-8 sm:py-12">
+      <div className="max-w-5xl mx-auto">
+        <header className="mb-8 flex items-center justify-between">
+          <a
+            href="/"
+            className="inline-flex items-center gap-2.5 text-lg font-black tracking-[0.18em] text-white"
+            aria-label="VELTOR Home"
+          >
+            <img
+              src="/favicon.svg"
+              alt=""
+              aria-hidden="true"
+              className="w-7 h-7 object-contain"
+            />
+            <span>VELTOR</span>
+          </a>
+        </header>
+
+        <main>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-6 leading-snug max-w-3xl">
+            {isGerman ? (
+              <>
+                Hi {audit.firstName}, hier ist ein kurzer Walkthrough für{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
+                  {audit.companyName}
+                </span>
+                :
+              </>
+            ) : (
+              <>
+                Hi {audit.firstName}, here is your quick walkthrough for{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-400">
+                  {audit.companyName}
+                </span>
+                :
+              </>
+            )}
+          </h1>
+
+          {/* 45s Video-Player */}
+          <div className="max-w-3xl rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-800 shadow-2xl mb-10">
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster={audit.posterSrc || undefined}
+              src={audit.videoSrc}
+              className="w-full aspect-video bg-black"
+            />
+          </div>
+
+          {/* Cal.com Inline-Embed */}
+          <div className="rounded-2xl overflow-hidden bg-[#111315] border border-slate-800 shadow-2xl">
+            <iframe
+              src={audit.calLink}
+              title={`15-Minute Call with VELTOR — ${audit.companyName}`}
+              loading="lazy"
+              scrolling="no"
+              className="w-full h-[720px] border-0 overflow-hidden"
+            />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+</file>
+
 <file path="src/components/LegalFooter.jsx">
 import React, { useState, useEffect } from 'react';
 
@@ -2503,6 +2638,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import HeroAuthority from './components/HeroAuthority';
 import CookieBanner from './components/CookieBanner';
 import { CONTENT, JURISDICTIONS } from './i18n/veltorContent';
+import AuditPage from './components/AuditPage';
 
 const NicheMatrix = lazy(() => import('./components/NicheMatrix'));
 const ProblemSpeedLeak = lazy(() => import('./components/ProblemSpeedLeak'));
@@ -2512,6 +2648,12 @@ const LeadQualifierFunnel = lazy(() => import('./components/LeadQualifierFunnel'
 const LegalFooter = lazy(() => import('./components/LegalFooter'));
 
 export default function App() {
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  if (pathname.startsWith('/audit/')) {
+    const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');
+    return <AuditPage slug={slug} />;
+  }
+
   const [jurisdiction, setJurisdiction] = useState('dach');
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [loadBelowFold, setLoadBelowFold] = useState(false);
