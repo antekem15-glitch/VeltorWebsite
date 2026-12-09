@@ -2,6 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import HeroAuthority from './components/HeroAuthority';
 import CookieBanner from './components/CookieBanner';
 import { CONTENT, JURISDICTIONS } from './i18n/veltorContent';
+import AuditPage from './components/AuditPage';
 
 const NicheMatrix = lazy(() => import('./components/NicheMatrix'));
 const ProblemSpeedLeak = lazy(() => import('./components/ProblemSpeedLeak'));
@@ -11,6 +12,12 @@ const LeadQualifierFunnel = lazy(() => import('./components/LeadQualifierFunnel'
 const LegalFooter = lazy(() => import('./components/LegalFooter'));
 
 export default function App() {
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  if (pathname.startsWith('/audit/')) {
+    const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');
+    return <AuditPage slug={slug} />;
+  }
+
   const [jurisdiction, setJurisdiction] = useState('dach');
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [loadBelowFold, setLoadBelowFold] = useState(false);
