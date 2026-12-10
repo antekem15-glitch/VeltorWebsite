@@ -78,7 +78,7 @@ export default function AuditPage({ slug }) {
           </h1>
 
           {/* 45s Video-Player */}
-          <div className="max-w-3xl rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-800 shadow-2xl mb-10">
+          <div className="rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-800 shadow-2xl mb-10">
             <video
               controls
               playsInline
