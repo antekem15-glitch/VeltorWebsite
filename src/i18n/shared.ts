@@ -13,8 +13,6 @@ export interface JurisdictionMeta {
   privacyLabel: string;
   accessibilityLabel: string;
   authorityName: string;
-  hasMandatoryPhoneCta: boolean;
-  showFounderPhotoSlot: boolean;
 }
 
 export const JURISDICTIONS: JurisdictionMeta[] = [
@@ -31,8 +29,6 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
     privacyLabel: 'Datenschutz',
     accessibilityLabel: 'Barrierefreiheit',
     authorityName: 'Österreichische Datenschutzbehörde (DSB)',
-    hasMandatoryPhoneCta: false,
-    showFounderPhotoSlot: true,
   },
   {
     id: 'uk',
@@ -47,8 +43,6 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
     privacyLabel: 'Privacy Policy',
     accessibilityLabel: 'Accessibility',
     authorityName: 'Information Commissioner’s Office (ICO)',
-    hasMandatoryPhoneCta: true,
-    showFounderPhotoSlot: false,
   },
   {
     id: 'ie',
@@ -63,8 +57,6 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
     privacyLabel: 'Privacy Policy',
     accessibilityLabel: 'Accessibility',
     authorityName: 'Data Protection Commission (DPC)',
-    hasMandatoryPhoneCta: true,
-    showFounderPhotoSlot: false,
   },
 ];
 
@@ -78,37 +70,12 @@ export const OPERATOR = {
   countryDe: 'Österreich',
   countryEn: 'Austria',
   email: 'ante.katic@veltorweb.com',
-  // Set real E.164 tel: hrefs (e.g. 'tel:+442079460199') before launch; empty string prevents dialing dummy numbers.
-  phoneHrefDach: '',
-  phoneHrefUk: '',
-  phoneHrefIe: '',
-  phonePlaceholderDe: '[PLACEHOLDER: Geschäftliche Telefonnummer vor Launch ergänzen]',
-  phonePlaceholderUk: '[PLACEHOLDER: UK Business Telephone Number]',
-  phonePlaceholderIe: '[PLACEHOLDER: Irish Business Telephone Number]',
-  vatPlaceholderDe: '[PLACEHOLDER: UID-Nr. oder Hinweis Kleinunternehmerregelung (§ 6 Abs. 1 Z 27 UStG)]',
-  companiesHousePlaceholderUk:
-    '[PLACEHOLDER: Companies House Registration Number (if UK entity registered; otherwise EU cross-border sole trader Ante Katic, Vienna)]',
-  croPlaceholderIe:
-    '[PLACEHOLDER: Irish CRO Registration Number (if IE entity registered; otherwise EU cross-border sole trader Ante Katic, Vienna)]',
-  ieVatPlaceholder: '[PLACEHOLDER: Irish VAT Number (if applicable)]',
-  founderPhotoPlaceholderUrl: '',
   chamberDe: 'Wirtschaftskammer Wien (WKO, Fachgruppe UBIT)',
+  chamberEn: 'Vienna Chamber of Commerce (WKO, UBIT)',
   authorityDe: 'Magistratisches Bezirksamt des 16. Bezirkes',
   calLink: 'https://cal.com/veltorcore/15min',
   domain: 'https://veltorweb.com',
 } as const;
-
-export function getOperatorPhoneHref(jurisdiction: JurisdictionId): string {
-  if (jurisdiction === 'uk') return OPERATOR.phoneHrefUk;
-  if (jurisdiction === 'ie') return OPERATOR.phoneHrefIe;
-  return OPERATOR.phoneHrefDach;
-}
-
-export function getOperatorPhoneDisplay(jurisdiction: JurisdictionId): string {
-  if (jurisdiction === 'uk') return OPERATOR.phonePlaceholderUk;
-  if (jurisdiction === 'ie') return OPERATOR.phonePlaceholderIe;
-  return OPERATOR.phonePlaceholderDe;
-}
 
 export interface EstimatorOption {
   id: string;
@@ -134,8 +101,6 @@ export interface ContentBundle {
     auditCta: string;
     auditCtaShort: string;
     campaignTopBarCta: string;
-    mobileCallLabel: string;
-    mobileCallFallbackLabel: string;
     mobileStickyCta: string;
     mobileStickySub: string;
   };
@@ -147,9 +112,8 @@ export interface ContentBundle {
   };
   founderSlot: {
     caption: string;
-    slotCode: string;
-    specNote: string;
-    directContactLabel: string;
+    subtitle: string;
+    directCallLabel: string;
   };
   credibilityBridge: {
     heading: string;

@@ -1,12 +1,6 @@
-import { ArrowDownRight, Camera, Mail, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowDownRight, Calendar, Mail, ShieldCheck } from 'lucide-react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
-import {
-  JURISDICTIONS,
-  OPERATOR,
-  getOperatorPhoneDisplay,
-  getOperatorPhoneHref,
-  type ContentBundle,
-} from '../i18n/shared';
+import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import SystemEstimator, { type EstimatorSelection } from './SystemEstimator';
 
@@ -20,15 +14,10 @@ interface HeroProps {
 
 export default function Hero({
   mode,
-  jurisdiction,
   t,
   variant,
   onStartFunnel,
 }: HeroProps) {
-  const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
-  const phoneDisplay = getOperatorPhoneDisplay(jurisdiction);
-  const phoneHref = getOperatorPhoneHref(jurisdiction);
-
   return (
     <>
       <section className="bg-swiss-grid border-b border-slate-200 py-10 sm:py-14 lg:py-16">
@@ -56,7 +45,7 @@ export default function Hero({
                 ))}
               </dl>
 
-              {/* Action Row: Ink Anchor CTA (leaves Cobalt salience to the interactive Spec Terminal CTA) */}
+              {/* Action Row: Ink Anchor CTA + Direct Secondary Action */}
               <div className="mt-7 flex flex-col gap-3.5 sm:flex-row sm:items-center">
                 <button
                   type="button"
@@ -67,108 +56,65 @@ export default function Hero({
                   <ArrowDownRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
 
-                {activeJur.hasMandatoryPhoneCta ? (
-                  phoneHref ? (
-                    <a
-                      href={phoneHref}
-                      className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-sm border border-ink bg-canvas px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface"
-                    >
-                      <Phone className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                      <span>{t.nav.mobileCallLabel}</span>
-                    </a>
-                  ) : (
-                    <a
-                      href={`mailto:${OPERATOR.email}`}
-                      className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-sm border border-ink bg-canvas px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface"
-                    >
-                      <Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                      <span>{t.nav.mobileCallFallbackLabel}</span>
-                    </a>
-                  )
+                {mode === 'CORPORATE_SITE' ? (
+                  <a
+                    href="#proof"
+                    className="inline-flex min-h-[54px] items-center justify-center rounded-sm border border-slate-300 bg-canvas px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-ink hover:bg-surface"
+                  >
+                    {variant.secondaryCta}
+                  </a>
                 ) : (
-                  mode === 'CORPORATE_SITE' && (
-                    <a
-                      href="#proof"
-                      className="inline-flex min-h-[54px] items-center justify-center rounded-sm border border-slate-300 bg-canvas px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:border-ink hover:bg-surface"
-                    >
-                      {variant.secondaryCta}
-                    </a>
-                  )
+                  <a
+                    href={OPERATOR.calLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-sm border border-ink bg-canvas px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface"
+                  >
+                    <Calendar className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span>{t.founderSlot.directCallLabel}</span>
+                  </a>
                 )}
               </div>
 
               <p className="mt-2.5 text-xs font-medium text-body">{variant.primaryCtaBridge}</p>
 
-              {/* Damaging Admission (honest boundary builds instant B2B trust) */}
+              {/* Damaging Admission */}
               <div className="mt-6 rounded-sm border border-slate-200 bg-canvas p-4">
                 <p className="max-w-[66ch] text-sm leading-relaxed text-ink">
                   {variant.damagingAdmission}
                 </p>
               </div>
 
-              {/* DACH Mandatory Real Founder Photo Slot (4:5 - NEVER an initials circle) */}
-              {activeJur.showFounderPhotoSlot ? (
-                <div className="mt-6 grid grid-cols-1 items-center gap-4 rounded-sm border border-slate-200 bg-canvas p-4 sm:grid-cols-[84px_1fr]">
-                  {OPERATOR.founderPhotoPlaceholderUrl ? (
-                    <img
-                      src={OPERATOR.founderPhotoPlaceholderUrl}
-                      alt={`${OPERATOR.owner}, ${OPERATOR.ownerRoleDe}`}
-                      width={84}
-                      height={105}
-                      className="aspect-[4/5] w-[84px] rounded-sm border border-slate-200 object-cover"
-                    />
-                  ) : (
-                    <figure className="m-0 flex aspect-[4/5] w-[84px] flex-col items-center justify-center rounded-sm border border-dashed border-slate-400 bg-surface p-2 text-center">
-                      <Camera className="h-4 w-4 text-body" aria-hidden="true" />
-                      <figcaption className="mt-1 text-xs font-semibold leading-tight text-ink">
-                        FOTO 4:5
-                      </figcaption>
-                    </figure>
-                  )}
-
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-ink">{t.founderSlot.caption}</p>
-                    <p className="mt-0.5 text-xs text-body">{t.founderSlot.slotCode}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-body">
-                      <a
-                        href={`mailto:${OPERATOR.email}`}
-                        className="inline-flex items-center gap-1 font-semibold text-ink underline hover:text-accent"
-                      >
-                        <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{OPERATOR.email}</span>
-                      </a>
-                      <span>{phoneDisplay}</span>
+              {/* Verified Operator & Direct Contact Bar (Zero Placeholders) */}
+              <div className="mt-6 rounded-sm border border-slate-200 bg-canvas p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-bold text-ink">{t.founderSlot.caption}</p>
+                      <p className="mt-0.5 text-xs text-body">{t.founderSlot.subtitle}</p>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-slate-200 bg-canvas px-4 py-3.5 text-xs text-body">
-                  <div className="flex items-center gap-2 font-semibold text-ink">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                    <span>
-                      {OPERATOR.brand} | {OPERATOR.owner} ({OPERATOR.ownerRoleEn})
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
                     <a
                       href={`mailto:${OPERATOR.email}`}
-                      className="font-semibold text-ink underline hover:text-accent"
+                      className="inline-flex items-center gap-1.5 font-semibold text-ink underline hover:text-accent"
                     >
-                      {OPERATOR.email}
+                      <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{OPERATOR.email}</span>
                     </a>
-                    {phoneHref ? (
-                      <a
-                        href={phoneHref}
-                        className="font-semibold text-ink underline hover:text-accent"
-                      >
-                        {phoneDisplay}
-                      </a>
-                    ) : (
-                      <span className="font-medium text-body">{phoneDisplay}</span>
-                    )}
+                    <a
+                      href={OPERATOR.calLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold text-accent underline hover:text-accent-hover"
+                    >
+                      <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{t.founderSlot.directCallLabel}</span>
+                    </a>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Right 5 columns: Signature Dark-Header SystemEstimator */}
@@ -210,7 +156,7 @@ export default function Hero({
                 {t.credibilityBridge.registryBlockTitle}
               </h3>
             </div>
-            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
               {t.credibilityBridge.registryRows.map((row) => (
                 <div key={row.label} className="border-b border-slate-100 pb-2.5">
                   <dt className="text-xs font-semibold text-body">{row.label}</dt>

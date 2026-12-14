@@ -12,8 +12,6 @@ export const UK_CONTENT: ContentBundle = {
     auditCta: 'Request System Audit',
     auditCtaShort: 'Audit',
     campaignTopBarCta: 'Start Audit',
-    mobileCallLabel: 'Call UK Desk',
-    mobileCallFallbackLabel: 'UK Direct Inquiry',
     mobileStickyCta: 'Start Free Audit',
     mobileStickySub: '60 sec · No retainer',
   },
@@ -48,10 +46,9 @@ export const UK_CONTENT: ContentBundle = {
     ],
   },
   founderSlot: {
-    caption: 'Ante Katic, Founder & Lead Infrastructure Architect',
-    slotCode: '[PLACEHOLDER: Optional Founder Photo 4:5]',
-    specNote: 'Optional in UK jurisdiction. Replace with real portrait before launch if used.',
-    directContactLabel: 'Direct UK / EU Desk:',
+    caption: 'Ante Katic · Founder & Lead Infrastructure Architect',
+    subtitle: 'Vienna, Austria · EU Cross-Border B2B Operator (WKO UBIT)',
+    directCallLabel: '15-Min Call (Cal.com)',
   },
   credibilityBridge: {
     heading: 'Verifiable architecture specs before agency claims',
@@ -79,14 +76,12 @@ export const UK_CONTENT: ContentBundle = {
         detail: 'Google Consent Mode v2 (default denied) + HttpOnly cookie check via /api/consent-state',
       },
     ],
-    registryBlockTitle: 'Statutory Operator & UK Disclosure (Companies Act 2006 / Cross-Border)',
+    registryBlockTitle: 'Verified Operator Disclosure (UK Cross-Border)',
     registryRows: [
       { label: 'Legal Operator', value: `${OPERATOR.brand} | ${OPERATOR.owner} (EU Cross-Border Sole Trader)` },
-      { label: 'Companies House / Reg.', value: OPERATOR.companiesHousePlaceholderUk },
       { label: 'Registered Office Address', value: `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}` },
-      { label: 'Contact Email', value: OPERATOR.email },
-      { label: 'UK Telephone', value: OPERATOR.phonePlaceholderUk },
-      { label: 'Supervisory Authority (UK)', value: 'Information Commissioner’s Office (ICO) | UK GDPR & PECR' },
+      { label: 'Chamber Membership', value: OPERATOR.chamberEn },
+      { label: 'Contact & UK Data Scope', value: `${OPERATOR.email} | UK GDPR & PECR (ICO)` },
     ],
   },
   estimator: {
@@ -413,13 +408,12 @@ export const UK_CONTENT: ContentBundle = {
     accessibilityTitle: 'Accessibility Statement (WCAG 2.2 AA)',
     imprintBlocks: [
       {
-        heading: 'Operator & Registered Details',
+        heading: 'Operator & Registered Office',
         lines: [
           'Legal Operator: VELTOR (Sole Trader Ante Katic, Austria, serving UK B2B clients cross-border)',
-          `Companies House Number: ${OPERATOR.companiesHousePlaceholderUk}`,
           `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+          `Chamber Membership: ${OPERATOR.chamberEn}`,
           `Contact Email: ${OPERATOR.email}`,
-          `UK Telephone: ${OPERATOR.phonePlaceholderUk}`,
         ],
       },
       {

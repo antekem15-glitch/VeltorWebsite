@@ -1,11 +1,6 @@
-import { ArrowDownRight, Phone } from 'lucide-react';
+import { ArrowDownRight } from 'lucide-react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
-import {
-  JURISDICTIONS,
-  OPERATOR,
-  getOperatorPhoneHref,
-  type ContentBundle,
-} from '../i18n/shared';
+import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
 
@@ -26,9 +21,6 @@ export default function Header({
   variant,
   onJumpToFunnel,
 }: HeaderProps) {
-  const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
-  const phoneHref = getOperatorPhoneHref(jurisdiction);
-
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-canvas/95 backdrop-blur-sm">
@@ -54,25 +46,14 @@ export default function Header({
               ariaLabel={t.footer.jurisdictionSwitchLabel}
             />
 
-            {activeJur.hasMandatoryPhoneCta &&
-              (phoneHref ? (
-                <a
-                  href={phoneHref}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-ink bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface"
-                >
-                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t.nav.mobileCallLabel}</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onJumpToFunnel}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-ink bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface"
-                >
-                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t.nav.mobileCallFallbackLabel}</span>
-                </button>
-              ))}
+            <button
+              type="button"
+              onClick={onJumpToFunnel}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm bg-accent px-3.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+            >
+              <span>{t.nav.campaignTopBarCta}</span>
+              <ArrowDownRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>

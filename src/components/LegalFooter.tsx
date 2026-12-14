@@ -1,11 +1,6 @@
-import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { ExternalLink, Mail, MapPin } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
-import {
-  JURISDICTIONS,
-  OPERATOR,
-  getOperatorPhoneDisplay,
-  type ContentBundle,
-} from '../i18n/shared';
+import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
 
@@ -25,14 +20,11 @@ export default function LegalFooter({
   onOpenCookieSettings,
 }: LegalFooterProps) {
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
-  const phoneDisplay = getOperatorPhoneDisplay(jurisdiction);
 
   const statutoryLine =
-    jurisdiction === 'uk'
-      ? `${OPERATOR.brand} (${OPERATOR.owner}) · ${OPERATOR.companiesHousePlaceholderUk} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`
-      : jurisdiction === 'ie'
-      ? `${OPERATOR.brand} (${OPERATOR.owner}) · ${OPERATOR.croPlaceholderIe} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`
-      : `${OPERATOR.brand} · Inhaber: ${OPERATOR.owner} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe} · ${OPERATOR.chamberDe}`;
+    jurisdiction === 'dach'
+      ? `${OPERATOR.brand} · Inhaber: ${OPERATOR.owner} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe} · ${OPERATOR.chamberDe}`
+      : `${OPERATOR.brand} (${OPERATOR.owner}) · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn} · ${OPERATOR.chamberEn}`;
 
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
@@ -48,8 +40,7 @@ export default function LegalFooter({
                   className="text-slate-200 underline hover:text-white"
                 >
                   {OPERATOR.email}
-                </a>{' '}
-                · {phoneDisplay}
+                </a>
               </p>
             </div>
 
@@ -90,7 +81,7 @@ export default function LegalFooter({
     <footer className="border-t border-slate-800 bg-ink text-slate-200">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
-          {/* Column 1: Jurisdiction-specific Operator & Anti-Scam Block */}
+          {/* Column 1: Verified Operator Details */}
           <div>
             <h2 className="text-sm font-bold tracking-tight text-white">{t.footer.col1Title}</h2>
             <p className="mt-3 text-xs leading-relaxed text-slate-300">{t.footer.col1Note}</p>
@@ -108,16 +99,6 @@ export default function LegalFooter({
                   {OPERATOR.email}
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true" />
-                <span>{phoneDisplay}</span>
-              </li>
-              {jurisdiction === 'dach' && (
-                <li className="text-slate-300">{OPERATOR.vatPlaceholderDe}</li>
-              )}
-              {jurisdiction === 'ie' && (
-                <li className="text-slate-300">{OPERATOR.ieVatPlaceholder}</li>
-              )}
             </ul>
           </div>
 

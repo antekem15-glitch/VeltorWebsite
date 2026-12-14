@@ -12,8 +12,6 @@ export const IE_CONTENT: ContentBundle = {
     auditCta: 'Request System Audit',
     auditCtaShort: 'Audit',
     campaignTopBarCta: 'Start Audit',
-    mobileCallLabel: 'Call Ireland Desk',
-    mobileCallFallbackLabel: 'IE Direct Inquiry',
     mobileStickyCta: 'Start Free Audit',
     mobileStickySub: '60 sec · No retainer',
   },
@@ -48,10 +46,9 @@ export const IE_CONTENT: ContentBundle = {
     ],
   },
   founderSlot: {
-    caption: 'Ante Katic, Founder & Lead Infrastructure Architect',
-    slotCode: '[PLACEHOLDER: Optional Founder Photo 4:5]',
-    specNote: 'Optional in Ireland jurisdiction. Replace with real portrait before launch if used.',
-    directContactLabel: 'Direct Ireland / EU Desk:',
+    caption: 'Ante Katic · Founder & Lead Infrastructure Architect',
+    subtitle: 'Vienna, Austria · EU B2B Operator (WKO UBIT)',
+    directCallLabel: '15-Min Call (Cal.com)',
   },
   credibilityBridge: {
     heading: 'Verifiable architecture specs before agency claims',
@@ -79,14 +76,12 @@ export const IE_CONTENT: ContentBundle = {
         detail: 'Google Consent Mode v2 (default denied) + HttpOnly cookie check via /api/consent-state',
       },
     ],
-    registryBlockTitle: 'Statutory Operator & Ireland Disclosure (Companies Act 2014 / E-Commerce Regs 2003)',
+    registryBlockTitle: 'Verified Operator Disclosure (EU / Ireland)',
     registryRows: [
       { label: 'Legal Operator', value: `${OPERATOR.brand} | ${OPERATOR.owner} (EU Sole Trader, Austria)` },
-      { label: 'CRO Registration Number', value: OPERATOR.croPlaceholderIe },
-      { label: 'Irish VAT Number', value: OPERATOR.ieVatPlaceholder },
       { label: 'Registered Office Address', value: `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}` },
-      { label: 'Contact Email', value: OPERATOR.email },
-      { label: 'Ireland Telephone', value: OPERATOR.phonePlaceholderIe },
+      { label: 'Chamber Membership', value: OPERATOR.chamberEn },
+      { label: 'Contact & IE Data Scope', value: `${OPERATOR.email} | EU GDPR & S.I. No. 336/2011 (DPC)` },
     ],
   },
   estimator: {
@@ -413,14 +408,12 @@ export const IE_CONTENT: ContentBundle = {
     accessibilityTitle: 'Accessibility Statement (S.I. No. 636/2023 & WCAG 2.2 AA)',
     imprintBlocks: [
       {
-        heading: 'Operator & Statutory Disclosures',
+        heading: 'Operator & Registered Office',
         lines: [
           'Legal Operator: VELTOR (EU Sole Trader Ante Katic, Vienna, Austria, serving Irish B2B clients)',
-          `CRO Registration Number: ${OPERATOR.croPlaceholderIe}`,
-          `Irish VAT Number: ${OPERATOR.ieVatPlaceholder}`,
           `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+          `Chamber Membership: ${OPERATOR.chamberEn}`,
           `Contact Email: ${OPERATOR.email}`,
-          `Ireland Telephone: ${OPERATOR.phonePlaceholderIe}`,
         ],
       },
       {
