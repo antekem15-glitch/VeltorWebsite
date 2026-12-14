@@ -1,4 +1,10 @@
-export type TrafficChannel = 'cold-paid' | 'warm-outreach' | 'high-intent-search' | 'direct';
+export type TrafficChannel =
+  | 'cold-paid'
+  | 'warm-outreach'
+  | 'high-intent-search'
+  | 'direct';
+
+export type LandingMode = 'CORPORATE_SITE' | 'CAMPAIGN_LANDING_PAGE';
 
 export interface AttributionPayload {
   utm_source: string;
@@ -6,91 +12,123 @@ export interface AttributionPayload {
   utm_campaign: string;
   utm_content: string;
   utm_term: string;
+  audit_slug: string;
   gclid: string;
   fbclid: string;
   li_fat_id: string;
   msclkid: string;
   referrer: string;
   landing_path: string;
+  landing_mode: LandingMode;
   channel: TrafficChannel;
 }
 
-const STORAGE_KEY = 'veltor_attribution_v1';
+const STORAGE_KEY = 'veltor_attribution_v2';
 
 function classifyChannel(data: Omit<AttributionPayload, 'channel'>): TrafficChannel {
   const medium = data.utm_medium.toLowerCase();
   const source = data.utm_source.toLowerCase();
+  const ref = data.referrer.toLowerCase();
 
-  if (data.fbclid || medium.includes('paid_social') || medium.includes('display') || source.includes('meta') || source.includes('facebook') || source.includes('instagram')) {
+  if (data.fbclid || medium.includes('paid_social') || medium.includes('display') || source.includes('meta') || source.includes('facebook')) {
     return 'cold-paid';
   }
-  if (data.li_fat_id || medium.includes('outreach') || medium.includes('email') || medium.includes('qr') || source.includes('linkedin') || source.includes('cold_email')) {
-    return 'warm-outreach';
-  }
-  if (data.gclid || data.msclkid || medium.includes('cpc') || medium.includes('search') || source.includes('google') || source.includes('bing')) {
+  if (data.gclid || data.msclkid || medium.includes('cpc') || medium.includes('search') || ref.includes('google.') || ref.includes('bing.')) {
     return 'high-intent-search';
+  }
+  if (
+    data.audit_slug ||
+    data.li_fat_id ||
+    medium.includes('outreach') ||
+    medium.includes('email') ||
+    medium.includes('qr') ||
+    source.includes('linkedin') ||
+    data.landing_path.startsWith('/audit/')
+  ) {
+    return 'warm-outreach';
   }
   return 'direct';
 }
 
-export function captureAttribution(): AttributionPayload {
-  const emptyBase: Omit<AttributionPayload, 'channel'> = {
+export function captureAttribution(landingMode: LandingMode = 'CORPORATE_SITE'): AttributionPayload {
+  const empty: AttributionPayload = {
     utm_source: '',
     utm_medium: '',
     utm_campaign: '',
     utm_content: '',
     utm_term: '',
+    audit_slug: '',
     gclid: '',
     fbclid: '',
     li_fat_id: '',
     msclkid: '',
     referrer: '',
     landing_path: '/',
+    landing_mode: landingMode,
+    channel: 'direct',
   };
 
-  if (typeof window === 'undefined') {
-    return { ...emptyBase, channel: 'direct' };
-  }
+  if (typeof window === 'undefined') return empty;
 
-  let existing: Partial<AttributionPayload> = {};
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      existing = JSON.parse(raw) as Partial<AttributionPayload>;
+    const existingRaw = window.sessionStorage.getItem(STORAGE_KEY);
+    const params = new URLSearchParams(window.location.search);
+    const pathname = window.location.pathname || '/';
+    const pathAuditSlug = pathname.startsWith('/audit/')
+      ? pathname.replace(/^\/audit\//, '').replace(/\/+$/, '')
+      : '';
+
+    const hasIncomingParams =
+      Boolean(pathAuditSlug) ||
+      ['utm_source', 'utm_medium', 'utm_campaign', 'audit_slug', 'gclid', 'fbclid', 'li_fat_id', 'msclkid'].some(
+        (key) => Boolean(params.get(key))
+      );
+
+    if (existingRaw && !hasIncomingParams) {
+      const parsed = JSON.parse(existingRaw) as AttributionPayload;
+      if (parsed.landing_mode !== landingMode) {
+        const updated = { ...parsed, landing_mode: landingMode };
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      }
+      return parsed;
     }
-  } catch {
-    // Ignore storage restriction cleanly
-  }
 
-  const params = new URLSearchParams(window.location.search);
-  const mergedBase: Omit<AttributionPayload, 'channel'> = {
-    utm_source: params.get('utm_source') || existing.utm_source || '',
-    utm_medium: params.get('utm_medium') || existing.utm_medium || '',
-    utm_campaign: params.get('utm_campaign') || existing.utm_campaign || '',
-    utm_content: params.get('utm_content') || existing.utm_content || '',
-    utm_term: params.get('utm_term') || existing.utm_term || '',
-    gclid: params.get('gclid') || existing.gclid || '',
-    fbclid: params.get('fbclid') || existing.fbclid || '',
-    li_fat_id: params.get('li_fat_id') || existing.li_fat_id || '',
-    msclkid: params.get('msclkid') || existing.msclkid || '',
-    referrer: existing.referrer || document.referrer || '',
-    landing_path: existing.landing_path || window.location.pathname || '/',
-  };
+    const base = {
+      utm_source: params.get('utm_source') || '',
+      utm_medium: params.get('utm_medium') || '',
+      utm_campaign: params.get('utm_campaign') || '',
+      utm_content: params.get('utm_content') || '',
+      utm_term: params.get('utm_term') || '',
+      audit_slug: params.get('audit_slug') || pathAuditSlug || '',
+      gclid: params.get('gclid') || '',
+      fbclid: params.get('fbclid') || '',
+      li_fat_id: params.get('li_fat_id') || '',
+      msclkid: params.get('msclkid') || '',
+      referrer: document.referrer || '',
+      landing_path: pathname,
+      landing_mode: landingMode,
+    };
 
-  const payload: AttributionPayload = {
-    ...mergedBase,
-    channel: classifyChannel(mergedBase),
-  };
+    const payload: AttributionPayload = {
+      ...base,
+      channel: classifyChannel(base),
+    };
 
-  try {
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    return payload;
   } catch {
-    // Ignore private browsing quota failures
+    return empty;
   }
-
-  return payload;
 }
 
-export function getStoredAttribution(): AttributionPayload {
+export function getAttribution(): AttributionPayload {
+  if (typeof window === 'undefined') return captureAttribution();
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as AttributionPayload;
+  } catch {
+    // Fallback
+  }
   return captureAttribution();
 }

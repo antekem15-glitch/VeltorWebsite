@@ -1,92 +1,88 @@
 import { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
-import { CONTENT, JURISDICTIONS, OPERATOR } from '../i18n/veltorContent';
+import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
+import JurisdictionSwitcher from './JurisdictionSwitcher';
 
 export type LegalPageType = 'imprint' | 'privacy' | 'accessibility';
 
 interface LegalPagesProps {
   pageType: LegalPageType;
   jurisdiction: JurisdictionId;
+  t: ContentBundle;
   onChangeJurisdiction: (next: JurisdictionId) => void;
 }
 
 export default function LegalPages({
   pageType,
   jurisdiction,
+  t,
   onChangeJurisdiction,
 }: LegalPagesProps) {
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
-  const regionContent = CONTENT[jurisdiction] || CONTENT.dach;
-  const pageData = regionContent.legalPages[pageType];
+
+  const title =
+    pageType === 'imprint'
+      ? t.legal.imprintTitle
+      : pageType === 'privacy'
+      ? t.legal.privacyTitle
+      : t.legal.accessibilityTitle;
+
+  const blocks =
+    pageType === 'imprint'
+      ? t.legal.imprintBlocks
+      : pageType === 'privacy'
+      ? t.legal.privacyBlocks
+      : t.legal.accessibilityBlocks;
 
   useEffect(() => {
     document.documentElement.lang = activeJur.lang;
-    document.title = `${pageData.title} | ${OPERATOR.brand}`;
-  }, [activeJur.lang, pageData.title]);
+    document.title = `${title} | ${OPERATOR.brand}`;
+  }, [activeJur.lang, title]);
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A]">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+    <div className="min-h-screen bg-surface text-ink">
+      <header className="border-b border-slate-200 bg-canvas">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a
             href={`/?region=${jurisdiction}`}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A] hover:text-[#1D4ED8]"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-ink hover:text-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{regionContent.legalPages.backToSite}</span>
+            <span>{t.legal.backToSite}</span>
           </a>
 
-          <div
-            role="group"
-            aria-label="Jurisdiction"
-            className="inline-flex border border-slate-300 bg-[#F1F5F9] p-0.5"
-          >
-            {JURISDICTIONS.map((j) => (
-              <button
-                key={j.id}
-                type="button"
-                aria-pressed={jurisdiction === j.id}
-                onClick={() => onChangeJurisdiction(j.id)}
-                className={`px-2.5 py-1 text-xs font-bold transition-colors ${
-                  jurisdiction === j.id
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'text-[#334155] hover:text-[#0F172A]'
-                }`}
-              >
-                {j.label}
-              </button>
-            ))}
-          </div>
+          <JurisdictionSwitcher
+            jurisdiction={jurisdiction}
+            onSelect={onChangeJurisdiction}
+            ariaLabel={t.footer.jurisdictionSwitchLabel}
+          />
         </div>
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <article className="rounded-sm border border-slate-300 bg-white p-6 sm:p-10">
-          <p className="font-mono-num text-xs font-bold tracking-wide text-[#1D4ED8] uppercase">
-            {pageData.eyebrow}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A]">
-            {pageData.title}
-          </h1>
+        <article className="rounded-sm border border-slate-300 bg-canvas p-6 sm:p-10">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
 
           <div className="mt-8 space-y-6 border-t border-slate-200 pt-6">
-            {pageData.blocks.map((block) => (
+            {blocks.map((block) => (
               <section key={block.heading}>
-                <h2 className="text-base font-bold text-[#0F172A]">{block.heading}</h2>
-                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#334155]">
-                  {block.text}
-                </p>
+                <h2 className="text-base font-bold text-ink">{block.heading}</h2>
+                <div className="mt-2 space-y-1.5 text-sm leading-relaxed text-body">
+                  {block.lines.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
               </section>
             ))}
           </div>
 
-          <div className="mt-8 border-t border-slate-200 pt-6 text-sm text-[#334155]">
+          <div className="mt-8 border-t border-slate-200 pt-6 text-sm text-body">
             <p>
               Direct Email:{' '}
               <a
                 href={`mailto:${OPERATOR.email}`}
-                className="font-bold text-[#1D4ED8] underline underline-offset-4"
+                className="font-bold text-accent underline hover:text-accent-hover"
               >
                 {OPERATOR.email}
               </a>

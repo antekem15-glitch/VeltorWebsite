@@ -5,16 +5,19 @@ import {
   type JurisdictionId,
   type VariantId,
 } from './config/offerVariants';
-import { CONTENT, JURISDICTIONS, OPERATOR } from './i18n/veltorContent';
-import { captureAttribution } from './utils/attribution';
+import { JURISDICTIONS, type ContentBundle } from './i18n/shared';
+import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
+import { captureAttribution, type LandingMode } from './utils/attribution';
+import Header from './components/Header';
 import Hero from './components/Hero';
 import ProofMatrix from './components/ProofMatrix';
-import ProblemSpeedLeak from './components/ProblemSpeedLeak';
 import OfferStack from './components/OfferStack';
 import MultiStepFunnel from './components/MultiStepFunnel';
 import FunnelErrorBoundary from './components/FunnelErrorBoundary';
 import CookieBanner from './components/CookieBanner';
 import LegalFooter from './components/LegalFooter';
+import MobileStickyBar from './components/MobileStickyBar';
+import type { EstimatorSelection } from './components/SystemEstimator';
 import type { LegalPageType } from './components/LegalPages';
 
 const LegalPages = lazy(() => import('./components/LegalPages'));
@@ -22,12 +25,31 @@ const AuditPage = lazy(() => import('./components/AuditPage'));
 
 const REGION_STORAGE_KEY = 'veltor_jurisdiction_v1';
 
+function resolveLandingMode(pathname: string): LandingMode {
+  if (pathname === '/apply' || pathname === '/funnel') {
+    return 'CAMPAIGN_LANDING_PAGE';
+  }
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode')?.toLowerCase() === 'campaign') {
+      return 'CAMPAIGN_LANDING_PAGE';
+    }
+  }
+  return 'CORPORATE_SITE';
+}
+
 function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (typeof window === 'undefined') return 'dach';
   const params = new URLSearchParams(window.location.search);
-  const qRegion = params.get('region')?.toLowerCase();
-  if (qRegion === 'dach' || qRegion === 'uk' || qRegion === 'ie') {
-    return qRegion;
+  const qRegion = (params.get('region') || params.get('lang'))?.toLowerCase();
+  if (qRegion === 'dach' || qRegion === 'de' || qRegion === 'at' || qRegion === 'ch') {
+    return 'dach';
+  }
+  if (qRegion === 'uk' || qRegion === 'gb' || qRegion === 'en-gb') {
+    return 'uk';
+  }
+  if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
+    return 'ie';
   }
   if (pathname === '/legal-notice' || pathname === '/privacy-policy') {
     try {
@@ -60,20 +82,35 @@ export default function App() {
       ? window.location.pathname.replace(/\/+$/, '') || '/'
       : '/';
 
+  const landingMode = resolveLandingMode(pathname);
   const [jurisdiction, setJurisdiction] = useState<JurisdictionId>(() =>
     resolveInitialJurisdiction(pathname)
   );
+  const [contentBundle, setContentBundle] = useState<ContentBundle>(() =>
+    getCachedContent(resolveInitialJurisdiction(pathname))
+  );
   const [variantId] = useState<VariantId>(() => resolveActiveVariant());
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const [preselectedIndustryId, setPreselectedIndustryId] = useState<string | null>(null);
+  const [estimatorSelection, setEstimatorSelection] = useState<EstimatorSelection | null>(null);
+  const [cookieOpenCount, setCookieOpenCount] = useState(0);
+  const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
 
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
-  const t = CONTENT[jurisdiction] || CONTENT.dach;
+  const t = contentBundle;
   const activeVariant = OFFER_VARIANTS[jurisdiction][variantId];
 
   useEffect(() => {
-    captureAttribution();
-  }, []);
+    let active = true;
+    void loadJurisdictionContent(jurisdiction).then((loaded) => {
+      if (active) setContentBundle(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [jurisdiction]);
+
+  useEffect(() => {
+    captureAttribution(landingMode);
+  }, [landingMode]);
 
   const handleSelectJurisdiction = (next: JurisdictionId) => {
     setJurisdiction(next);
@@ -99,7 +136,7 @@ export default function App() {
   if (pathname.startsWith('/audit/')) {
     const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#0F172A]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-ink" />}>
         <AuditPage slug={slug} />
       </Suspense>
     );
@@ -107,131 +144,92 @@ export default function App() {
 
   if (legalPageType) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#F1F5F9]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-surface" />}>
         <LegalPages
           pageType={legalPageType}
           jurisdiction={jurisdiction}
+          t={t}
           onChangeJurisdiction={handleSelectJurisdiction}
         />
       </Suspense>
     );
   }
 
-  const scrollToFunnel = (opts?: { plan?: string; industryId?: string }) => {
-    if (opts?.plan) setSelectedPlan(opts.plan);
-    if (opts?.industryId) setPreselectedIndustryId(opts.industryId);
-    const funnelEl = document.getElementById('funnel');
-    if (funnelEl) {
-      funnelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const jumpToFunnel = (selection?: EstimatorSelection) => {
+    if (selection) {
+      setEstimatorSelection(selection);
+    }
+    const target = document.getElementById('funnel');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] selection:bg-[#1D4ED8] selection:text-white">
+    <div className="min-h-screen bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-sm focus:bg-[#1D4ED8] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
       >
-        {t.header.skipToContent}
+        {t.skipToContent}
       </a>
 
-      {/* Conversion-Isolated Header: Zero Navigation Menu! Logo + Authority + Region Switcher + Funnel CTA */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2.5 text-lg font-bold tracking-[0.18em] text-[#0F172A] shrink-0 whitespace-nowrap">
-              <img
-                src="/favicon.svg"
-                alt=""
-                aria-hidden="true"
-                width="28"
-                height="28"
-                className="h-7 w-7 object-contain"
-              />
-              <span>{OPERATOR.brand}</span>
-            </span>
-            <span className="hidden border-l border-slate-300 pl-3 text-xs font-medium text-[#475569] xl:inline whitespace-nowrap">
-              {activeVariant.authoritySubline}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div
-              role="group"
-              aria-label="Jurisdiction and language selector"
-              className="inline-flex shrink-0 border border-slate-300 bg-[#F1F5F9] p-0.5"
-            >
-              {JURISDICTIONS.map((j) => (
-                <button
-                  key={j.id}
-                  type="button"
-                  onClick={() => handleSelectJurisdiction(j.id)}
-                  aria-pressed={jurisdiction === j.id}
-                  className={`min-h-[36px] shrink-0 whitespace-nowrap px-2.5 text-[11px] font-bold transition-colors ${
-                    jurisdiction === j.id
-                      ? 'bg-[#1D4ED8] text-white'
-                      : 'text-[#334155] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {j.label}
-                </button>
-              ))}
-            </div>
-
-            <a
-              href={`mailto:${OPERATOR.email}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap border border-slate-300 bg-white px-3 text-xs font-bold text-[#0F172A] hover:border-[#0F172A] sm:hidden"
-            >
-              {t.header.callLabel}
-            </a>
-
-            <button
-              type="button"
-              onClick={() => scrollToFunnel()}
-              className="hidden min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-sm bg-[#1D4ED8] px-4 text-xs font-bold text-white transition-colors hover:bg-[#1E40AF] sm:inline-flex"
-            >
-              {t.header.cta}
-            </button>
-          </div>
-        </div>
-      </header>
+      <Header
+        mode={landingMode}
+        jurisdiction={jurisdiction}
+        onSelectJurisdiction={handleSelectJurisdiction}
+        t={t}
+        variant={activeVariant}
+        onJumpToFunnel={() => jumpToFunnel()}
+      />
 
       <main id="main-content">
         <Hero
+          mode={landingMode}
+          jurisdiction={jurisdiction}
+          t={t}
           variant={activeVariant}
-          heroContent={t.hero}
-          onStartFunnel={(industryId) => scrollToFunnel({ industryId })}
+          onStartFunnel={jumpToFunnel}
         />
 
-        <ProofMatrix content={t.proof} />
-
-        <ProblemSpeedLeak
-          content={t.leak}
-          locale={activeJur.locale}
-          currency={activeJur.currency}
-        />
-
-        <OfferStack
-          content={t.offer}
-          onSelectTier={(plan) => scrollToFunnel({ plan })}
-        />
+        {landingMode === 'CORPORATE_SITE' && (
+          <>
+            <ProofMatrix t={t} />
+            <OfferStack t={t} onStartAudit={() => jumpToFunnel()} />
+          </>
+        )}
 
         <FunnelErrorBoundary isGerman={jurisdiction === 'dach'}>
           <MultiStepFunnel
-            content={t.funnel}
-            thankYouContent={t.thankYou}
             jurisdiction={jurisdiction}
-            offerId={activeVariant.offerId}
             variantId={variantId}
-            selectedPlan={selectedPlan}
-            preselectedIndustryId={preselectedIndustryId}
-            onResetPlan={() => setSelectedPlan(null)}
+            offerId={activeVariant.offerId}
+            t={t}
+            estimatorSelection={estimatorSelection}
           />
         </FunnelErrorBoundary>
       </main>
 
-      <LegalFooter content={t.footer} jurisdiction={jurisdiction} />
-      <CookieBanner content={t.cookie} jurisdiction={jurisdiction} />
+      <LegalFooter
+        mode={landingMode}
+        jurisdiction={jurisdiction}
+        onSelectJurisdiction={handleSelectJurisdiction}
+        t={t}
+        onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
+      />
+
+      <MobileStickyBar
+        t={t}
+        cookieBannerVisible={cookieBannerVisible}
+        onStartFunnel={() => jumpToFunnel()}
+      />
+
+      <CookieBanner
+        jurisdiction={jurisdiction}
+        t={t}
+        forceOpenCount={cookieOpenCount}
+        onVisibilityChange={setCookieBannerVisible}
+      />
     </div>
   );
 }

@@ -43,6 +43,15 @@
       ]
     },
     {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/.well-known/(.*\\.json)",
       "headers": [
         {
@@ -65,6 +74,14 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/$1"
+    },
+    {
+      "source": "/apply",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/funnel",
+      "destination": "/index.html"
     },
     {
       "source": "/impressum",

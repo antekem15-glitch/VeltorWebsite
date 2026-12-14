@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AUDITS } from '../data/audits';
+import { OPERATOR } from '../i18n/shared';
 
 interface AuditPageProps {
   slug: string;
@@ -21,7 +22,8 @@ export default function AuditPage({ slug }: AuditPageProps) {
     lang: 'en' as const,
     videoSrc: `/audits/${normalizedSlug}.mp4`,
     posterSrc: '',
-    calLink: 'https://cal.com/veltorcore/15min',
+    captionsSrc: '',
+    calLink: OPERATOR.calLink,
   };
 
   const isGerman = audit.lang === 'de';
@@ -42,12 +44,12 @@ export default function AuditPage({ slug }: AuditPageProps) {
   }, [audit.companyName, isGerman]);
 
   return (
-    <div className="min-h-screen bg-[#0F172A] px-4 py-8 text-white sm:py-12">
+    <div className="min-h-screen bg-ink px-4 py-8 text-white sm:py-12">
       <div className="mx-auto max-w-5xl">
         <header className="mb-8 flex items-center justify-between">
           <a
             href="/"
-            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-[0.18em] text-white"
+            className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold tracking-[0.18em] text-white"
             aria-label="VELTOR Home"
           >
             <img
@@ -69,7 +71,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
               : `Hi ${audit.firstName}, here is your quick walkthrough for ${audit.companyName}:`}
           </h1>
 
-          <div className="mb-10 overflow-hidden rounded-sm border border-slate-700 bg-slate-900 shadow-2xl">
+          <div className="mb-6 overflow-hidden rounded-sm border border-slate-700 bg-slate-900 shadow-2xl">
             <video
               controls
               playsInline
@@ -77,10 +79,36 @@ export default function AuditPage({ slug }: AuditPageProps) {
               poster={audit.posterSrc || undefined}
               src={audit.videoSrc}
               className="aspect-video w-full bg-black"
-            />
+            >
+              {audit.captionsSrc && (
+                <track
+                  kind="captions"
+                  src={audit.captionsSrc}
+                  srcLang={isGerman ? 'de' : 'en'}
+                  label={isGerman ? 'Deutsch (Untertitel)' : 'English captions'}
+                  default
+                />
+              )}
+              {isGerman
+                ? 'Ihr Browser unterstützt kein HTML5-Video. Fordern Sie eine schriftliche Zusammenfassung per E-Mail an.'
+                : 'Your browser does not support HTML5 video. Request a written walkthrough summary by email.'}
+            </video>
           </div>
 
-          <div className="overflow-hidden rounded-sm border border-slate-700 bg-[#111315] shadow-2xl">
+          <p className="mb-8 max-w-[68ch] text-xs text-slate-300">
+            {isGerman
+              ? 'Benötigen Sie eine schriftliche Zusammenfassung oder Untertitel-Transkription? Schreiben Sie direkt an '
+              : 'Need a written summary or caption transcript of this walkthrough? Email '}
+            <a
+              href={`mailto:${OPERATOR.email}`}
+              className="font-semibold text-white underline hover:text-slate-200"
+            >
+              {OPERATOR.email}
+            </a>
+            .
+          </p>
+
+          <div className="overflow-hidden rounded-sm border border-slate-700 bg-embed-dark shadow-2xl">
             <iframe
               src={audit.calLink}
               title={`15-Minute Call with VELTOR: ${audit.companyName}`}

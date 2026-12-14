@@ -48,12 +48,39 @@ function inlineCssPlugin(): Plugin {
 }
 
 /**
- * Local Vite dev middleware so POST /api/lead-capture works seamlessly during `npm run dev`.
+ * Local Vite dev middleware for /api/lead-capture and /api/consent-state.
  */
-function localLeadApiPlugin(): Plugin {
+function localApiPlugin(): Plugin {
   return {
-    name: 'veltor-local-lead-api',
+    name: 'veltor-local-api',
     configureServer(server) {
+      server.middlewares.use('/api/consent-state', async (req, res) => {
+        try {
+          const chunks: Buffer[] = [];
+          for await (const chunk of req) {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          }
+          const raw = Buffer.concat(chunks).toString('utf8');
+          const body = raw ? JSON.parse(raw) : {};
+          const mod = await server.ssrLoadModule('/api/consent-state.ts');
+          const result = await mod.handleConsentState({
+            method: req.method || 'GET',
+            headers: req.headers,
+            body,
+          });
+          res.statusCode = result.status;
+          res.setHeader('Content-Type', 'application/json');
+          if (result.setCookie) {
+            res.setHeader('Set-Cookie', result.setCookie);
+          }
+          res.end(JSON.stringify(result.payload));
+        } catch {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Consent state handler failed.' }));
+        }
+      });
+
       server.middlewares.use('/api/lead-capture', async (req, res) => {
         if (req.method !== 'POST') {
           res.statusCode = 405;
@@ -92,7 +119,7 @@ function localLeadApiPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), inlineCssPlugin(), localLeadApiPlugin()],
+  plugins: [react(), tailwindcss(), inlineCssPlugin(), localApiPlugin()],
   build: {
     target: 'es2022',
     cssCodeSplit: false,

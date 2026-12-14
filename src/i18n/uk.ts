@@ -1,0 +1,470 @@
+import { OPERATOR, type ContentBundle } from './shared';
+
+export const UK_CONTENT: ContentBundle = {
+  metaTitle: 'VELTOR | B2B Web Infrastructure, Landing Pages & AI Lead Automation (UK)',
+  metaDescription:
+    'Turnkey sub-second corporate websites, directly linkable Meta & Google Ads landing pages, and AI lead qualification pipelines for UK B2B firms.',
+  skipToContent: 'Skip to main content',
+  nav: {
+    solutions: 'Architecture',
+    process: 'Scope & Terms',
+    proof: 'Verification',
+    auditCta: 'Request System Audit',
+    auditCtaShort: 'Audit',
+    campaignTopBarCta: 'Start Audit',
+    mobileCallLabel: 'Call UK Desk',
+    mobileCallFallbackLabel: 'UK Direct Inquiry',
+    mobileStickyCta: 'Start Free Audit',
+    mobileStickySub: '60 sec · No retainer',
+  },
+  heroProofStrip: [
+    { value: '< 0.9 s', label: 'Target LCP (Inline CSS)' },
+    { value: '< 60 sec', label: 'AI Lead Pipeline' },
+    { value: '100%', label: 'Code Ownership' },
+  ],
+  riskReversal: {
+    heading: 'What happens after you submit (zero pressure, clear deliverables)',
+    steps: [
+      {
+        stepNumber: '1',
+        title: 'Domain & Funnel Check (15 Min)',
+        detail: 'We inspect your current page speed, mobile conversion friction, and consent setup ahead of the call.',
+      },
+      {
+        stepNumber: '2',
+        title: 'Fixed-Scope Blueprint',
+        detail: 'You get a written scope covering architecture, launch window (14–28 working days), and one-time fee.',
+      },
+      {
+        stepNumber: '3',
+        title: 'Turnkey Handover',
+        detail: '100% repository and data ownership on your stack. Optional maintenance stays a separate contract.',
+      },
+    ],
+    guarantees: [
+      'Direct response within 1 working day from Ante Katic',
+      'Zero mandatory monthly retainers or vendor lock-in',
+      'UK GDPR & PECR compliant processing with zero third-party resale',
+    ],
+  },
+  founderSlot: {
+    caption: 'Ante Katic, Founder & Lead Infrastructure Architect',
+    slotCode: '[PLACEHOLDER: Optional Founder Photo 4:5]',
+    specNote: 'Optional in UK jurisdiction. Replace with real portrait before launch if used.',
+    directContactLabel: 'Direct UK / EU Desk:',
+  },
+  credibilityBridge: {
+    heading: 'Verifiable architecture specs before agency claims',
+    subtitle:
+      'Before reviewing deliverables: every figure below reflects inspectable engineering properties of this site and statutory operator details.',
+    specs: [
+      {
+        label: 'Target LCP & Speed Index',
+        value: '< 0.9 s',
+        detail: 'Pre-rendered First-Fold HTML shell + inlined Critical CSS (0 render-blocking stylesheets)',
+      },
+      {
+        label: 'AI Pipeline Response',
+        value: '< 60 sec',
+        detail: 'Automated confirmation, structured qualification and closer routing after submit',
+      },
+      {
+        label: 'Lead Persistence',
+        value: 'Queue-First',
+        detail: 'Written durably to Supabase Postgres (RLS) before Resend or CRM forwarding',
+      },
+      {
+        label: 'Consent Enforcement',
+        value: 'Server-Verified',
+        detail: 'Google Consent Mode v2 (default denied) + HttpOnly cookie check via /api/consent-state',
+      },
+    ],
+    registryBlockTitle: 'Statutory Operator & UK Disclosure (Companies Act 2006 / Cross-Border)',
+    registryRows: [
+      { label: 'Legal Operator', value: `${OPERATOR.brand} | ${OPERATOR.owner} (EU Cross-Border Sole Trader)` },
+      { label: 'Companies House / Reg.', value: OPERATOR.companiesHousePlaceholderUk },
+      { label: 'Registered Office Address', value: `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}` },
+      { label: 'Contact Email', value: OPERATOR.email },
+      { label: 'UK Telephone', value: OPERATOR.phonePlaceholderUk },
+      { label: 'Supervisory Authority (UK)', value: 'Information Commissioner’s Office (ICO) | UK GDPR & PECR' },
+    ],
+  },
+  estimator: {
+    title: 'System Estimator: Recommended Architecture',
+    subtitle: 'Select three inputs by click. Your architecture specification appears immediately before any email request.',
+    sectorLabel: '1. Business sector',
+    sectors: [
+      { id: 'medical', label: 'Private Clinic / Aesthetics' },
+      { id: 'legal', label: 'Law / Advisory Firm' },
+      { id: 'trades', label: 'Trades / Renewables' },
+      { id: 'b2b', label: 'B2B Services / Consultancy' },
+    ],
+    volumeLabel: '2. Monthly inquiries (current)',
+    volumes: [
+      { id: 'v1', label: '10 - 30 / month' },
+      { id: 'v2', label: '30 - 80 / month' },
+      { id: 'v3', label: '80+ / month' },
+    ],
+    responseLabel: '3. Current first response time',
+    responses: [
+      { id: 'r1', label: '< 2 hours' },
+      { id: 'r2', label: '2 - 24 hours' },
+      { id: 'r3', label: '> 24 hours' },
+    ],
+    resultHeading: 'Instant recommendation (no email required)',
+    architectureLabel: 'Recommended System Architecture',
+    responseTargetLabel: 'Technical Pipeline Response',
+    deliveryWindowLabel: 'Typical One-Time Setup Window',
+    includedLabel: 'Core Modules Included',
+    auditCta: 'Request Detailed Audit for My Domain',
+    auditCtaNote: 'Carries your selections into Step 1 · Investment frame shown in qualification Step 3',
+    hydrationReadyLabel: 'Interactive',
+    getResult: (sectorId, volumeId, responseId) => {
+      const isHighVol = volumeId === 'v3' || responseId === 'r3';
+      const isMidVol = volumeId === 'v2' || responseId === 'r2';
+      const sectorMap: Record<string, string> = {
+        medical: 'Private clinic intake triage & UK GDPR privacy gate',
+        legal: 'Matter qualification screener & partner routing',
+        trades: 'Postcode eligibility funnel & quote pre-qualification',
+        b2b: 'High-ticket B2B funnel & CRM priority routing',
+      };
+      const sectorModule = sectorMap[sectorId] || sectorMap.b2b;
+
+      if (isHighVol) {
+        return {
+          architectureName: 'Corporate Site + Isolated Ad Funnel + AI Lead & Outreach Pipeline',
+          responseTarget: '< 60 sec automated acknowledgement + priority closer alert',
+          deliveryWindow: '21 - 28 working days (one-time setup)',
+          modules: [
+            'Sub-1s main site + isolated Meta / Google Ads route (/apply)',
+            sectorModule,
+            'Supabase Queue-First + Resend (Reply-To & RFC-8058) + Server Consent Gate',
+          ],
+          summaryNote: 'At higher lead volume or > 24 h inbox lag, queue-first capture stops paid inquiries from going cold.',
+        };
+      }
+      if (isMidVol) {
+        return {
+          architectureName: 'Conversion Website + Multi-Step Funnel + AI Pre-Qualification',
+          responseTarget: '< 60 sec automated triage + direct Cal.com handoff',
+          deliveryWindow: '14 - 21 working days (one-time setup)',
+          modules: [
+            'Sub-1s corporate site + isolated campaign landing route',
+            sectorModule,
+            'UTM / Click-ID attribution + UK GDPR / PECR architecture',
+          ],
+          summaryNote: 'Eliminates manual inbox back-and-forth and routes qualified buyers straight into scheduled calls.',
+        };
+      }
+      return {
+        architectureName: 'High-Speed Core Website + Qualification Funnel',
+        responseTarget: '< 60 sec confirmation + structured lead brief',
+        deliveryWindow: '14 working days (one-time setup)',
+        modules: [
+          'Sub-1s website with inlined Critical CSS & WCAG 2.2 AA',
+          sectorModule,
+          'Serverless lead API (/api/lead-capture) + Consent Mode v2',
+        ],
+        summaryNote: 'Clean technical foundation for organic search and paid campaigns with zero mandatory retainer.',
+      };
+    },
+  },
+  proofMatrix: {
+    heading: 'Built for established UK B2B and specialist service firms',
+    subtitle:
+      'Every implementation combines verifiable page speed, structured lead qualification, and UK GDPR / PECR legal accuracy.',
+    sectors: [
+      {
+        id: 'medical',
+        name: 'Private Clinics & Aesthetic Practices',
+        scope: 'Discreet consultation intake, transparent treatment pathways, and privacy-first inquiry routing.',
+        mechanism: '4-step consultation triage + preparation checklist confirmation',
+        complianceFocus: 'UK GDPR, Data Protection Act 2018, PECR, WCAG 2.2 AA',
+      },
+      {
+        id: 'legal',
+        name: 'Law, Accountancy & B2B Advisory',
+        scope: 'Structured matter screening that filters out non-viable inquiries before partner time is spent.',
+        mechanism: 'Scope & budget-fit filter + priority routing to senior advisors',
+        complianceFocus: 'Companies Act 2006 disclosures, ICO consent audit trail',
+      },
+      {
+        id: 'trades',
+        name: 'Renewables, Construction & Engineering',
+        scope: 'Eligibility pre-screening for heat pumps, solar, commercial fit-out, and high-value installations.',
+        mechanism: 'Click-first estimator + isolated Meta / Google Ads route (/apply)',
+        complianceFocus: 'Mobile click-to-call in First Fold, fail-safe lead queue',
+      },
+      {
+        id: 'b2b',
+        name: 'B2B Consultancies & Technical Vendors',
+        scope: 'Clear technical positioning across UK, Ireland, and DACH with automated CRM handoffs.',
+        mechanism: 'Switchable multi-market architecture + Resend / Make.com pipeline',
+        complianceFocus: 'Strict separation of UK, IE and DACH statutory frameworks',
+      },
+    ],
+    fitTitle: 'When VELTOR is a strong fit',
+    fitItems: [
+      'Active search, paid (Google / Meta), or B2B outreach traffic that needs reliable conversion.',
+      'High-value services or projects where each lost inquiry carries clear commercial cost.',
+      'Direct decision-making with founders, managing partners, or commercial directors.',
+    ],
+    notFitTitle: 'When VELTOR is not the right fit',
+    notFitItems: [
+      'Looking for a low-cost template brochure site without conversion or automation requirements.',
+      'No internal capacity to follow up with qualified sales calls.',
+      'Expecting guaranteed ad ROAS without an established offer or baseline traffic.',
+    ],
+  },
+  offerStack: {
+    heading: 'System architecture and clean contractual separation',
+    subtitle:
+      'No forced agency lock-in. Your one-time infrastructure setup and optional ongoing maintenance are governed by separate agreements.',
+    architecturePillars: [
+      {
+        title: '1. Sub-1s Corporate Website & Isolated Ad Funnel',
+        summary: 'Main site for organic and direct traffic plus a directly linkable campaign funnel (/apply) for Meta Ads and Google Ads with zero header distraction.',
+        deliverables: [
+          'Pre-rendered Above-the-Fold HTML shell & inlined Critical CSS',
+          'Switchable UK, Ireland and DACH legal & language engine',
+          'Agentic discovery stack (robots.txt, sitemap.xml, llms.txt, /.well-known/ard.json)',
+        ],
+      },
+      {
+        title: '2. AI Lead Qualification & Fail-Safe Backend Trio',
+        summary: 'Every lead is validated, enriched with attribution (UTM, gclid, fbclid, audit_slug), scored, and persisted to Postgres before any CRM webhook runs.',
+        deliverables: [
+          'Serverless intake (/api/lead-capture) with Upstash rate limit, honeypot & Idempotency-Key',
+          'Supabase Postgres (RLS) queue-first + Resend (Reply-To & RFC-8058 One-Click Unsubscribe)',
+          'Server-validated Consent Mode v2 via HttpOnly cookie (/api/consent-state)',
+        ],
+      },
+      {
+        title: '3. Controlled A/B Testing & Conversion Handoff',
+        summary: 'Flash-free variant routing (?v=A / ?v=B) paired with a channel-aware confirmation screen and direct 15-minute Cal.com booking.',
+        deliverables: [
+          'Progressive-enhancement First-Fold System Estimator',
+          'Source-aware ThankYouView calibrated to Paid, Search, or Outreach',
+          'Opt-in-gated event structure for analytics and server-side CAPI',
+        ],
+      },
+    ],
+    scopeSeparationTitle: 'Scope separation: one-time build vs. optional maintenance',
+    setupCard: {
+      title: 'Custom Infrastructure Build (One-Time Setup)',
+      badge: 'Fixed-scope project contract',
+      description:
+        'Complete architecture, strict TypeScript codebase, AI lead qualification pipeline, UK/IE/DACH compliance setup, and turnkey deployment on your hosting.',
+      points: [
+        '100% code and data ownership on handover',
+        'Zero mandatory monthly retainer after launch',
+        'Investment frame and scope fit are reviewed openly inside qualification Step 3',
+      ],
+      cta: 'Request Audit & Check Budget Fit',
+    },
+    maintenanceCard: {
+      title: 'Maintenance, Monitoring & A/B Iteration',
+      badge: 'Optional separate agreement',
+      description:
+        'Available separately after launch: webhook and uptime monitoring, consent/legal updates, dependency security patches, and structured A/B test cycles.',
+      points: [
+        'Legally and commercially separate from the one-time setup',
+        'Clear monthly or quarterly terms with no lock-in',
+        'Your site runs independently even without a care plan',
+      ],
+      note: 'Optional maintenance terms are shared only after we confirm your project scope on the discovery call.',
+    },
+    highTicketNotice:
+      'Commercial note: because each build is scoped to sector, jurisdictions, and automation depth, the investment range is presented directly inside Step 3 of the audit flow.',
+  },
+  funnel: {
+    heading: 'Request Your System Audit & Discovery Call',
+    subtitle:
+      'Four short steps to align sector, timeline, and investment range. Immediate access to the 15-minute Cal.com calendar on completion.',
+    progressAriaLabel: 'System audit request progress',
+    stepLabel: (step, total) => `Step ${step} of ${total}`,
+    step1Title: 'Step 1 of 4: Which sector best describes your business?',
+    step1Options: [
+      { id: 'medical', label: 'Private Clinic / Aesthetics', hint: 'Consultation triage & UK GDPR intake' },
+      { id: 'legal', label: 'Law / Advisory Firm', hint: 'Matter qualification & partner routing' },
+      { id: 'trades', label: 'Trades / Renewables', hint: 'Eligibility funnel & Google / Meta Ads landing page' },
+      { id: 'b2b', label: 'B2B Services / Consultancy', hint: 'Corporate site + AI lead & outreach pipeline' },
+    ],
+    step2Title: 'Step 2 of 4: Typical project value & target timeline',
+    ticketLabel: 'Average client or project value',
+    ticketOptions: ['£3,000 - £8,000', '£8,000 - £25,000', '£25,000+'],
+    timelineLabel: 'Target launch window',
+    timelineOptions: ['Immediately (next 14 days)', 'Within 30 - 60 days', 'Next quarter'],
+    step3Title: 'Step 3 of 4: Investment Frame & Maintenance Preference (Budget-Fit Filter)',
+    step3Intro:
+      'Custom builds (sub-second website/funnel + AI lead automation) are delivered as a one-time setup in the £4,500 - £9,000+ range (€4,900 - €10,000+ equivalent), with optional maintenance under a separate contract. Which bracket fits your project?',
+    budgetLabel: 'Planned one-time setup budget',
+    budgetOptions: [
+      {
+        id: 'core',
+        label: '£4,500 - £6,000 (One-Time Setup Core)',
+        scopeHint: 'Sub-1s corporate site or isolated ad funnel + fail-safe lead API & server consent gate',
+      },
+      {
+        id: 'engine',
+        label: '£6,000 - £7,800 (One-Time Setup Vector Engine)',
+        scopeHint: 'Corporate site + ad funnel (/apply) + AI qualification, attribution & calendar handoff',
+      },
+      {
+        id: 'command',
+        label: '£7,800 - £9,000+ (One-Time Setup Command)',
+        scopeHint: 'Multi-market UK/IE/DACH infrastructure + bespoke AI lead & outreach automation',
+      },
+      {
+        id: 'under',
+        label: 'Currently under £4,500',
+        scopeHint: 'We will tell you honestly whether a narrower scope or later start makes sense',
+      },
+    ],
+    maintenanceLabel: 'Optional separate maintenance contract after launch?',
+    maintenanceOptions: [
+      'One-time setup only (internal handover)',
+      'One-time setup + interested in optional maintenance contract',
+      'Decide during discovery call',
+    ],
+    step4Title: 'Step 4 of 4: Where should we send your audit summary?',
+    estimatorSummaryLabel: 'Estimator configuration attached',
+    nameLabel: 'Full Name *',
+    namePlaceholder: 'Oliver Bennett',
+    companyLabel: 'Company Name *',
+    companyPlaceholder: 'Bennett Advisory LLP',
+    companyInferredHint: 'Suggested from your work email domain (editable anytime).',
+    domainLabel: 'Current Website / Domain (optional)',
+    phoneLabel: 'Business Telephone (optional)',
+    phonePlaceholder: '+44 20 ...',
+    phoneHelper: 'Optional: Add only if you prefer a direct callback for urgent timelines.',
+    emailLabel: 'Work Email Address *',
+    emailPlaceholder: 'name@company.co.uk',
+    emailTypoSuggestion: (suggested) => `Did you mean ${suggested}?`,
+    submitMicrocopy: 'Free & zero obligation · Direct reply within 1 working day · UK GDPR compliant',
+    fieldErrorMessages: {
+      fullName: 'Please enter your full name (e.g. Oliver Bennett).',
+      company: 'Please enter your company name.',
+      phone: 'Please check the phone format or leave this optional field blank.',
+      workEmail: 'Please enter a valid work email (e.g. name@company.co.uk).',
+      privacyAccepted: 'Please confirm you have read the Privacy Policy.',
+    },
+    privacyTextBeforeLink: 'I have read and understood the ',
+    privacyLinkText: 'Privacy Policy',
+    privacyTextAfterLink:
+      '. My details are processed to handle this pre-contractual inquiry under UK GDPR Art. 6(1)(b).',
+    marketingOptInText:
+      'Optional: Send me follow-up audit notes and technical updates by email (with one-click unsubscribe, UK GDPR Art. 6(1)(a) & PECR Reg. 22). Withdraw consent at any time.',
+    backButton: 'Back',
+    nextButton: 'Continue',
+    submitButton: 'Get My Free System Audit',
+    submittingButton: 'Submitting securely...',
+    validationSummary: 'Please review the highlighted required fields.',
+    statusChecking: 'Validating architecture scope and availability...',
+    fallbackError:
+      'Your request could not be submitted automatically. Please email ante.katic@veltorweb.com directly.',
+  },
+  thankYou: {
+    heading: 'Your system audit request is confirmed',
+    referenceLabel: 'Reference ID',
+    queueLabel: 'Routing Queue',
+    slaLabel: 'Target Response',
+    channelMessages: {
+      'cold-paid':
+        'Your campaign inquiry has been prioritized. Book a 15-minute review slot below or wait for our direct response within the target SLA.',
+      'warm-outreach':
+        'Thank you for following up from our outreach or video audit. Pick your preferred 15-minute slot in the calendar below.',
+      'high-intent-search':
+        'Your inquiry has been logged cleanly. We will review your domain and current intake flow ahead of the call.',
+      direct:
+        'Your inquiry has been recorded securely. You can reserve a 15-minute discovery slot directly below.',
+    },
+    checklistHeading: 'Quick preparation for the 15-minute call',
+    checklistItems: [
+      'Have your current domain or active paid landing page URL ready.',
+      'Know your approximate monthly inquiry volume and primary jurisdictions (UK, IE, DACH).',
+      'Confirm who handles incoming qualified leads internally.',
+    ],
+    calendarHeading: 'Book your 15-minute discovery call directly',
+    calendarCta: 'Select a slot on Cal.com',
+    resetButton: 'Start another inquiry',
+  },
+  cookie: {
+    title: 'Privacy & Cookie Preferences (UK GDPR & PECR)',
+    body: 'We use strictly necessary cookies to operate this site. Optional analytics and marketing scripts (such as Microsoft Clarity and conversion tracking) remain blocked until you opt in and are verified server-side via an HttpOnly cookie.',
+    rejectAll: 'Reject All',
+    acceptAll: 'Accept All',
+    manageLabel: 'Manage Cookie Preferences',
+  },
+  footer: {
+    col1Title: 'VELTOR · Company Information (UK)',
+    col1Note: 'B2B web infrastructure, campaign funnels and AI lead automation across UK, Ireland and DACH.',
+    col2Title: 'Direct Access & Jurisdiction',
+    col3Title: 'Legal & Compliance (opens in new tab)',
+    directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',
+    cookieSettings: 'Change or withdraw cookie consent',
+    jurisdictionSwitchLabel: 'Switch jurisdiction',
+    rightsNote: '© 2026 VELTOR · Operated by Ante Katic, Vienna. All rights reserved.',
+  },
+  legal: {
+    backToSite: 'Back to VELTOR',
+    imprintTitle: 'Legal Notice & Company Information (UK / Companies Act 2006)',
+    privacyTitle: 'Privacy Policy (UK GDPR & Data Protection Act 2018)',
+    accessibilityTitle: 'Accessibility Statement (WCAG 2.2 AA)',
+    imprintBlocks: [
+      {
+        heading: 'Operator & Registered Details',
+        lines: [
+          'Legal Operator: VELTOR (Sole Trader Ante Katic, Austria, serving UK B2B clients cross-border)',
+          `Companies House Number: ${OPERATOR.companiesHousePlaceholderUk}`,
+          `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+          `Contact Email: ${OPERATOR.email}`,
+          `UK Telephone: ${OPERATOR.phonePlaceholderUk}`,
+        ],
+      },
+      {
+        heading: 'Governing Law & B2B Contracting',
+        lines: [
+          'Services are offered to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work.',
+        ],
+      },
+    ],
+    privacyBlocks: [
+      {
+        heading: '1. Data Controller',
+        lines: [
+          `Ante Katic (VELTOR), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+          `Privacy Contact: ${OPERATOR.email}`,
+        ],
+      },
+      {
+        heading: '2. Lawful Bases (UK GDPR & DPA 2018)',
+        lines: [
+          'Audit & consultation requests: Processed under Art. 6(1)(b) UK GDPR (steps prior to entering a B2B contract).',
+          'Optional follow-up emails: Only sent with explicit opt-in consent under Art. 6(1)(a) UK GDPR and PECR Reg. 22, with RFC-8058 one-click unsubscribe headers.',
+          'Cookies & server-side conversion tracking: Strict prior opt-in under PECR. Client Consent Mode v2 defaults to denied and server-side events are gated by the HttpOnly veltor_consent_v2 cookie.',
+        ],
+      },
+      {
+        heading: '3. Processors, Retention & ICO Right to Complain',
+        lines: [
+          'Sub-processors: Vercel (hosting), Supabase / Upstash (durable lead storage), Resend (transactional email), Cal.com (optional scheduling).',
+          'Inquiry records are deleted within 12 months of concluding communication unless statutory retention applies.',
+          'Supervisory Authority: Information Commissioner’s Office (ICO), Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF (https://ico.org.uk).',
+        ],
+      },
+    ],
+    accessibilityBlocks: [
+      {
+        heading: 'Conformance Standard',
+        lines: [
+          'Target conformance: WCAG 2.2 Level AA (EN 301 549 v3.2.1). Includes semantic landmarks, >= 4.5:1 contrast, visible focus indicators with sticky-header clearance (SC 2.4.11), and click-accessible controls (SC 2.5.7).',
+        ],
+      },
+      {
+        heading: 'Feedback',
+        lines: [`Report accessibility issues to ${OPERATOR.email}. We aim to respond within 2 working days.`],
+      },
+    ],
+  },
+};

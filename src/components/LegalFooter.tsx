@@ -1,120 +1,207 @@
+import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
-import { JURISDICTIONS, OPERATOR, type RegionContent } from '../i18n/veltorContent';
-import { clearConsentAndReopen } from '../utils/consentManager';
+import {
+  JURISDICTIONS,
+  OPERATOR,
+  getOperatorPhoneDisplay,
+  type ContentBundle,
+} from '../i18n/shared';
+import type { LandingMode } from '../utils/attribution';
+import JurisdictionSwitcher from './JurisdictionSwitcher';
 
 interface LegalFooterProps {
-  content: RegionContent['footer'];
+  mode: LandingMode;
   jurisdiction: JurisdictionId;
+  onSelectJurisdiction: (next: JurisdictionId) => void;
+  t: ContentBundle;
+  onOpenCookieSettings: () => void;
 }
 
-export default function LegalFooter({ content, jurisdiction }: LegalFooterProps) {
+export default function LegalFooter({
+  mode,
+  jurisdiction,
+  onSelectJurisdiction,
+  t,
+  onOpenCookieSettings,
+}: LegalFooterProps) {
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
-  const legalHref = `${activeJur.legalSlug}?region=${jurisdiction}`;
-  const privacyHref = `${activeJur.privacySlug}?region=${jurisdiction}`;
-  const accessHref = `/accessibility?region=${jurisdiction}`;
+  const phoneDisplay = getOperatorPhoneDisplay(jurisdiction);
+
+  const statutoryLine =
+    jurisdiction === 'uk'
+      ? `${OPERATOR.brand} (${OPERATOR.owner}) · ${OPERATOR.companiesHousePlaceholderUk} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`
+      : jurisdiction === 'ie'
+      ? `${OPERATOR.brand} (${OPERATOR.owner}) · ${OPERATOR.croPlaceholderIe} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`
+      : `${OPERATOR.brand} · Inhaber: ${OPERATOR.owner} · ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe} · ${OPERATOR.chamberDe}`;
+
+  if (mode === 'CAMPAIGN_LANDING_PAGE') {
+    return (
+      <footer className="border-t border-slate-800 bg-ink text-slate-200">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+            <div className="max-w-2xl text-xs leading-relaxed text-slate-300">
+              <p className="font-semibold text-white">{t.footer.col1Title}</p>
+              <p className="mt-1">{statutoryLine}</p>
+              <p className="mt-1">
+                <a
+                  href={`mailto:${OPERATOR.email}`}
+                  className="text-slate-200 underline hover:text-white"
+                >
+                  {OPERATOR.email}
+                </a>{' '}
+                · {phoneDisplay}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <a
+                href={activeJur.legalNoticePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-1 font-medium text-slate-200 underline hover:text-white"
+              >
+                <span>{activeJur.legalNoticeLabel}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href={activeJur.privacyPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-1 font-medium text-slate-200 underline hover:text-white"
+              >
+                <span>{activeJur.privacyLabel}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={onOpenCookieSettings}
+                className="inline-flex min-h-[44px] items-center font-medium text-slate-200 underline hover:text-white"
+              >
+                {t.footer.cookieSettings}
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
-    <footer className="border-t border-slate-800 bg-[#0F172A] py-16 text-sm text-slate-200">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Clean 3-Column High-Contrast Footer (>= 4.5:1 text-slate-200 / text-slate-300) */}
-        <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-5">
-            <div className="inline-flex items-center gap-2.5 text-lg font-bold tracking-[0.18em] text-white">
-              <img
-                src="/favicon.svg"
-                alt=""
-                aria-hidden="true"
-                width="28"
-                height="28"
-                className="h-7 w-7 object-contain"
-              />
-              <span>{OPERATOR.brand}</span>
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-slate-300">
-              {content.brandDesc}
-            </p>
-            <p className="inline-block border border-slate-700 bg-slate-900 px-3 py-1 font-mono-num text-xs font-semibold text-slate-200">
-              {content.complianceBadge}
-            </p>
+    <footer className="border-t border-slate-800 bg-ink text-slate-200">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+          {/* Column 1: Jurisdiction-specific Operator & Anti-Scam Block */}
+          <div>
+            <h2 className="text-sm font-bold tracking-tight text-white">{t.footer.col1Title}</h2>
+            <p className="mt-3 text-xs leading-relaxed text-slate-300">{t.footer.col1Note}</p>
+            <ul className="mt-4 space-y-2 text-xs text-slate-300">
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true" />
+                <span>{statutoryLine}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true" />
+                <a
+                  href={`mailto:${OPERATOR.email}`}
+                  className="text-slate-200 underline hover:text-white"
+                >
+                  {OPERATOR.email}
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true" />
+                <span>{phoneDisplay}</span>
+              </li>
+              {jurisdiction === 'dach' && (
+                <li className="text-slate-300">{OPERATOR.vatPlaceholderDe}</li>
+              )}
+              {jurisdiction === 'ie' && (
+                <li className="text-slate-300">{OPERATOR.ieVatPlaceholder}</li>
+              )}
+            </ul>
           </div>
 
-          <div className="md:col-span-3">
-            <h2 className="text-xs font-bold tracking-widest text-white uppercase">
-              {content.colTitle}
-            </h2>
-            <ul className="mt-4 space-y-3 text-sm">
+          {/* Column 2: Direct Funnel Route & Jurisdiction Switcher */}
+          <div>
+            <h2 className="text-sm font-bold tracking-tight text-white">{t.footer.col2Title}</h2>
+            <div className="mt-4 space-y-4">
+              <div>
+                <p className="text-xs font-semibold text-slate-300">
+                  {t.footer.jurisdictionSwitchLabel}
+                </p>
+                <div className="mt-2">
+                  <JurisdictionSwitcher
+                    jurisdiction={jurisdiction}
+                    onSelect={onSelectJurisdiction}
+                    ariaLabel={t.footer.jurisdictionSwitchLabel}
+                    tone="dark"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <a
+                  href={`/apply?region=${jurisdiction}`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-200 underline hover:text-white"
+                >
+                  <span>{t.footer.directAdRouteLabel}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Column 3: Mandatory Legal Pages (open in new tab) & Cookie Revoke */}
+          <div>
+            <h2 className="text-sm font-bold tracking-tight text-white">{t.footer.col3Title}</h2>
+            <ul className="mt-3 space-y-1 text-xs">
               <li>
                 <a
-                  href={legalHref}
+                  href={activeJur.legalNoticePath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-200 underline-offset-4 hover:text-white hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-slate-200 underline hover:text-white"
                 >
-                  {content.legalLinkLabel}
+                  <span>{activeJur.legalNoticeLabel}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <a
-                  href={privacyHref}
+                  href={activeJur.privacyPath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-200 underline-offset-4 hover:text-white hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-slate-200 underline hover:text-white"
                 >
-                  {content.privacyLinkLabel}
+                  <span>{activeJur.privacyLabel}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <a
-                  href={accessHref}
+                  href="/accessibility"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-200 underline-offset-4 hover:text-white hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-slate-200 underline hover:text-white"
                 >
-                  {content.accessibilityLinkLabel}
+                  <span>{activeJur.accessibilityLabel}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => clearConsentAndReopen(jurisdiction)}
-                  className="bg-transparent p-0 text-left text-sm text-slate-200 underline underline-offset-4 hover:text-white"
+                  onClick={onOpenCookieSettings}
+                  className="inline-flex min-h-[44px] items-center text-left text-slate-200 underline hover:text-white"
                 >
-                  {content.revokeCookiesLabel}
+                  {t.footer.cookieSettings}
                 </button>
               </li>
             </ul>
           </div>
-
-          <div className="md:col-span-4">
-            <h2 className="text-xs font-bold tracking-widest text-white uppercase">
-              {content.locationTitle}
-            </h2>
-            <address className="mt-4 space-y-1.5 text-sm not-italic text-slate-300">
-              <div className="font-semibold text-white">
-                {OPERATOR.brand} ({OPERATOR.owner})
-              </div>
-              <div>{OPERATOR.street}</div>
-              <div>
-                {OPERATOR.cityZip}, {jurisdiction === 'dach' ? OPERATOR.countryDe : OPERATOR.countryEn}
-              </div>
-              <div className="pt-1">
-                <a
-                  href={`mailto:${OPERATOR.email}`}
-                  className="font-semibold text-white underline underline-offset-4 hover:text-slate-200"
-                >
-                  {OPERATOR.email}
-                </a>
-              </div>
-              <div className="text-xs text-slate-300">{OPERATOR.phoneDisplay}</div>
-            </address>
-          </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 text-xs text-slate-300 sm:flex-row">
-          <div>
-            © {new Date().getFullYear()} {content.copyright}
-          </div>
-          <div>{content.tagline}</div>
+        <div className="mt-10 border-t border-slate-800 pt-6 text-xs text-slate-300">
+          {t.footer.rightsNote}
         </div>
       </div>
     </footer>

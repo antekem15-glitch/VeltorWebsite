@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { OPERATOR } from '../i18n/veltorContent';
+import { OPERATOR } from '../i18n/shared';
 
 interface Props {
   children: ReactNode;
@@ -24,23 +24,23 @@ export default class FunnelErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <section id="funnel" className="bg-white py-20">
+        <section id="funnel" className="bg-canvas py-20">
           <div className="mx-auto max-w-2xl px-4">
-            <div className="rounded-sm border-2 border-[#0F172A] bg-[#F1F5F9] p-8">
-              <h2 className="text-2xl font-bold text-[#0F172A]">
+            <div className="rounded-sm border-2 border-ink bg-surface p-8">
+              <h2 className="text-2xl font-bold text-ink">
                 {this.props.isGerman
                   ? 'Direktkontakt zum VELTOR Team'
                   : 'Direct Contact to the VELTOR Team'}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#334155]">
+              <p className="mt-3 text-sm leading-relaxed text-body">
                 {this.props.isGerman
                   ? 'Das Anfrage-Modul konnte im Browser nicht geladen werden. Bitte schreiben Sie uns direkt per E-Mail oder buchen Sie direkt einen 15-Minuten-Termin.'
-                  : 'The enquiry module could not be loaded in your browser. Please email us directly or book a 15-minute slot below.'}
+                  : 'The inquiry module could not be loaded in your browser. Please email us directly or book a 15-minute slot below.'}
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
                 <a
                   href={`mailto:${OPERATOR.email}`}
-                  className="inline-flex min-h-[52px] items-center justify-center rounded-sm bg-[#1D4ED8] px-6 text-sm font-bold text-white hover:bg-[#1E40AF]"
+                  className="inline-flex min-h-[52px] items-center justify-center rounded-sm bg-accent px-6 text-sm font-bold text-white hover:bg-accent-hover"
                 >
                   {OPERATOR.email}
                 </a>
@@ -48,7 +48,7 @@ export default class FunnelErrorBoundary extends Component<Props, State> {
                   href={OPERATOR.calLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[52px] items-center justify-center rounded-sm border border-[#0F172A] bg-white px-6 text-sm font-bold text-[#0F172A]"
+                  className="inline-flex min-h-[52px] items-center justify-center rounded-sm border border-ink bg-canvas px-6 text-sm font-bold text-ink"
                 >
                   Cal.com (15 min)
                 </a>

@@ -4,6 +4,7 @@ export interface AuditEntry {
   lang?: 'de' | 'en';
   videoSrc: string;
   posterSrc: string;
+  captionsSrc?: string;
   calLink: string;
 }
 
@@ -14,6 +15,7 @@ export const AUDITS: Record<string, AuditEntry> = {
     lang: 'en',
     videoSrc: '/audits/demo.mp4',
     posterSrc: '',
+    captionsSrc: '',
     calLink: 'https://cal.com/veltorcore/15min',
   },
 };

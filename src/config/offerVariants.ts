@@ -5,117 +5,126 @@ export interface OfferVariantCopy {
   offerId: string;
   variantId: VariantId;
   authoritySubline: string;
-  h1: string;
-  subheadline: string;
+  heroTitle: string;
+  heroSubtitle: string;
   primaryCta: string;
-  ctaBridge: string;
+  primaryCtaBridge: string;
   secondaryCta: string;
   damagingAdmission: string;
 }
 
-const COOKIE_NAME = 'veltor_ab_variant';
-
 export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVariantCopy>> = {
   dach: {
     A: {
-      offerId: 'veltor_vector_engine_dach',
+      offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Direktanfrage · Web-Infrastruktur & KI-Automatisierung für DACH',
-      h1: 'Websites, Landingpages & KI-Lead-Automatisierung, die in unter 1 Sekunde laden.',
-      subheadline:
-        'Für Betriebe mit hohem Auftragswert im DACH-Raum (Handwerk, Privatpraxen, Immobilien, B2B): Wir bauen Ihre schlüsselfertige Conversion-Infrastruktur mit automatischer Vorqualifizierung und Echtzeit-Routing, bevor ein Interessent zum Mitbewerber abspringt.',
-      primaryCta: 'Kostenfreien System-Check starten',
-      ctaBridge: 'Unverbindliche Potenzial-Einschätzung in 3 Klicks · Dauer: 45 Sek.',
-      secondaryCta: 'Umsatz-Leak simulieren',
+      authoritySubline: 'B2B Web-Infrastruktur & KI-Lead-Automation | DACH, UK & Irland',
+      heroTitle: 'High-Speed Websites, Landingpages und KI-Lead-Automation aus einer Hand.',
+      heroSubtitle:
+        'Für mittelständische Unternehmen in Österreich, Deutschland und der Schweiz, deren Anfragen heute an langsamen Seiten, unstrukturierten Formularen oder verspäteter Rückmeldung scheitern.',
+      primaryCta: 'System-Audit anfordern',
+      primaryCtaBridge: 'Kostenlose Ersteinschätzung in 4 Schritten · Ergebnis sofort im Estimator',
+      secondaryCta: 'Architektur-Prüfung ansehen',
       damagingAdmission:
-        'Klartext vorab: Wir bauen keine 900-€-Visitenkarten und keine Baukasten-Seiten. VELTOR lohnt sich erst ab 3.000 € Auftragswert pro Neukunde.',
+        'Klare Abgrenzung: Wir bauen keine Baukasten-Seiten und keine Retainer-Agentur-Pakete ohne Lieferziel. Jedes Projekt startet als klar abgegrenztes Einmal-Setup mit prüfbaren Technik- und Compliance-Standards.',
     },
     B: {
-      offerId: 'veltor_vector_engine_dach',
+      offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Direktanfrage · Sub-1s Funnels & KI-Workflows für DACH',
-      h1: 'Keine verlorenen High-Ticket-Anfragen mehr durch langsame Websites und manuelle Rückrufe.',
-      subheadline:
-        'Wir ersetzen träge Standard-Websites und unstrukturierte Kontaktformulare durch eine Sub-1s-Conversion-Plattform plus automatisiertes KI-Lead-Routing direkt in Ihr CRM, Postfach oder per SMS.',
-      primaryCta: '3-Schritte-Architektur prüfen',
-      ctaBridge: 'Direkte Ersteinschätzung inkl. Festpreis-Rahmen · Dauer: 45 Sek.',
-      secondaryCta: 'Umsatz-Leak simulieren',
+      authoritySubline: 'Sub-1s Landingpages & automatisierte KI-Vorqualifizierung | DACH',
+      heroTitle: 'Vom ersten Klick bis zum qualifizierten Erstgespräch in unter 60 Sekunden.',
+      heroSubtitle:
+        'Schlüsselfertige Corporate-Websites, direkt verlinkbare Ad-Landingpages und ausfallsichere KI-Lead-Pipelines für B2B- und Dienstleistungsunternehmen in DACH.',
+      primaryCta: 'Erstgespräch anfragen',
+      primaryCtaBridge: 'Direkte Qualifizierung inkl. Budget-Fit-Check · Antwort innerhalb 1 Werktags',
+      secondaryCta: 'System-Spezifikationen prüfen',
       damagingAdmission:
-        'Klartext vorab: Wir arbeiten ausschließlich im Festpreis-Projektmodell für B2B-Betriebe und Privatpraxen mit klarem Wachstumsziel.',
+        'Klare Abgrenzung: Unsere Systeme richten sich ausschließlich an Unternehmen mit bestehendem Anfrage- oder Werbebudget, nicht an frühe Ideenphasen.',
     },
   },
   uk: {
     A: {
-      offerId: 'veltor_vector_engine_uk',
+      offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Direct Enquiry · Web Infrastructure & AI Automation for England & Wales',
-      h1: 'Websites, Landing Pages & AI Lead Automation Engineered to Load Under 1 Second.',
-      subheadline:
-        'Built for high-ticket UK operators (trades, private clinics, property, and B2B advisory): we deliver conversion-engineered web infrastructure paired with automated pre-qualification and instant lead routing so serious enquiries never go cold.',
-      primaryCta: 'Start Free System Audit',
-      ctaBridge: 'No-obligation readiness check in 3 clicks · Takes 45 seconds.',
-      secondaryCta: 'Model Revenue Leakage',
+      authoritySubline: 'B2B Web Infrastructure & AI Lead Automation | England & Wales',
+      heroTitle: 'Sub-second corporate websites, campaign funnels and AI lead automation.',
+      heroSubtitle:
+        'Built for established UK service and B2B firms losing qualified search and paid inquiries to slow pages, unvalidated forms, or delayed manual follow-up.',
+      primaryCta: 'Request System Audit',
+      primaryCtaBridge: '4-step architecture check · Instant system recommendation before email',
+      secondaryCta: 'Inspect Architecture Proof',
       damagingAdmission:
-        'Upfront honesty: we do not build cheap template brochure sites. VELTOR is engineered for businesses whose average client value starts at £3,000+.',
+        'Straight boundary: we do not sell template sites or open-ended retainers without technical deliverables. Every engagement begins as a scoped one-time infrastructure build.',
     },
     B: {
-      offerId: 'veltor_vector_engine_uk',
+      offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Direct Enquiry · Sub-1s Funnels & AI Workflows for UK Operators',
-      h1: 'Stop Losing High-Value UK Enquiries to Slow Pages and Unqualified Contact Forms.',
-      subheadline:
-        'Replace bloated page-builder sites and manual inbox triage with sub-second web infrastructure, structured qualification funnels, and instant AI-assisted lead routing to your sales desk.',
-      primaryCta: 'Check Architecture Fit',
-      ctaBridge: 'Fixed-fee scope preview in 3 clicks · Takes 45 seconds.',
-      secondaryCta: 'Model Revenue Leakage',
+      authoritySubline: 'Sub-1s Paid Landing Pages & Automated AI Qualification | UK',
+      heroTitle: 'Capture, qualify and route high-ticket UK leads in under 60 seconds.',
+      heroSubtitle:
+        'Turnkey corporate websites, isolated Meta and Google Ads landing pages, and fail-safe AI qualification pipelines engineered for UK GDPR and PECR compliance.',
+      primaryCta: 'Request Discovery Call',
+      primaryCtaBridge: 'Includes architecture recommendation and budget-fit check · Response within 1 working day',
+      secondaryCta: 'Review Technical Specs',
       damagingAdmission:
-        'Upfront honesty: we only take fixed-fee builds for high-ticket firms and clinics ready to handle faster inbound lead velocity.',
+        'Straight boundary: engineered for established UK businesses with active search or paid acquisition, not early-stage side projects.',
     },
   },
   ie: {
     A: {
-      offerId: 'veltor_vector_engine_ie',
+      offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Direct Enquiry · Web Infrastructure & AI Automation for Ireland',
-      h1: 'Websites, Landing Pages & AI Lead Automation Engineered to Load Under 1 Second.',
-      subheadline:
-        'Built for high-value Irish businesses (trades, energy retrofits, private clinics, property, and B2B firms): sub-second conversion websites connected directly to automated lead qualification and instant CRM/SMS routing.',
-      primaryCta: 'Start Free System Audit',
-      ctaBridge: 'No-obligation readiness check in 3 clicks · Takes 45 seconds.',
-      secondaryCta: 'Model Revenue Leakage',
+      authoritySubline: 'B2B Web Infrastructure & AI Lead Automation | Republic of Ireland',
+      heroTitle: 'Sub-second corporate websites, campaign funnels and AI lead automation.',
+      heroSubtitle:
+        'Built for established Irish B2B and specialist service firms losing qualified search and paid inquiries to slow pages, clunky contact flows, or delayed inbox handling.',
+      primaryCta: 'Request System Audit',
+      primaryCtaBridge: '4-step architecture check · Instant system recommendation before email',
+      secondaryCta: 'Inspect Architecture Proof',
       damagingAdmission:
-        'Upfront honesty: we do not build low-cost brochure templates. VELTOR is designed for businesses with an average customer value of €3,000+.',
+        'Straight boundary: we do not ship generic templates or open-ended retainers without technical deliverables. Every project starts as a scoped one-time build.',
     },
     B: {
-      offerId: 'veltor_vector_engine_ie',
+      offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Direct Enquiry · Sub-1s Funnels & AI Workflows for Ireland',
-      h1: 'Stop Losing High-Ticket Irish Enquiries to Slow Websites and Delayed Callbacks.',
-      subheadline:
-        'Replace slow CMS templates and passive contact forms with sub-second web architecture, structured multi-step qualification, and instant automated lead routing across Ireland.',
-      primaryCta: 'Check Architecture Fit',
-      ctaBridge: 'Fixed-fee scope preview in 3 clicks · Takes 45 seconds.',
-      secondaryCta: 'Model Revenue Leakage',
+      authoritySubline: 'Sub-1s Campaign Funnels & Automated AI Qualification | Ireland',
+      heroTitle: 'Capture, qualify and route Irish B2B leads in under 60 seconds.',
+      heroSubtitle:
+        'Turnkey corporate websites, directly linkable Meta and Google Ads funnels, and fail-safe AI qualification pipelines compliant with EU GDPR and Irish ePrivacy rules.',
+      primaryCta: 'Request Discovery Call',
+      primaryCtaBridge: 'Includes architecture recommendation and budget-fit check · Response within 1 working day',
+      secondaryCta: 'Review Technical Specs',
       damagingAdmission:
-        'Upfront honesty: we deliver fixed-fee web and AI automation systems strictly for established high-ticket operators.',
+        'Straight boundary: built for Irish firms with active acquisition channels and defined deal values, not speculative brochure sites.',
     },
   },
 };
 
+const AB_COOKIE_NAME = 'veltor_ab_variant';
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const [k, v] = part.trim().split('=');
+    if (k === name && v) return decodeURIComponent(v);
+  }
+  return null;
+}
+
+/**
+ * Speed-Index rule: initial load without query override or cookie always renders Variant A
+ * to match the static First-Fold HTML shell in index.html with zero text flash.
+ */
 export function resolveActiveVariant(): VariantId {
-  if (typeof window === 'undefined') {
-    return 'A';
-  }
+  if (typeof window === 'undefined') return 'A';
   const params = new URLSearchParams(window.location.search);
-  const queryVariant = params.get('v')?.toUpperCase();
-  if (queryVariant === 'B') {
-    document.cookie = `${COOKIE_NAME}=B; path=/; max-age=2592000; SameSite=Lax`;
-    return 'B';
+  const queryV = params.get('v')?.toUpperCase();
+  if (queryV === 'A' || queryV === 'B') {
+    document.cookie = `${AB_COOKIE_NAME}=${queryV}; path=/; max-age=2592000; SameSite=Lax`;
+    return queryV;
   }
-  if (queryVariant === 'A') {
-    document.cookie = `${COOKIE_NAME}=A; path=/; max-age=2592000; SameSite=Lax`;
-    return 'A';
-  }
-  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([AB])`));
-  return match && match[1] === 'B' ? 'B' : 'A';
+  const cookieV = readCookie(AB_COOKIE_NAME)?.toUpperCase();
+  if (cookieV === 'B') return 'B';
+  return 'A';
 }
