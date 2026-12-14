@@ -26,7 +26,11 @@ export default function Header({
       <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-obsidian/95 backdrop-blur-md">
         <div className="veltor-accent-bar h-[2px] w-full" aria-hidden="true" />
         <div className="mx-auto flex min-h-[62px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+          <a
+            href={`/?region=${jurisdiction}`}
+            aria-label={`${OPERATOR.brand} Home`}
+            className="flex min-h-[44px] min-w-0 items-center gap-3 text-white no-underline transition-opacity duration-150 hover:opacity-90"
+          >
             <img
               src="/favicon.svg"
               alt=""
@@ -43,7 +47,7 @@ export default function Header({
                 {variant.authoritySubline}
               </span>
             </div>
-          </div>
+          </a>
 
           <div className="flex shrink-0 items-center gap-2.5">
             <JurisdictionSwitcher
