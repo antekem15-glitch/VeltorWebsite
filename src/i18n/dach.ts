@@ -17,7 +17,7 @@ export const DACH_CONTENT: ContentBundle = {
   },
   heroEyebrow: 'Wien · DACH · Einmal-Setup ohne Agentur-Abo',
   heroProofStrip: [
-    { value: '< 0,9 s', label: 'Ziel-LCP (Inline-CSS)' },
+    { value: '< 1,5 s', label: 'Ziel-LCP Mobile' },
     { value: '< 60 Sek.', label: 'KI-Lead-Erstreaktion' },
     { value: '100 %', label: 'Code-Eigentum bei Übergabe' },
   ],
@@ -59,15 +59,15 @@ export const DACH_CONTENT: ContentBundle = {
     beforeLabel: 'Typische Agentur-Seite',
     afterLabel: 'Mit VELTOR Infrastruktur',
     beforeAfterRows: [
-      { metric: 'Mobile Ladezeit (LCP)', before: '3,2 – 5,4 s (render-blockiert)', after: '< 0,9 s (Inline-CSS Shell)' },
+      { metric: 'Mobile Ladezeit (LCP)', before: '3,2 – 5,4 s (render-blockiert)', after: '< 1,5 s Mobile (Inline-CSS Shell)' },
       { metric: 'Erstreaktion auf Leads', before: '24 – 48 Std. manuell', after: '< 60 Sek. automatisiert + Routing' },
       { metric: 'Eigentum & Bindung', before: 'Laufendes Agentur-Abo', after: '100 % Code- & Daten-Eigentum' },
       { metric: 'Lead-Ausfallsicherheit', before: 'Nur E-Mail (Fehler = Verlust)', after: 'Queue-First Postgres + API-Guard' },
     ],
     specs: [
       {
-        label: 'Ziel-LCP & Speed Index',
-        value: '< 0,9 s',
+        label: 'Ziel-LCP (Mobile)',
+        value: '< 1,5 s',
         detail: 'Vorgerenderte First-Fold-HTML-Shell + inlined Critical CSS (0 render-blockierende Stylesheets)',
       },
       {
@@ -142,7 +142,7 @@ export const DACH_CONTENT: ContentBundle = {
           responseTarget: '< 60 Sek. automatisierte Erstbestätigung + Priority-Routing',
           deliveryWindow: '21 - 28 Werktage (Einmal-Setup)',
           modules: [
-            'Sub-1s Hauptseite + direkt verlinkbare Meta-/Google-Ads-Route (/apply)',
+            'High-Speed Hauptseite (< 1,5 s LCP) + Meta-/Google-Ads-Route (/apply)',
             sectorModule,
             'Fail-Safe Supabase-Queue + Resend (Reply-To & RFC-8058) + Server-Consent-Gate',
           ],
@@ -155,7 +155,7 @@ export const DACH_CONTENT: ContentBundle = {
           responseTarget: '< 60 Sek. automatische Qualifizierung + Kalender-Übergabe',
           deliveryWindow: '14 - 21 Werktage (Einmal-Setup)',
           modules: [
-            'Sub-1s Corporate-Website + isolierter Kampagnen-Funnel',
+            'High-Speed Corporate-Website (< 1,5 s LCP) + isolierter Kampagnen-Funnel',
             sectorModule,
             'UTM-/Click-ID-Attribution + DACH/UK/IE-Rechtsarchitektur',
           ],
@@ -167,7 +167,7 @@ export const DACH_CONTENT: ContentBundle = {
         responseTarget: '< 60 Sek. Eingangsbestätigung + strukturiertes Lead-Briefing',
         deliveryWindow: '14 Werktage (Einmal-Setup)',
         modules: [
-          'Sub-1s Website mit inlined Critical CSS & WCAG 2.2 AA',
+          'High-Speed Website (< 1,5 s LCP) mit inlined Critical CSS & WCAG 2.2 AA',
           sectorModule,
           'Serverseitige Lead-Erfassung (/api/lead-capture) + Consent Mode v2',
         ],
@@ -228,7 +228,7 @@ export const DACH_CONTENT: ContentBundle = {
       'Sie kaufen kein unbefristetes Agentur-Abo. Entwicklung (Einmal-Setup) und optionale laufende Betreuung sind vertraglich sauber getrennt.',
     architecturePillars: [
       {
-        title: '1. Sub-1s Website & isolierte Ad-Landingpage',
+        title: '1. High-Speed Website (< 1,5 s) & isolierte Ad-Landingpage',
         summary: 'Hauptseite für organischen & direkten Traffic plus direkt verlinkbare Kampagnen-Route (/apply) für Meta Ads und Google Ads ohne Header-Streuwirkung.',
         deliverables: [
           'Above-the-Fold HTML-Shell & inlined Critical CSS (kein render-blockierendes Stylesheet)',

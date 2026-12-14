@@ -31,7 +31,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     B: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Sub-1s Landingpages & automatisierte KI-Vorqualifizierung | DACH',
+      authoritySubline: 'High-Speed Landingpages & automatisierte KI-Vorqualifizierung | DACH',
       heroTitle: 'Vom ersten Klick bis zum qualifizierten Erstgespräch in unter 60 Sekunden.',
       heroSubtitle:
         'Schlüsselfertige Corporate-Websites, direkt verlinkbare Ad-Landingpages und ausfallsichere KI-Lead-Pipelines für B2B- und Dienstleistungsunternehmen in DACH.',
@@ -47,7 +47,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
       authoritySubline: 'B2B Web Infrastructure & AI Lead Automation | England & Wales',
-      heroTitle: 'Sub-second corporate websites, campaign funnels and AI lead automation.',
+      heroTitle: 'High-speed corporate websites, campaign funnels and AI lead automation.',
       heroSubtitle:
         'Built for established UK service and B2B firms losing qualified search and paid inquiries to slow pages, unvalidated forms, or delayed manual follow-up.',
       primaryCta: 'Request System Audit',
@@ -59,7 +59,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     B: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Sub-1s Paid Landing Pages & Automated AI Qualification | UK',
+      authoritySubline: 'High-Speed Paid Landing Pages & Automated AI Qualification | UK',
       heroTitle: 'Capture, qualify and route high-ticket UK leads in under 60 seconds.',
       heroSubtitle:
         'Turnkey corporate websites, isolated Meta and Google Ads landing pages, and fail-safe AI qualification pipelines engineered for UK GDPR and PECR compliance.',
@@ -75,7 +75,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
       authoritySubline: 'B2B Web Infrastructure & AI Lead Automation | Republic of Ireland',
-      heroTitle: 'Sub-second corporate websites, campaign funnels and AI lead automation.',
+      heroTitle: 'High-speed corporate websites, campaign funnels and AI lead automation.',
       heroSubtitle:
         'Built for established Irish B2B and specialist service firms losing qualified search and paid inquiries to slow pages, clunky contact flows, or delayed inbox handling.',
       primaryCta: 'Request System Audit',
@@ -87,7 +87,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     B: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Sub-1s Campaign Funnels & Automated AI Qualification | Ireland',
+      authoritySubline: 'High-Speed Campaign Funnels & Automated AI Qualification | Ireland',
       heroTitle: 'Capture, qualify and route Irish B2B leads in under 60 seconds.',
       heroSubtitle:
         'Turnkey corporate websites, directly linkable Meta and Google Ads funnels, and fail-safe AI qualification pipelines compliant with EU GDPR and Irish ePrivacy rules.',

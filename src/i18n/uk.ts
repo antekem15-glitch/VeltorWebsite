@@ -3,7 +3,7 @@ import { OPERATOR, type ContentBundle } from './shared';
 export const UK_CONTENT: ContentBundle = {
   metaTitle: 'VELTOR | B2B Web Infrastructure, Landing Pages & AI Lead Automation (UK)',
   metaDescription:
-    'Turnkey sub-second corporate websites, directly linkable Meta & Google Ads landing pages, and AI lead qualification pipelines for UK B2B firms.',
+    'Turnkey high-speed corporate websites (< 1.5 s mobile LCP), directly linkable Meta & Google Ads landing pages, and AI lead qualification pipelines for UK B2B firms.',
   skipToContent: 'Skip to main content',
   nav: {
     solutions: 'Architecture',
@@ -17,7 +17,7 @@ export const UK_CONTENT: ContentBundle = {
   },
   heroEyebrow: 'UK & EU Cross-Border · Fixed-Scope Build · Zero Retainer',
   heroProofStrip: [
-    { value: '< 0.9 s', label: 'Target LCP (Inline CSS)' },
+    { value: '< 1.5 s', label: 'Target Mobile LCP' },
     { value: '< 60 sec', label: 'AI Lead Pipeline' },
     { value: '100%', label: 'Code Ownership' },
   ],
@@ -59,15 +59,15 @@ export const UK_CONTENT: ContentBundle = {
     beforeLabel: 'Typical Agency Site',
     afterLabel: 'VELTOR Infrastructure',
     beforeAfterRows: [
-      { metric: 'Mobile Load Time (LCP)', before: '3.2 – 5.4 s (render-blocked)', after: '< 0.9 s (inlined CSS shell)' },
+      { metric: 'Mobile Load Time (LCP)', before: '3.2 – 5.4 s (render-blocked)', after: '< 1.5 s mobile (inlined CSS shell)' },
       { metric: 'First Lead Response', before: '24 – 48 hrs manual inbox', after: '< 60 sec automated triage + routing' },
       { metric: 'Ownership & Lock-in', before: 'Ongoing monthly retainer', after: '100% repository & data ownership' },
       { metric: 'Lead Reliability', before: 'Basic email form (silent drops)', after: 'Queue-First Postgres + API guard' },
     ],
     specs: [
       {
-        label: 'Target LCP & Speed Index',
-        value: '< 0.9 s',
+        label: 'Target Mobile LCP',
+        value: '< 1.5 s',
         detail: 'Pre-rendered First-Fold HTML shell + inlined Critical CSS (0 render-blocking stylesheets)',
       },
       {
@@ -142,7 +142,7 @@ export const UK_CONTENT: ContentBundle = {
           responseTarget: '< 60 sec automated acknowledgement + priority closer alert',
           deliveryWindow: '21 - 28 working days (one-time setup)',
           modules: [
-            'Sub-1s main site + isolated Meta / Google Ads route (/apply)',
+            'High-speed main site (< 1.5 s LCP) + isolated Meta / Google Ads route (/apply)',
             sectorModule,
             'Supabase Queue-First + Resend (Reply-To & RFC-8058) + Server Consent Gate',
           ],
@@ -155,7 +155,7 @@ export const UK_CONTENT: ContentBundle = {
           responseTarget: '< 60 sec automated triage + direct Cal.com handoff',
           deliveryWindow: '14 - 21 working days (one-time setup)',
           modules: [
-            'Sub-1s corporate site + isolated campaign landing route',
+            'High-speed corporate site (< 1.5 s LCP) + isolated campaign landing route',
             sectorModule,
             'UTM / Click-ID attribution + UK GDPR / PECR architecture',
           ],
@@ -167,7 +167,7 @@ export const UK_CONTENT: ContentBundle = {
         responseTarget: '< 60 sec confirmation + structured lead brief',
         deliveryWindow: '14 working days (one-time setup)',
         modules: [
-          'Sub-1s website with inlined Critical CSS & WCAG 2.2 AA',
+          'High-speed website (< 1.5 s LCP) with inlined Critical CSS & WCAG 2.2 AA',
           sectorModule,
           'Serverless lead API (/api/lead-capture) + Consent Mode v2',
         ],
@@ -228,7 +228,7 @@ export const UK_CONTENT: ContentBundle = {
       'No forced agency lock-in. Your one-time infrastructure setup and optional ongoing maintenance are governed by separate agreements.',
     architecturePillars: [
       {
-        title: '1. Sub-1s Corporate Website & Isolated Ad Funnel',
+        title: '1. High-Speed Corporate Website (< 1.5 s) & Isolated Ad Funnel',
         summary: 'Main site for organic and direct traffic plus a directly linkable campaign funnel (/apply) for Meta Ads and Google Ads with zero header distraction.',
         deliverables: [
           'Pre-rendered Above-the-Fold HTML shell & inlined Critical CSS',
@@ -305,13 +305,13 @@ export const UK_CONTENT: ContentBundle = {
     timelineOptions: ['Immediately (next 14 days)', 'Within 30 - 60 days', 'Next quarter'],
     step3Title: 'Step 3 of 4: Investment Range & Scope Preference',
     step3Intro:
-      'One-time infrastructure builds (sub-1s site/funnel + AI lead automation) start at £4,500 with zero mandatory retainer. Which bracket fits your project?',
+      'One-time infrastructure builds (high-speed site/funnel + AI lead automation) start at £4,500 with zero mandatory retainer. Which bracket fits your project?',
     budgetLabel: 'Planned one-time setup budget',
     budgetOptions: [
       {
         id: 'core',
         label: '£4,500 - £6,000 (One-Time Setup Core)',
-        scopeHint: 'Sub-1s corporate site or isolated ad funnel + fail-safe lead API & server consent gate',
+        scopeHint: 'High-speed corporate site or isolated ad funnel + fail-safe lead API & server consent gate',
       },
       {
         id: 'engine',
