@@ -16,7 +16,11 @@ export default function JurisdictionSwitcher({
 }: JurisdictionSwitcherProps) {
   if (tone === 'dark') {
     return (
-      <div role="group" aria-label={ariaLabel} className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={ariaLabel}
+        className="inline-flex items-center gap-1 rounded-sm border border-slate-700/80 bg-obsidian-surface p-1"
+      >
         {JURISDICTIONS.map((jur) => {
           const active = jur.id === jurisdiction;
           return (
@@ -25,10 +29,10 @@ export default function JurisdictionSwitcher({
               type="button"
               onClick={() => onSelect(jur.id)}
               aria-pressed={active}
-              className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-sm border px-3.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-sm px-2.5 text-xs font-semibold transition-colors duration-150 ${
                 active
-                  ? 'border-canvas bg-canvas text-ink'
-                  : 'border-slate-500 bg-transparent text-slate-200 hover:border-slate-300 hover:text-white'
+                  ? 'bg-canvas text-obsidian shadow-xs'
+                  : 'text-slate-300 hover:bg-obsidian-elevated hover:text-white'
               }`}
             >
               {jur.code}
@@ -53,7 +57,7 @@ export default function JurisdictionSwitcher({
             type="button"
             onClick={() => onSelect(jur.id)}
             aria-pressed={active}
-            className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-sm px-2.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-sm px-2.5 text-xs font-semibold transition-colors duration-150 ${
               active
                 ? 'bg-ink text-white'
                 : 'text-body hover:bg-canvas hover:text-ink'

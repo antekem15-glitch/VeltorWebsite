@@ -104,6 +104,7 @@ export interface ContentBundle {
     mobileStickyCta: string;
     mobileStickySub: string;
   };
+  heroEyebrow: string;
   heroProofStrip: Array<{ value: string; label: string }>;
   riskReversal: {
     heading: string;
@@ -118,6 +119,10 @@ export interface ContentBundle {
   credibilityBridge: {
     heading: string;
     subtitle: string;
+    beforeAfterTitle: string;
+    beforeLabel: string;
+    afterLabel: string;
+    beforeAfterRows: Array<{ metric: string; before: string; after: string }>;
     specs: Array<{ label: string; value: string; detail: string }>;
     registryBlockTitle: string;
     registryRows: Array<{ label: string; value: string }>;
@@ -132,6 +137,7 @@ export interface ContentBundle {
     responseLabel: string;
     responses: EstimatorOption[];
     resultHeading: string;
+    deltaLabel: string;
     architectureLabel: string;
     responseTargetLabel: string;
     deliveryWindowLabel: string;
@@ -184,6 +190,8 @@ export interface ContentBundle {
   funnel: {
     heading: string;
     subtitle: string;
+    estimatedTimeLabel: string;
+    stepTitles: [string, string, string, string];
     progressAriaLabel: string;
     stepLabel: (step: number, total: number) => string;
     step1Title: string;
@@ -208,6 +216,7 @@ export interface ContentBundle {
     companyInferredHint: string;
     domainLabel: string;
     phoneLabel: string;
+    phoneToggleLabel: string;
     phonePlaceholder: string;
     phoneHelper: string;
     emailLabel: string;

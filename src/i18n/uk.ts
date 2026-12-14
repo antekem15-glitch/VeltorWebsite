@@ -15,6 +15,7 @@ export const UK_CONTENT: ContentBundle = {
     mobileStickyCta: 'Start Free Audit',
     mobileStickySub: '60 sec · No retainer',
   },
+  heroEyebrow: 'UK & EU Cross-Border · Fixed-Scope Build · Zero Retainer',
   heroProofStrip: [
     { value: '< 0.9 s', label: 'Target LCP (Inline CSS)' },
     { value: '< 60 sec', label: 'AI Lead Pipeline' },
@@ -51,9 +52,18 @@ export const UK_CONTENT: ContentBundle = {
     directCallLabel: '15-Min Call (Cal.com)',
   },
   credibilityBridge: {
-    heading: 'Verifiable architecture specs before agency claims',
+    heading: 'Measurable infrastructure proof instead of agency claims',
     subtitle:
-      'Before reviewing deliverables: every figure below reflects inspectable engineering properties of this site and statutory operator details.',
+      'Every figure below reflects inspectable engineering properties of this live site and verified operator disclosures—no inflated case-study claims.',
+    beforeAfterTitle: 'Before vs. After: where paid and search inquiries leak today',
+    beforeLabel: 'Typical Agency Site',
+    afterLabel: 'VELTOR Infrastructure',
+    beforeAfterRows: [
+      { metric: 'Mobile Load Time (LCP)', before: '3.2 – 5.4 s (render-blocked)', after: '< 0.9 s (inlined CSS shell)' },
+      { metric: 'First Lead Response', before: '24 – 48 hrs manual inbox', after: '< 60 sec automated triage + routing' },
+      { metric: 'Ownership & Lock-in', before: 'Ongoing monthly retainer', after: '100% repository & data ownership' },
+      { metric: 'Lead Reliability', before: 'Basic email form (silent drops)', after: 'Queue-First Postgres + API guard' },
+    ],
     specs: [
       {
         label: 'Target LCP & Speed Index',
@@ -107,6 +117,7 @@ export const UK_CONTENT: ContentBundle = {
       { id: 'r3', label: '> 24 hours' },
     ],
     resultHeading: 'Instant recommendation (no email required)',
+    deltaLabel: 'Response Delta',
     architectureLabel: 'Recommended System Architecture',
     responseTargetLabel: 'Technical Pipeline Response',
     deliveryWindowLabel: 'Typical One-Time Setup Window',
@@ -273,9 +284,11 @@ export const UK_CONTENT: ContentBundle = {
       'Commercial note: because each build is scoped to sector, jurisdictions, and automation depth, the investment range is presented directly inside Step 3 of the audit flow.',
   },
   funnel: {
-    heading: 'Request Your System Audit & Discovery Call',
+    heading: 'Request Your Free System Audit & Discovery Call',
     subtitle:
-      'Four short steps to align sector, timeline, and investment range. Immediate access to the 15-minute Cal.com calendar on completion.',
+      '4 quick clicks for a clear architecture and timeline assessment, followed by immediate 15-minute Cal.com booking.',
+    estimatedTimeLabel: 'Takes ~45 sec',
+    stepTitles: ['Sector', 'Scope', 'Budget', 'Delivery'],
     progressAriaLabel: 'System audit request progress',
     stepLabel: (step, total) => `Step ${step} of ${total}`,
     step1Title: 'Step 1 of 4: Which sector best describes your business?',
@@ -290,9 +303,9 @@ export const UK_CONTENT: ContentBundle = {
     ticketOptions: ['£3,000 - £8,000', '£8,000 - £25,000', '£25,000+'],
     timelineLabel: 'Target launch window',
     timelineOptions: ['Immediately (next 14 days)', 'Within 30 - 60 days', 'Next quarter'],
-    step3Title: 'Step 3 of 4: Investment Frame & Maintenance Preference (Budget-Fit Filter)',
+    step3Title: 'Step 3 of 4: Investment Range & Scope Preference',
     step3Intro:
-      'Custom builds (sub-second website/funnel + AI lead automation) are delivered as a one-time setup in the £4,500 - £9,000+ range (€4,900 - €10,000+ equivalent), with optional maintenance under a separate contract. Which bracket fits your project?',
+      'One-time infrastructure builds (sub-1s site/funnel + AI lead automation) start at £4,500 with zero mandatory retainer. Which bracket fits your project?',
     budgetLabel: 'Planned one-time setup budget',
     budgetOptions: [
       {
@@ -331,6 +344,7 @@ export const UK_CONTENT: ContentBundle = {
     companyInferredHint: 'Suggested from your work email domain (editable anytime).',
     domainLabel: 'Current Website / Domain (optional)',
     phoneLabel: 'Business Telephone (optional)',
+    phoneToggleLabel: '+ Optional: Add a callback number for urgent timelines',
     phonePlaceholder: '+44 20 ...',
     phoneHelper: 'Optional: Add only if you prefer a direct callback for urgent timelines.',
     emailLabel: 'Work Email Address *',

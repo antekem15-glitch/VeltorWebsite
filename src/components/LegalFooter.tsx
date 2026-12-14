@@ -28,7 +28,7 @@ export default function LegalFooter({
 
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
-      <footer className="border-t border-slate-800 bg-ink text-slate-200">
+      <footer className="border-t border-slate-800 bg-obsidian text-slate-200">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div className="max-w-2xl text-xs leading-relaxed text-slate-300">
@@ -37,7 +37,7 @@ export default function LegalFooter({
               <p className="mt-1">
                 <a
                   href={`mailto:${OPERATOR.email}`}
-                  className="text-slate-200 underline hover:text-white"
+                  className="text-accent-bright underline hover:text-sky-300"
                 >
                   {OPERATOR.email}
                 </a>
@@ -78,23 +78,33 @@ export default function LegalFooter({
   }
 
   return (
-    <footer className="border-t border-slate-800 bg-ink text-slate-200">
+    <footer className="border-t border-slate-800 bg-obsidian text-slate-200">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           {/* Column 1: Verified Operator Details */}
           <div>
-            <h2 className="text-sm font-bold tracking-tight text-white">{t.footer.col1Title}</h2>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/favicon.svg"
+                alt=""
+                aria-hidden="true"
+                width={28}
+                height={28}
+                className="h-7 w-7 shrink-0 rounded-sm border border-slate-700/80"
+              />
+              <h2 className="text-sm font-bold tracking-tight text-white">{t.footer.col1Title}</h2>
+            </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300">{t.footer.col1Note}</p>
             <ul className="mt-4 space-y-2 text-xs text-slate-300">
               <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-bright" aria-hidden="true" />
                 <span>{statutoryLine}</span>
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5 shrink-0 text-accent-bright" aria-hidden="true" />
                 <a
                   href={`mailto:${OPERATOR.email}`}
-                  className="text-slate-200 underline hover:text-white"
+                  className="text-slate-100 underline hover:text-white"
                 >
                   {OPERATOR.email}
                 </a>
@@ -123,7 +133,7 @@ export default function LegalFooter({
               <div>
                 <a
                   href={`/apply?region=${jurisdiction}`}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-200 underline hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-accent-bright underline hover:text-sky-300"
                 >
                   <span>{t.footer.directAdRouteLabel}</span>
                 </a>
@@ -181,7 +191,7 @@ export default function LegalFooter({
           </div>
         </div>
 
-        <div className="mt-10 border-t border-slate-800 pt-6 text-xs text-slate-300">
+        <div className="mt-10 border-t border-slate-800 pt-6 text-xs text-slate-400">
           {t.footer.rightsNote}
         </div>
       </div>

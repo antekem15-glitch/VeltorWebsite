@@ -37,18 +37,25 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* VELTOR Kinetic Precision Token System (aligned with the obsidian/cyan/emerald vector emblem) */
 @theme {
-  --color-ink: #0F172A;
-  --color-ink-elevated: #1E293B;
+  --color-obsidian: #090D16;
+  --color-obsidian-surface: #101726;
+  --color-obsidian-elevated: #172135;
+  --color-ink: #0B1120;
+  --color-ink-elevated: #182235;
   --color-body: #334155;
-  --color-accent: #1D4ED8;
-  --color-accent-hover: #1E40AF;
-  --color-accent-soft: #EFF6FF;
-  --color-surface: #F1F5F9;
-  --color-canvas: #FFFFFF;
-  --color-embed-dark: #111315;
+  --color-muted: #475569;
+  --color-accent: #0369A1;
+  --color-accent-hover: #075985;
+  --color-accent-bright: #38BDF8;
+  --color-accent-soft: #F0F9FF;
   --color-signal: #047857;
+  --color-signal-bright: #10B981;
   --color-signal-soft: #ECFDF5;
+  --color-surface: #F4F7FB;
+  --color-canvas: #FFFFFF;
+  --color-embed-dark: #0D111A;
   --font-display: "Space Grotesk", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -74,7 +81,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     font-family: var(--font-display);
     text-wrap: balance;
   }
@@ -104,7 +112,7 @@
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-accent-bright);
     outline-offset: 2px;
   }
 
@@ -125,13 +133,36 @@
   }
 }
 
-/* Tactile Swiss architectural drafting-grid texture for First Fold */
+/* VELTOR Obsidian Vector Telemetry Surface (Hero & Dark Architecture Band) */
+.bg-veltor-grid {
+  background-color: var(--color-obsidian);
+  background-image:
+    radial-gradient(ellipse 75% 55% at 78% 12%, rgb(56 189 248 / 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 15% 88%, rgb(16 185 129 / 0.10), transparent 60%),
+    linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Precision Light Blueprint Grid for Proof & Funnel sections */
 .bg-swiss-grid {
   background-color: var(--color-canvas);
   background-image:
-    linear-gradient(to right, rgb(15 23 42 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(15 23 42 / 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgb(15 23 42 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.035) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+/* VELTOR Directional Accent Stripe (Cyan -> Emerald vector trajectory) */
+.veltor-accent-bar {
+  background-image: linear-gradient(90deg, #38BDF8 0%, #0369A1 55%, #10B981 100%);
+}
+
+/* Tactile shadow with narrative depth on obsidian terminal */
+.shadow-veltor-terminal {
+  box-shadow:
+    0 24px 60px -15px rgb(2 6 23 / 0.65),
+    0 0 0 1px rgb(56 189 248 / 0.18);
 }
 
 .tabular-nums {
@@ -143,15 +174,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes veltor-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-veltor-enter {
+  animation: veltor-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Intentional reduced-motion handling: removes vestibular motion without killing status visibility */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .animate-spin {
+  .animate-spin,
+  .animate-veltor-enter {
     animation: none;
-    opacity: 0.85;
+    opacity: 1;
+    transform: none;
   }
 
   [class*="transition-"] {

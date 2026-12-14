@@ -15,6 +15,7 @@ export const DACH_CONTENT: ContentBundle = {
     mobileStickyCta: 'System-Audit starten',
     mobileStickySub: 'Kostenlos · 60 Sek. · kein Abo',
   },
+  heroEyebrow: 'Wien · DACH · Einmal-Setup ohne Agentur-Abo',
   heroProofStrip: [
     { value: '< 0,9 s', label: 'Ziel-LCP (Inline-CSS)' },
     { value: '< 60 Sek.', label: 'KI-Lead-Erstreaktion' },
@@ -51,9 +52,18 @@ export const DACH_CONTENT: ContentBundle = {
     directCallLabel: '15-Min-Termin (Cal.com)',
   },
   credibilityBridge: {
-    heading: 'Verifizierbare Architektur-Daten statt Agentur-Versprechen',
+    heading: 'Messbare Geschwindigkeit statt Agentur-Versprechen',
     subtitle:
-      'Bevor wir über Leistungsdetails sprechen: Jede Kennzahl unten beschreibt die technisch überprüfbare Architektur dieser Seite sowie die realen Betreiberdaten.',
+      'Jeder Wert unten entspricht der technisch überprüfbaren Architektur dieser Seite und den realen Betreiberdaten – ohne geschönte Referenz-Claims.',
+    beforeAfterTitle: 'Vorher vs. Nachher: Warum bestehender Traffic heute verloren geht',
+    beforeLabel: 'Typische Agentur-Seite',
+    afterLabel: 'Mit VELTOR Infrastruktur',
+    beforeAfterRows: [
+      { metric: 'Mobile Ladezeit (LCP)', before: '3,2 – 5,4 s (render-blockiert)', after: '< 0,9 s (Inline-CSS Shell)' },
+      { metric: 'Erstreaktion auf Leads', before: '24 – 48 Std. manuell', after: '< 60 Sek. automatisiert + Routing' },
+      { metric: 'Eigentum & Bindung', before: 'Laufendes Agentur-Abo', after: '100 % Code- & Daten-Eigentum' },
+      { metric: 'Lead-Ausfallsicherheit', before: 'Nur E-Mail (Fehler = Verlust)', after: 'Queue-First Postgres + API-Guard' },
+    ],
     specs: [
       {
         label: 'Ziel-LCP & Speed Index',
@@ -107,6 +117,7 @@ export const DACH_CONTENT: ContentBundle = {
       { id: 'r3', label: '> 24 Stunden' },
     ],
     resultHeading: 'Sofort-Auswertung (ohne E-Mail)',
+    deltaLabel: 'Reaktions-Sprung',
     architectureLabel: 'Empfohlene System-Architektur',
     responseTargetLabel: 'Technische Pipeline-Reaktion',
     deliveryWindowLabel: 'Regel-Lieferzeit Einmal-Setup',
@@ -273,9 +284,11 @@ export const DACH_CONTENT: ContentBundle = {
       'Transparenz-Hinweis: Da jede Infrastruktur auf Branche, Marktanzahl (DACH/UK/IE) und Automations-Tiefe zugeschnitten wird, erfolgt die Budget-Fit-Abstimmung gezielt im nächsten Schritt des Audits.',
   },
   funnel: {
-    heading: 'System-Audit & Erstgespräch anfragen',
+    heading: 'Kostenlosen System-Audit & Erstgespräch anfragen',
     subtitle:
-      'In 4 kurzen Schritten prüfen wir System-Bedarf, Zeitrahmen und Budget-Passung. Sie erhalten danach direkt den Zugang zum 15-Minuten-Kalender.',
+      '4 kurze Klicks für eine konkrete Architektur- und Zeitplan-Einschätzung. Danach direkter Zugang zum 15-Minuten-Kalender.',
+    estimatedTimeLabel: 'Dauer: ca. 45 Sek.',
+    stepTitles: ['Branche', 'Umfang', 'Budget', 'Zustellung'],
     progressAriaLabel: 'Fortschritt der System-Audit-Anfrage',
     stepLabel: (step, total) => `Schritt ${step} von ${total}`,
     step1Title: 'Schritt 1 von 4: Welchen Bereich möchten Sie primär ausbauen?',
@@ -290,9 +303,9 @@ export const DACH_CONTENT: ContentBundle = {
     ticketOptions: ['€3.000 - €8.000', '€8.000 - €25.000', '€25.000+'],
     timelineLabel: 'Gewünschter Umsetzungszeitraum',
     timelineOptions: ['Sofort (nächste 14 Tage)', 'In 30 - 60 Tagen', 'Planung nächstes Quartal'],
-    step3Title: 'Schritt 3 von 4: Investitionsrahmen & Vertrags-Option (Budget-Fit-Filter)',
+    step3Title: 'Schritt 3 von 4: Investitionsrahmen & Projekt-Option',
     step3Intro:
-      'Unsere Individualprojekte (High-Speed-Website/Landingpage + KI-Lead-Automation) starten als Einmal-Setup im Rahmen €4.900 - €10.000+ (zzgl. optionalem separatem Wartungsvertrag). Welcher Rahmen passt zu Ihrem Vorhaben?',
+      'Einmal-Setup für Website/Landingpage + KI-Lead-Automation ab €4.900 (ohne Pflicht-Abo). Welcher Rahmen passt zu Ihrem Vorhaben?',
     budgetLabel: 'Geplanter Investitionsrahmen (Einmal-Setup)',
     budgetOptions: [
       {
@@ -331,6 +344,7 @@ export const DACH_CONTENT: ContentBundle = {
     companyInferredHint: 'Aus Ihrer geschäftlichen E-Mail-Domain vorgeschlagen (jederzeit anpassbar).',
     domainLabel: 'Aktuelle Website / Domain (optional)',
     phoneLabel: 'Telefonnummer (optional)',
+    phoneToggleLabel: '+ Optional: Rückrufnummer für dringenden Start hinzufügen',
     phonePlaceholder: '+43 1 ... oder +49 ...',
     phoneHelper: 'Optional: Nur angeben, wenn Sie bei dringendem Projektstart einen direkten Rückruf wünschen.',
     emailLabel: 'Geschäftliche E-Mail-Adresse *',
