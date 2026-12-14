@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:veltor:web:conversion-infrastructure",
+      "displayName": "VELTOR Web Infrastructure & AI Lead Automation",
+      "description": "High-speed sub-1s websites, direct-response landing pages, and fail-safe AI lead qualification pipelines for high-ticket businesses across DACH, UK (England & Wales), and Ireland.",
+      "url": "https://veltorweb.com/llms.txt",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "representativeQueries": [
+        "High-speed website and landing page agency for DACH UK and Ireland",
+        "AI lead qualification and CRM routing automation fixed fee packages",
+        "Multi-jurisdiction GDPR PECR compliant conversion funnel architecture",
+        "VELTOR Core Vector Engine Command pricing and technical scope"
+      ]
+    }
+  ]
+}

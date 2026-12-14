@@ -1,15 +1,85 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../src");
+@source "../index.html";
 
-html {
-  scroll-behavior: smooth;
+:root {
+  --color-primary: #0F172A;
+  --color-secondary: #334155;
+  --color-cta: #1D4ED8;
+  --color-cta-hover: #1E40AF;
+  --color-bg: #FFFFFF;
+  --color-surface: #F1F5F9;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-section[id],
-div[id="funnel"] {
-  scroll-margin-top: 5rem;
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-primary);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  /* WCAG 2.2 SC 2.4.11 Focus Not Obscured under sticky header */
+  [id],
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    scroll-margin-top: 6rem;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-cta);
+    outline-offset: 2px;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid #38bdf8;
-  outline-offset: 2px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
