@@ -10,16 +10,15 @@ import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import ProofMatrix from './components/ProofMatrix';
-import OfferStack from './components/OfferStack';
-import MultiStepFunnel from './components/MultiStepFunnel';
-import FunnelErrorBoundary from './components/FunnelErrorBoundary';
-import CookieBanner from './components/CookieBanner';
-import LegalFooter from './components/LegalFooter';
-import MobileStickyBar from './components/MobileStickyBar';
 import type { EstimatorSelection } from './components/SystemEstimator';
 import type { LegalPageType } from './components/LegalPages';
 
+const BelowFoldMain = lazy(() =>
+  import('./components/BelowFoldSections').then((m) => ({ default: m.BelowFoldMain }))
+);
+const BelowFoldChrome = lazy(() =>
+  import('./components/BelowFoldSections').then((m) => ({ default: m.BelowFoldChrome }))
+);
 const LegalPages = lazy(() => import('./components/LegalPages'));
 const AuditPage = lazy(() => import('./components/AuditPage'));
 
@@ -136,7 +135,7 @@ export default function App() {
   if (pathname.startsWith('/audit/')) {
     const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');
     return (
-      <Suspense fallback={<div className="min-h-screen bg-ink" />}>
+      <Suspense fallback={<div className="min-h-screen bg-obsidian" />}>
         <AuditPage slug={slug} />
       </Suspense>
     );
@@ -159,9 +158,16 @@ export default function App() {
     if (selection) {
       setEstimatorSelection(selection);
     }
-    const target = document.getElementById('funnel');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const scrollNow = () => {
+      const target = document.getElementById('funnel');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+      return false;
+    };
+    if (!scrollNow()) {
+      window.setTimeout(scrollNow, 150);
     }
   };
 
@@ -192,44 +198,32 @@ export default function App() {
           onStartFunnel={jumpToFunnel}
         />
 
-        {landingMode === 'CORPORATE_SITE' && (
-          <>
-            <ProofMatrix t={t} />
-            <OfferStack t={t} onStartAudit={() => jumpToFunnel()} />
-          </>
-        )}
-
-        <FunnelErrorBoundary isGerman={jurisdiction === 'dach'}>
-          <MultiStepFunnel
+        <Suspense fallback={<div id="funnel" className="min-h-[640px] bg-swiss-grid" />}>
+          <BelowFoldMain
+            landingMode={landingMode}
             jurisdiction={jurisdiction}
             variantId={variantId}
             offerId={activeVariant.offerId}
             t={t}
             estimatorSelection={estimatorSelection}
+            onStartFunnel={() => jumpToFunnel()}
           />
-        </FunnelErrorBoundary>
+        </Suspense>
       </main>
 
-      <LegalFooter
-        mode={landingMode}
-        jurisdiction={jurisdiction}
-        onSelectJurisdiction={handleSelectJurisdiction}
-        t={t}
-        onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
-      />
-
-      <MobileStickyBar
-        t={t}
-        cookieBannerVisible={cookieBannerVisible}
-        onStartFunnel={() => jumpToFunnel()}
-      />
-
-      <CookieBanner
-        jurisdiction={jurisdiction}
-        t={t}
-        forceOpenCount={cookieOpenCount}
-        onVisibilityChange={setCookieBannerVisible}
-      />
+      <Suspense fallback={null}>
+        <BelowFoldChrome
+          landingMode={landingMode}
+          jurisdiction={jurisdiction}
+          t={t}
+          cookieOpenCount={cookieOpenCount}
+          cookieBannerVisible={cookieBannerVisible}
+          onSelectJurisdiction={handleSelectJurisdiction}
+          onStartFunnel={() => jumpToFunnel()}
+          onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
+          onCookieVisibilityChange={setCookieBannerVisible}
+        />
+      </Suspense>
     </div>
   );
 }

@@ -167,26 +167,24 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
           </span>
         </div>
 
-        <dl className="mt-3 space-y-2 text-sm">
-          <div>
+        <dl className="mt-3 grid grid-cols-1 gap-2 text-sm @sm/estimator:grid-cols-2">
+          <div className="@sm/estimator:col-span-2">
             <dt className="text-[11px] font-medium text-slate-400">{est.architectureLabel}</dt>
             <dd className="mt-0.5 text-sm font-bold leading-snug text-white">
               {result.architectureName}
             </dd>
           </div>
-          <div className="grid grid-cols-1 gap-2 border-t border-slate-800 pt-2 @sm/estimator:grid-cols-2">
-            <div>
-              <dt className="text-[11px] font-medium text-slate-400">{est.responseTargetLabel}</dt>
-              <dd className="mt-0.5 text-xs font-semibold text-accent-bright tabular-nums">
-                {result.responseTarget}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-medium text-slate-400">{est.deliveryWindowLabel}</dt>
-              <dd className="mt-0.5 text-xs font-semibold text-slate-100 tabular-nums">
-                {result.deliveryWindow}
-              </dd>
-            </div>
+          <div className="border-t border-slate-800 pt-2">
+            <dt className="text-[11px] font-medium text-slate-400">{est.responseTargetLabel}</dt>
+            <dd className="mt-0.5 text-xs font-semibold text-accent-bright tabular-nums">
+              {result.responseTarget}
+            </dd>
+          </div>
+          <div className="border-t border-slate-800 pt-2">
+            <dt className="text-[11px] font-medium text-slate-400">{est.deliveryWindowLabel}</dt>
+            <dd className="mt-0.5 text-xs font-semibold text-slate-100 tabular-nums">
+              {result.deliveryWindow}
+            </dd>
           </div>
         </dl>
 

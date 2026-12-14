@@ -27,13 +27,23 @@ function inlineCssPlugin(): Plugin {
         .replace('</head>', `${inlineStyle}</head>`);
 
       const moduleScripts: string[] = [];
+      const preloadLinks: string[] = [];
       output = output.replace(
         /<script\b[^>]*type=["']module["'][^>]*><\/script>\s*/gi,
         (match) => {
-          moduleScripts.push(match.trim());
+          const trimmed = match.trim();
+          moduleScripts.push(trimmed);
+          const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+          if (srcMatch?.[1]) {
+            preloadLinks.push(`<link rel="modulepreload" crossorigin href="${srcMatch[1]}">`);
+          }
           return '';
         }
       );
+
+      if (preloadLinks.length > 0) {
+        output = output.replace('</head>', `    ${preloadLinks.join('\n    ')}\n  </head>`);
+      }
 
       if (moduleScripts.length > 0) {
         output = output.replace(

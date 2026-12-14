@@ -76,7 +76,10 @@ export default function Hero({
               {/* Scannable 3-Point Telemetry Bar */}
               <dl className="mt-8 grid grid-cols-3 divide-x divide-slate-800 rounded-sm border border-slate-800 bg-obsidian-surface/85 tabular-nums">
                 {t.heroProofStrip.map((item, idx) => (
-                  <div key={item.label} className="px-3.5 py-3.5 sm:px-5">
+                  <div key={item.label} className="flex flex-col-reverse px-3.5 py-3.5 sm:px-5">
+                    <dt className="mt-0.5 text-[11px] font-medium leading-snug text-slate-300 sm:text-xs">
+                      {item.label}
+                    </dt>
                     <dd
                       className={`font-display text-lg font-bold tracking-tight sm:text-2xl ${
                         idx === 0
@@ -88,9 +91,6 @@ export default function Hero({
                     >
                       {item.value}
                     </dd>
-                    <dt className="mt-0.5 text-[11px] font-medium leading-snug text-slate-300 sm:text-xs">
-                      {item.label}
-                    </dt>
                   </div>
                 ))}
               </dl>
