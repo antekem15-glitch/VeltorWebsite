@@ -6,26 +6,38 @@ interface AuditPageProps {
   slug: string;
 }
 
+const ALLOWED_CAL_ORIGINS = new Set(['https://cal.com', 'https://app.cal.com']);
+
+function resolveSafeCalLink(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (ALLOWED_CAL_ORIGINS.has(parsed.origin)) {
+      return parsed.toString();
+    }
+  } catch {
+    // Fall back to default operator link
+  }
+  return OPERATOR.calLink;
+}
+
 export default function AuditPage({ slug }: AuditPageProps) {
-  const normalizedSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, '');
-  const entry = AUDITS[normalizedSlug];
+  const normalizedSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64);
+  const entry = Object.prototype.hasOwnProperty.call(AUDITS, normalizedSlug)
+    ? AUDITS[normalizedSlug]
+    : undefined;
 
-  const fallbackCompany = normalizedSlug
-    .split('-')
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-
+  // Never reflect unverified URL slug text into headings (prevents URL content spoofing)
   const audit = entry || {
     firstName: 'there',
-    companyName: fallbackCompany || 'your team',
+    companyName: 'your team',
     lang: 'en' as const,
-    videoSrc: `/audits/${normalizedSlug}.mp4`,
+    videoSrc: '',
     posterSrc: '',
     captionsSrc: '',
     calLink: OPERATOR.calLink,
   };
 
+  const safeCalLink = resolveSafeCalLink(audit.calLink);
   const isGerman = audit.lang === 'de';
 
   useEffect(() => {
@@ -44,7 +56,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
   }, [audit.companyName, isGerman]);
 
   return (
-    <div className="min-h-screen bg-ink px-4 py-8 text-white sm:py-12">
+    <div className="min-h-screen bg-obsidian px-4 py-8 text-white sm:py-12">
       <div className="mx-auto max-w-5xl">
         <header className="mb-8 flex items-center justify-between">
           <a
@@ -71,29 +83,37 @@ export default function AuditPage({ slug }: AuditPageProps) {
               : `Hi ${audit.firstName}, here is your quick walkthrough for ${audit.companyName}:`}
           </h1>
 
-          <div className="mb-6 overflow-hidden rounded-sm border border-slate-700 bg-slate-900 shadow-2xl">
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              poster={audit.posterSrc || undefined}
-              src={audit.videoSrc}
-              className="aspect-video w-full bg-black"
-            >
-              {audit.captionsSrc && (
-                <track
-                  kind="captions"
-                  src={audit.captionsSrc}
-                  srcLang={isGerman ? 'de' : 'en'}
-                  label={isGerman ? 'Deutsch (Untertitel)' : 'English captions'}
-                  default
-                />
-              )}
+          {audit.videoSrc ? (
+            <div className="mb-6 overflow-hidden rounded-sm border border-slate-700 bg-slate-900 shadow-2xl">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster={audit.posterSrc || undefined}
+                src={audit.videoSrc}
+                className="aspect-video w-full bg-black"
+              >
+                {audit.captionsSrc && (
+                  <track
+                    kind="captions"
+                    src={audit.captionsSrc}
+                    srcLang={isGerman ? 'de' : 'en'}
+                    label={isGerman ? 'Deutsch (Untertitel)' : 'English captions'}
+                    default
+                  />
+                )}
+                {isGerman
+                  ? 'Ihr Browser unterstützt kein HTML5-Video. Fordern Sie eine schriftliche Zusammenfassung per E-Mail an.'
+                  : 'Your browser does not support HTML5 video. Request a written walkthrough summary by email.'}
+              </video>
+            </div>
+          ) : (
+            <div className="mb-6 rounded-sm border border-slate-700 bg-obsidian-surface p-6 text-sm text-slate-300">
               {isGerman
-                ? 'Ihr Browser unterstützt kein HTML5-Video. Fordern Sie eine schriftliche Zusammenfassung per E-Mail an.'
-                : 'Your browser does not support HTML5 video. Request a written walkthrough summary by email.'}
-            </video>
-          </div>
+                ? 'Dieser Walkthrough-Link ist nicht mehr aktiv. Buchen Sie direkt unten einen 15-Minuten-Termin oder schreiben Sie uns per E-Mail.'
+                : 'This walkthrough link is not active. Book a 15-minute review directly below or reach out by email.'}
+            </div>
+          )}
 
           <p className="mb-8 max-w-[68ch] text-xs text-slate-300">
             {isGerman
@@ -110,9 +130,11 @@ export default function AuditPage({ slug }: AuditPageProps) {
 
           <div className="overflow-hidden rounded-sm border border-slate-700 bg-embed-dark shadow-2xl">
             <iframe
-              src={audit.calLink}
+              src={safeCalLink}
               title={`15-Minute Call with VELTOR: ${audit.companyName}`}
               loading="lazy"
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
               width="100%"
               height="720"
               className="h-[720px] w-full border-0"

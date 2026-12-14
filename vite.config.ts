@@ -51,17 +51,37 @@ function inlineCssPlugin(): Plugin {
  * Local Vite dev middleware for /api/lead-capture and /api/consent-state.
  */
 function localApiPlugin(): Plugin {
+  const readJsonBody = async (
+    req: AsyncIterable<Buffer | string>,
+    maxBytes: number
+  ): Promise<Record<string, unknown>> => {
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
+        throw new Error('PAYLOAD_TOO_LARGE');
+      }
+      chunks.push(buf);
+    }
+    const raw = Buffer.concat(chunks).toString('utf8');
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new Error('INVALID_JSON');
+    }
+    return parsed as Record<string, unknown>;
+  };
+
   return {
     name: 'veltor-local-api',
     configureServer(server) {
       server.middlewares.use('/api/consent-state', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         try {
-          const chunks: Buffer[] = [];
-          for await (const chunk of req) {
-            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-          }
-          const raw = Buffer.concat(chunks).toString('utf8');
-          const body = raw ? JSON.parse(raw) : {};
+          const body = await readJsonBody(req, 4_096);
           const mod = await server.ssrLoadModule('/api/consent-state.ts');
           const result = await mod.handleConsentState({
             method: req.method || 'GET',
@@ -69,43 +89,37 @@ function localApiPlugin(): Plugin {
             body,
           });
           res.statusCode = result.status;
-          res.setHeader('Content-Type', 'application/json');
           if (result.setCookie) {
             res.setHeader('Set-Cookie', result.setCookie);
           }
           res.end(JSON.stringify(result.payload));
-        } catch {
-          res.statusCode = 500;
-          res.setHeader('Content-Type', 'application/json');
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : msg === 'INVALID_JSON' || err instanceof SyntaxError ? 400 : 500;
           res.end(JSON.stringify({ error: 'Consent state handler failed.' }));
         }
       });
 
       server.middlewares.use('/api/lead-capture', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         if (req.method !== 'POST') {
           res.statusCode = 405;
-          res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify({ error: 'Method not allowed.' }));
           return;
         }
         try {
-          const chunks: Buffer[] = [];
-          for await (const chunk of req) {
-            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-          }
-          const raw = Buffer.concat(chunks).toString('utf8');
-          const body = raw ? JSON.parse(raw) : {};
+          const body = await readJsonBody(req, 16_384);
           const mod = await server.ssrLoadModule('/api/lead-capture.ts');
           const result = await mod.handleLeadCapture({
             headers: req.headers,
             body,
           });
           res.statusCode = result.status;
-          res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify(result.payload));
-        } catch {
-          res.statusCode = 500;
-          res.setHeader('Content-Type', 'application/json');
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : msg === 'INVALID_JSON' || err instanceof SyntaxError ? 400 : 500;
           res.end(
             JSON.stringify({
               error:

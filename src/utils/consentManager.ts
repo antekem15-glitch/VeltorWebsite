@@ -167,10 +167,15 @@ export function pushFunnelEvent(
   const saved = getSavedConsent();
   if (!saved || !saved.analytics) return;
 
+  const eventId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? `vl_${crypto.randomUUID()}`
+      : `vl_${Date.now()}`;
+
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: eventName,
-    event_id: `vl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    event_id: eventId,
     ...payload,
   });
 }

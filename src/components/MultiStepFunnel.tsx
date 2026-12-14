@@ -111,11 +111,6 @@ function createIdempotencyKey(): string {
 interface SavedDraft {
   step?: 1 | 2 | 3 | 4;
   industryId?: string;
-  fullName?: string;
-  company?: string;
-  domainUrl?: string;
-  phone?: string;
-  workEmail?: string;
 }
 
 function readDraft(): SavedDraft {
@@ -157,13 +152,13 @@ export default function MultiStepFunnel({
   const [budgetFit, setBudgetFit] = useState<string>(f.budgetOptions[1].label);
   const [maintenanceOption, setMaintenanceOption] = useState<string>(f.maintenanceOptions[0]);
 
-  const [workEmail, setWorkEmail] = useState(initialDraft.workEmail || '');
-  const [fullName, setFullName] = useState(initialDraft.fullName || '');
-  const [company, setCompany] = useState(initialDraft.company || '');
+  const [workEmail, setWorkEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [company, setCompany] = useState('');
   const [companyWasInferred, setCompanyWasInferred] = useState(false);
-  const [domainUrl, setDomainUrl] = useState(initialDraft.domainUrl || '');
-  const [phone, setPhone] = useState(initialDraft.phone || '');
-  const [showPhoneField, setShowPhoneField] = useState(Boolean(initialDraft.phone));
+  const [domainUrl, setDomainUrl] = useState('');
+  const [phone, setPhone] = useState('');
+  const [showPhoneField, setShowPhoneField] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Partial<Record<keyof FieldErrors, boolean>>>({});
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
@@ -177,24 +172,19 @@ export default function MultiStepFunnel({
 
   const emailTypo = detectEmailTypo(workEmail);
 
-  // Persist draft across refreshes or region switches (Form-CRO anti-data-loss)
+  // Persist non-PII funnel progress only (never store personal contact details in Web Storage)
   useEffect(() => {
     if (typeof window === 'undefined' || result) return;
     try {
       const draft: SavedDraft = {
         step,
         industryId,
-        workEmail,
-        fullName,
-        company,
-        domainUrl,
-        phone,
       };
       window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
     } catch {
       // Ignore storage error
     }
-  }, [step, industryId, workEmail, fullName, company, domainUrl, phone, result]);
+  }, [step, industryId, result]);
 
   useEffect(() => {
     if (estimatorSelection?.sectorId) {

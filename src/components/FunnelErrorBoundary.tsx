@@ -18,7 +18,14 @@ export default class FunnelErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('[veltor-funnel-boundary]', error.message, info.componentStack);
+    const isLocal =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (isLocal) {
+      console.error('[veltor-funnel-boundary]', error.message, info.componentStack);
+    } else {
+      console.error('[veltor-funnel-boundary]', error.message);
+    }
   }
 
   render() {

@@ -121,7 +121,8 @@ export function resolveActiveVariant(): VariantId {
   const params = new URLSearchParams(window.location.search);
   const queryV = params.get('v')?.toUpperCase();
   if (queryV === 'A' || queryV === 'B') {
-    document.cookie = `${AB_COOKIE_NAME}=${queryV}; path=/; max-age=2592000; SameSite=Lax`;
+    const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${AB_COOKIE_NAME}=${queryV}; path=/; max-age=2592000; SameSite=Lax${secureAttr}`;
     return queryV;
   }
   const cookieV = readCookie(AB_COOKIE_NAME)?.toUpperCase();
