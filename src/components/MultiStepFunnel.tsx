@@ -505,14 +505,14 @@ export default function MultiStepFunnel({
   }
 
   return (
-    <section id="funnel" className="bg-ivory py-16 sm:py-24">
+    <section id="funnel" className="bg-ivory pt-10 pb-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 lg:hidden">
-          <h2 className="text-2xl font-extrabold tracking-tight text-ink">{f.heading}</h2>
-          <p className="font-editorial mt-2 text-base leading-relaxed text-body">{f.subtitle}</p>
+        <div className="mb-4 lg:hidden">
+          <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">{f.heading}</h2>
+          <p className="font-editorial mt-1.5 text-sm leading-snug text-body">{f.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="order-2 lg:order-1 lg:col-span-5">
             <div className="hidden lg:block">
               <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-ink sm:text-4xl">
@@ -552,12 +552,12 @@ export default function MultiStepFunnel({
             </div>
           </div>
 
-          <div className="@container/funnel order-1 lg:order-2 lg:col-span-7">
+          <div id="funnel-card" className="@container/funnel order-1 lg:order-2 lg:col-span-7">
             <div className="border-2 border-basalt bg-ivory-paper">
               <div className="h-1 w-full bg-brass" aria-hidden="true" />
 
-              <div className="p-5 sm:p-8">
-                <div className="mb-6">
+              <div className="p-4 sm:p-8">
+                <div className="mb-4 sm:mb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-extrabold text-ink">{f.stepLabel(step, 4)}</span>
                     <span className="inline-flex items-center gap-1.5 border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-[11px] font-semibold text-body">
@@ -620,8 +620,10 @@ export default function MultiStepFunnel({
                   <>
                     {step === 1 && (
                       <div>
-                        <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step1Title}</h3>
-                        <div className="mt-5 grid grid-cols-1 gap-3 @md/funnel:grid-cols-2">
+                        <h3 className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
+                          {f.step1Title}
+                        </h3>
+                        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:mt-5 sm:gap-3 @md/funnel:grid-cols-2">
                           {f.step1Options.map((option) => {
                             const active = industryId === option.id;
                             return (
@@ -630,7 +632,7 @@ export default function MultiStepFunnel({
                                 type="button"
                                 onClick={() => handleSelectStep1(option.id)}
                                 aria-pressed={active}
-                                className={`flex min-h-[78px] items-center justify-between gap-3 border p-4 text-left transition-colors duration-150 ${
+                                className={`flex min-h-[60px] items-center justify-between gap-3 border px-3.5 py-2.5 text-left transition-colors duration-150 sm:min-h-[78px] sm:p-4 ${
                                   active
                                     ? 'border-basalt bg-basalt text-ivory'
                                     : 'border-stone-rule bg-ivory text-ink hover:border-basalt hover:bg-ivory-paper'

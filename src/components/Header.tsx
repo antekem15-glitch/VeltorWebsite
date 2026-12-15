@@ -1,6 +1,8 @@
+import type { MouseEvent } from 'react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
+import { scrollToSection } from '../utils/scrollToSection';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
 
 interface HeaderProps {
@@ -83,6 +85,14 @@ export default function Header({
     );
   }
 
+  const handleSectionLink = (e: MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (scrollToSection(sectionId)) {
+      e.preventDefault();
+      window.history.replaceState(null, '', `#${sectionId}`);
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
       <div className="mx-auto flex min-h-[60px] max-w-7xl flex-nowrap items-center justify-between gap-3 px-4 py-1.5 sm:min-h-[70px] sm:px-6 lg:px-8">
@@ -111,18 +121,21 @@ export default function Header({
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           <a
             href="#proof"
+            onClick={(e) => handleSectionLink(e, 'proof')}
             className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.proof}
           </a>
           <a
             href="#sectors"
+            onClick={(e) => handleSectionLink(e, 'sectors')}
             className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.sectors}
           </a>
           <a
             href="#packages"
+            onClick={(e) => handleSectionLink(e, 'packages')}
             className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.solutions}
@@ -157,18 +170,21 @@ export default function Header({
         <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
           <a
             href="#proof"
+            onClick={(e) => handleSectionLink(e, 'proof')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
             {t.nav.proof}
           </a>
           <a
             href="#sectors"
+            onClick={(e) => handleSectionLink(e, 'sectors')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
             {t.nav.sectors}
           </a>
           <a
             href="#packages"
+            onClick={(e) => handleSectionLink(e, 'packages')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
             {t.nav.solutions}

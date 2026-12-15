@@ -55,6 +55,82 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* ==========================================================================
+   LAYER 1: PRIMITIVE TOKENS (raw architectural values)
+   ========================================================================== */
+:root {
+  /* Stone & Basalt Neutrals */
+  --primitive-basalt-950: #111519;
+  --primitive-basalt-900: #14181C;
+  --primitive-basalt-850: #171C21;
+  --primitive-basalt-800: #1F252C;
+  --primitive-basalt-700: #2E363E;
+  --primitive-slate-600: #343B42;
+  --primitive-slate-500: #525A62;
+  --primitive-slate-300: #9EA6AE;
+  --primitive-stone-400: #CBC4B6;
+  --primitive-stone-300: #C8C2B6;
+  --primitive-stone-200: #E7E2D8;
+  --primitive-ivory-100: #F2EFE9;
+  --primitive-ivory-50: #FAF8F4;
+  --primitive-chalk-50: #F5F2EC;
+
+  /* Brass Metallic Scale */
+  --primitive-brass-700: #75561B;
+  --primitive-brass-500: #C6A15B;
+  --primitive-brass-400: #D4B26E;
+  --primitive-brass-100: #F4ECD9;
+
+  /* Functional Signal Scales */
+  --primitive-emerald-700: #0D6E52;
+  --primitive-emerald-400: #4FD1A5;
+  --primitive-emerald-100: #E3F2EC;
+  --primitive-oxblood-700: #9B2C22;
+  --primitive-oxblood-100: #F8EAE8;
+
+  /* Spacing & Geometry Scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --radius-none: 0px;
+
+  /* Motion & Elevation Primitives */
+  --duration-fast: 150ms;
+  --duration-normal: 260ms;
+  --ease-architectural: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-plaque: 0 22px 48px -20px rgb(8 10 13 / 0.55);
+
+  /* ========================================================================
+     LAYER 3: COMPONENT TOKENS (bound to semantic tokens)
+     ======================================================================== */
+  --header-offset-mobile: 106px;
+  --header-offset-desktop: 72px;
+  --btn-min-height: 44px;
+  --btn-cta-height: 52px;
+  --btn-primary-bg: var(--color-brass);
+  --btn-primary-fg: var(--color-basalt);
+  --btn-primary-hover: var(--color-brass-hover);
+  --btn-dark-bg: var(--color-basalt);
+  --btn-dark-fg: var(--color-ivory);
+  --btn-dark-hover: var(--color-basalt-raised);
+  --plate-bg: var(--color-ivory);
+  --plate-surface: var(--color-ivory-paper);
+  --plate-border: var(--color-basalt);
+  --plate-accent-bar: var(--color-brass);
+  --input-min-height: 50px;
+  --input-border: var(--color-stone-rule);
+  --focus-ring-color: var(--color-brass);
+}
+
+/* ==========================================================================
+   LAYER 2: SEMANTIC TOKENS (Tailwind v4 @theme bridge)
+   ========================================================================== */
 @theme {
   --color-basalt: #14181C;
   --color-basalt-plaque: #171C21;
@@ -95,10 +171,9 @@
     background-color: var(--color-basalt);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     caret-color: var(--color-brass-ink);
-    scrollbar-color: #525A62 #14181C;
+    scrollbar-color: var(--color-muted) var(--color-basalt);
     overflow-x: clip;
     max-width: 100%;
   }
@@ -142,11 +217,31 @@
   select,
   textarea,
   summary {
-    scroll-margin-top: 7.5rem;
+    scroll-margin-top: calc(var(--header-offset-mobile) + 14px);
+  }
+
+  section[id] {
+    scroll-margin-top: calc(var(--header-offset-mobile) - 48px);
+  }
+
+  @media (min-width: 768px) {
+    [id],
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary {
+      scroll-margin-top: calc(var(--header-offset-desktop) + 20px);
+    }
+
+    section[id] {
+      scroll-margin-top: calc(var(--header-offset-desktop) - 72px);
+    }
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--color-brass);
+    outline: 3px solid var(--focus-ring-color);
     outline-offset: 2px;
   }
 
@@ -181,22 +276,7 @@
 }
 
 .shadow-plaque-plate {
-  box-shadow: 0 22px 48px -20px rgb(8 10 13 / 0.55);
-}
-
-@keyframes plaque-settle {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-plaque-settle {
-  animation: plaque-settle 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow: var(--shadow-plaque);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -204,11 +284,8 @@
     scroll-behavior: auto;
   }
 
-  .animate-spin,
-  .animate-plaque-settle {
+  .animate-spin {
     animation: none;
-    opacity: 1;
-    transform: none;
   }
 
   [class*="transition-"] {

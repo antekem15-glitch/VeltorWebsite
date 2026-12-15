@@ -2,6 +2,7 @@ import { Calendar, Check, Mail, ShieldCheck, X } from 'lucide-react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
+import { scrollToSection } from '../utils/scrollToSection';
 import SystemEstimator, { type EstimatorSelection } from './SystemEstimator';
 
 interface HeroProps {
@@ -32,7 +33,7 @@ export default function Hero({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="animate-plaque-settle flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:border-r lg:border-basalt-rule lg:p-9">
+            <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:border-r lg:border-basalt-rule lg:p-9">
               <div className="min-w-0">
                 <h1 className="max-w-3xl break-words text-[clamp(1.75rem,3.9vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-chalk">
                   {variant.heroTitle}
@@ -55,6 +56,13 @@ export default function Hero({
                   {mode === 'CORPORATE_SITE' ? (
                     <a
                       href="#packages"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        if (scrollToSection('packages')) {
+                          e.preventDefault();
+                          window.history.replaceState(null, '', '#packages');
+                        }
+                      }}
                       className="inline-flex min-h-[54px] items-center justify-center border border-chalk-dim/55 px-6 py-3 text-sm font-bold text-chalk transition-colors duration-150 hover:border-brass hover:text-brass"
                     >
                       {variant.secondaryCta}

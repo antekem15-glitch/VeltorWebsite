@@ -8,16 +8,19 @@ import {
 import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from './i18n/shared';
 import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
+import { scrollToSection } from './utils/scrollToSection';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import type { EstimatorSelection } from './components/SystemEstimator';
 import type { LegalPageType } from './components/LegalPages';
 
+const loadBelowFoldSections = () => import('./components/BelowFoldSections');
+
 const BelowFoldMain = lazy(() =>
-  import('./components/BelowFoldSections').then((m) => ({ default: m.BelowFoldMain }))
+  loadBelowFoldSections().then((m) => ({ default: m.BelowFoldMain }))
 );
 const BelowFoldChrome = lazy(() =>
-  import('./components/BelowFoldSections').then((m) => ({ default: m.BelowFoldChrome }))
+  loadBelowFoldSections().then((m) => ({ default: m.BelowFoldChrome }))
 );
 const LegalPages = lazy(() => import('./components/LegalPages'));
 const AuditPage = lazy(() => import('./components/AuditPage'));
@@ -113,6 +116,19 @@ export default function App() {
     captureAttribution(landingMode);
   }, [landingMode]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const prefetch = () => {
+      void loadBelowFoldSections();
+    };
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 600 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = globalThis.setTimeout(prefetch, 150);
+    return () => globalThis.clearTimeout(timer);
+  }, []);
+
   const handleSelectJurisdiction = (next: JurisdictionId) => {
     setJurisdiction(next);
     try {
@@ -157,17 +173,16 @@ export default function App() {
   }
 
   const scrollToFunnel = () => {
-    const scrollNow = () => {
-      const target = document.getElementById('funnel');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return true;
+    void loadBelowFoldSections();
+    let tries = 0;
+    const attempt = () => {
+      if (scrollToSection('funnel')) return;
+      tries += 1;
+      if (tries < 10) {
+        window.setTimeout(attempt, 80);
       }
-      return false;
     };
-    if (!scrollNow()) {
-      window.setTimeout(scrollNow, 150);
-    }
+    attempt();
   };
 
   const jumpToFunnel = (selection?: EstimatorSelection) => {
@@ -219,7 +234,7 @@ export default function App() {
           onStartFunnel={jumpToFunnel}
         />
 
-        <Suspense fallback={<div id="funnel" className="min-h-[640px] bg-ivory" />}>
+        <Suspense fallback={<div data-funnel-loading="true" className="min-h-[640px] bg-ivory" />}>
           <BelowFoldMain
             landingMode={landingMode}
             jurisdiction={jurisdiction}
