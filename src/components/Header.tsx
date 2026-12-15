@@ -1,4 +1,3 @@
-import { ArrowDownRight } from 'lucide-react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
@@ -23,13 +22,12 @@ export default function Header({
 }: HeaderProps) {
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
-      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-obsidian/95 backdrop-blur-md">
-        <div className="veltor-accent-bar h-[2px] w-full" aria-hidden="true" />
-        <div className="mx-auto flex min-h-[62px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
+        <div className="mx-auto flex min-h-[66px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
           <a
             href={`/?region=${jurisdiction}`}
             aria-label={`${OPERATOR.brand} Home`}
-            className="flex min-h-[44px] min-w-0 items-center gap-3 text-white no-underline transition-opacity duration-150 hover:opacity-90"
+            className="flex min-h-[44px] min-w-0 items-center gap-3 text-chalk no-underline transition-opacity duration-150 hover:opacity-90"
           >
             <img
               src="/favicon.svg"
@@ -37,13 +35,13 @@ export default function Header({
               aria-hidden="true"
               width={32}
               height={32}
-              className="h-8 w-8 shrink-0 rounded-sm border border-slate-700/80"
+              className="h-8 w-8 shrink-0 border border-brass/70"
             />
             <div className="min-w-0">
-              <span className="block font-display text-sm font-bold leading-snug tracking-[0.14em] text-white">
+              <span className="block font-display text-sm font-extrabold leading-snug tracking-[0.2em] text-chalk">
                 {OPERATOR.brand}
               </span>
-              <span className="hidden truncate text-xs leading-snug text-slate-300 sm:block">
+              <span className="hidden truncate text-xs leading-snug text-chalk-muted sm:block">
                 {variant.authoritySubline}
               </span>
             </div>
@@ -60,10 +58,9 @@ export default function Header({
             <button
               type="button"
               onClick={onJumpToFunnel}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm bg-accent-bright px-4 text-xs font-bold text-obsidian transition-colors duration-150 hover:bg-sky-300"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-brass px-4 text-xs font-bold text-basalt transition-colors duration-150 hover:bg-brass-hover"
             >
-              <span>{t.nav.campaignTopBarCta}</span>
-              <ArrowDownRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {t.nav.campaignTopBarCta}
             </button>
           </div>
         </div>
@@ -72,95 +69,108 @@ export default function Header({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-obsidian/95 backdrop-blur-md">
-      <div className="veltor-accent-bar h-[2px] w-full" aria-hidden="true" />
-      <div className="mx-auto flex min-h-[70px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
+      <div className="mx-auto flex min-h-[60px] max-w-7xl flex-nowrap items-center justify-between gap-3 px-4 py-1.5 sm:min-h-[70px] sm:px-6 lg:px-8">
         <a
           href="/"
-          className="flex shrink-0 items-center gap-3 whitespace-nowrap text-white no-underline"
+          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-chalk no-underline sm:gap-3"
         >
           <img
             src="/favicon.svg"
             alt=""
             aria-hidden="true"
-            width={36}
-            height={36}
-            className="h-9 w-9 shrink-0 rounded-sm border border-slate-700/80"
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 border border-brass/75 sm:h-[34px] sm:w-[34px]"
           />
           <div>
-            <span className="block font-display text-base font-bold leading-snug tracking-[0.14em] text-white">
+            <span className="block font-display text-[15px] font-extrabold leading-snug tracking-[0.22em] text-chalk">
               {OPERATOR.brand}
             </span>
-            <span className="mt-0.5 hidden text-xs leading-snug text-slate-300 xl:block">
+            <span className="mt-0.5 hidden text-[11px] leading-snug text-chalk-dim xl:block">
               {variant.authoritySubline}
             </span>
           </div>
         </a>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           <a
             href="#proof"
-            className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-white"
+            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.proof}
           </a>
           <a
-            href="#architecture"
-            className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-white"
+            href="#sectors"
+            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
-            {t.nav.solutions}
+            {t.nav.sectors}
           </a>
           <a
-            href="#process"
-            className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-300 transition-colors duration-150 hover:text-white"
+            href="#packages"
+            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
-            {t.nav.process}
+            {t.nav.solutions}
           </a>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2.5">
-          <JurisdictionSwitcher
-            jurisdiction={jurisdiction}
-            onSelect={onSelectJurisdiction}
-            ariaLabel={t.footer.jurisdictionSwitchLabel}
-            tone="dark"
-          />
+          <div className="hidden sm:block">
+            <JurisdictionSwitcher
+              jurisdiction={jurisdiction}
+              onSelect={onSelectJurisdiction}
+              ariaLabel={t.footer.jurisdictionSwitchLabel}
+              tone="dark"
+            />
+          </div>
 
           <button
             type="button"
             onClick={onJumpToFunnel}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm bg-accent-bright px-3.5 text-xs font-bold text-obsidian transition-colors duration-150 hover:bg-sky-300 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-ivory px-3.5 text-xs font-bold text-basalt transition-colors duration-150 hover:bg-brass sm:px-5 sm:text-[13px]"
           >
             <span className="sm:hidden">{t.nav.auditCtaShort}</span>
             <span className="hidden sm:inline">{t.nav.auditCta}</span>
-            <ArrowDownRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Compact mobile section jump bar below md breakpoint */}
       <nav
         aria-label="Mobile section navigation"
-        className="flex items-center gap-5 overflow-x-auto border-t border-slate-800/80 bg-obsidian-surface px-4 py-1 md:hidden"
+        className="flex items-center justify-between gap-4 overflow-x-auto border-t border-basalt-rule bg-basalt-plaque px-4 md:hidden"
       >
-        <a
-          href="#proof"
-          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-slate-300 hover:text-white"
+        <div className="flex items-center gap-5">
+          <a
+            href="#proof"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
+          >
+            {t.nav.proof}
+          </a>
+          <a
+            href="#sectors"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
+          >
+            {t.nav.sectors}
+          </a>
+          <a
+            href="#packages"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
+          >
+            {t.nav.solutions}
+          </a>
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            onSelectJurisdiction(
+              jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : 'dach'
+            )
+          }
+          aria-label={t.footer.jurisdictionSwitchLabel}
+          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden"
         >
-          {t.nav.proof}
-        </a>
-        <a
-          href="#architecture"
-          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-slate-300 hover:text-white"
-        >
-          {t.nav.solutions}
-        </a>
-        <a
-          href="#process"
-          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-slate-300 hover:text-white"
-        >
-          {t.nav.process}
-        </a>
+          {jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : 'IE'} &darr;
+        </button>
       </nav>
     </header>
   );

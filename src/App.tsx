@@ -5,7 +5,7 @@ import {
   type JurisdictionId,
   type VariantId,
 } from './config/offerVariants';
-import { JURISDICTIONS, type ContentBundle } from './i18n/shared';
+import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from './i18n/shared';
 import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
 import Header from './components/Header';
@@ -90,6 +90,8 @@ export default function App() {
   );
   const [variantId] = useState<VariantId>(() => resolveActiveVariant());
   const [estimatorSelection, setEstimatorSelection] = useState<EstimatorSelection | null>(null);
+  const [preselectedSectorId, setPreselectedSectorId] = useState<SectorId | null>(null);
+  const [preselectedTierId, setPreselectedTierId] = useState<TierId | null>(null);
   const [cookieOpenCount, setCookieOpenCount] = useState(0);
   const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
 
@@ -154,10 +156,7 @@ export default function App() {
     );
   }
 
-  const jumpToFunnel = (selection?: EstimatorSelection) => {
-    if (selection) {
-      setEstimatorSelection(selection);
-    }
+  const scrollToFunnel = () => {
     const scrollNow = () => {
       const target = document.getElementById('funnel');
       if (target) {
@@ -171,12 +170,34 @@ export default function App() {
     }
   };
 
+  const jumpToFunnel = (selection?: EstimatorSelection) => {
+    if (selection) {
+      setEstimatorSelection(selection);
+      setPreselectedSectorId(selection.sectorId as SectorId);
+      setPreselectedTierId(selection.recommendedTierId);
+    }
+    scrollToFunnel();
+  };
+
+  const handleSelectSector = (sectorId: SectorId, tierId: TierId) => {
+    setPreselectedSectorId(sectorId);
+    setPreselectedTierId(tierId);
+    scrollToFunnel();
+  };
+
+  const handleSelectTier = (tierId?: TierId) => {
+    if (tierId) {
+      setPreselectedTierId(tierId);
+    }
+    scrollToFunnel();
+  };
+
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
-      >
+      <div className="min-h-screen bg-ivory text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-brass focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-basalt"
+        >
         {t.skipToContent}
       </a>
 
@@ -198,7 +219,7 @@ export default function App() {
           onStartFunnel={jumpToFunnel}
         />
 
-        <Suspense fallback={<div id="funnel" className="min-h-[640px] bg-swiss-grid" />}>
+        <Suspense fallback={<div id="funnel" className="min-h-[640px] bg-ivory" />}>
           <BelowFoldMain
             landingMode={landingMode}
             jurisdiction={jurisdiction}
@@ -206,7 +227,10 @@ export default function App() {
             offerId={activeVariant.offerId}
             t={t}
             estimatorSelection={estimatorSelection}
-            onStartFunnel={() => jumpToFunnel()}
+            preselectedSectorId={preselectedSectorId}
+            preselectedTierId={preselectedTierId}
+            onSelectSector={handleSelectSector}
+            onStartFunnel={handleSelectTier}
           />
         </Suspense>
       </main>

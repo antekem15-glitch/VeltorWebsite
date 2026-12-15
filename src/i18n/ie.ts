@@ -3,41 +3,42 @@ import { OPERATOR, type ContentBundle } from './shared';
 export const IE_CONTENT: ContentBundle = {
   metaTitle: 'VELTOR | B2B Web Infrastructure, Landing Pages & AI Lead Automation (Ireland)',
   metaDescription:
-    'Turnkey high-speed corporate websites (< 1.5 s mobile LCP), directly linkable Meta & Google Ads landing pages, and AI lead qualification pipelines for Irish B2B firms.',
+    'Turnkey sub-1.5 s corporate websites, isolated Meta & Google Ads landing pages, and fail-safe AI lead pipelines from €4,900 one-time build for Irish B2B firms.',
   skipToContent: 'Skip to main content',
   nav: {
-    solutions: 'Architecture',
-    process: 'Scope & Terms',
-    proof: 'Verification',
-    auditCta: 'Request System Audit',
-    auditCtaShort: 'Audit',
+    sectors: 'Sectors',
+    solutions: 'Pricing & Scope',
+    process: 'Architecture',
+    proof: 'Proof',
+    auditCta: 'Start Free Audit',
+    auditCtaShort: 'Free Audit',
     campaignTopBarCta: 'Start Audit',
     mobileStickyCta: 'Start Free Audit',
-    mobileStickySub: '60 sec · No retainer',
+    mobileStickySub: '45 sec · One-time build from €4,900',
   },
-  heroEyebrow: 'Ireland & EU · Fixed-Scope Build · Zero Retainer',
+  heroEyebrow: 'Ireland & EU · Fixed-Scope Build from €4,900 · Zero Retainer',
   heroProofStrip: [
     { value: '< 1.5 s', label: 'Target Mobile LCP' },
-    { value: '< 60 sec', label: 'AI Lead Pipeline' },
+    { value: '< 60 sec', label: 'AI Lead Triage' },
     { value: '100%', label: 'Code Ownership' },
   ],
   riskReversal: {
-    heading: 'What happens after you submit (zero pressure, clear deliverables)',
+    heading: 'What happens after you submit in 3 clear steps',
     steps: [
       {
         stepNumber: '1',
-        title: 'Domain & Funnel Check (15 Min)',
-        detail: 'We inspect your current page speed, mobile conversion friction, and consent setup ahead of the call.',
+        title: 'Pre-Call Domain & Funnel Check (15 Min)',
+        detail: 'Before we speak, we inspect your current page speed, mobile form friction, and consent setup.',
       },
       {
         stepNumber: '2',
-        title: 'Fixed-Scope Blueprint',
-        detail: 'You get a written scope covering architecture, launch window (14–28 working days), and one-time fee.',
+        title: 'Written Tier & Scope Blueprint',
+        detail: 'You get a concrete recommendation covering package (Core, Vector Engine, or Command), delivery window (14 to 28 working days), and fixed fee.',
       },
       {
         stepNumber: '3',
-        title: 'Turnkey Handover',
-        detail: '100% repository and data ownership on your stack. Optional maintenance stays a separate contract.',
+        title: 'Turnkey Handover on Your Stack',
+        detail: '100% repository and data ownership on your infrastructure. Optional maintenance stays a separate contract.',
       },
     ],
     guarantees: [
@@ -52,16 +53,16 @@ export const IE_CONTENT: ContentBundle = {
     directCallLabel: '15-Min Call (Cal.com)',
   },
   credibilityBridge: {
-    heading: 'Measurable infrastructure proof instead of agency claims',
+    heading: 'Inspectable engineering benchmarks from this live build',
     subtitle:
-      'Every figure below reflects inspectable engineering properties of this live site and verified EU operator disclosures—no inflated claims.',
+      'Every figure below reflects verifiable technical properties of this live site and real EU operator disclosures. We publish zero unverified case-study statistics.',
     beforeAfterTitle: 'Before vs. After: where paid and search inquiries leak today',
     beforeLabel: 'Typical Agency Site',
     afterLabel: 'VELTOR Infrastructure',
     beforeAfterRows: [
-      { metric: 'Mobile Load Time (LCP)', before: '3.2 – 5.4 s (render-blocked)', after: '< 1.5 s mobile (inlined CSS shell)' },
-      { metric: 'First Lead Response', before: '24 – 48 hrs manual inbox', after: '< 60 sec automated triage + routing' },
-      { metric: 'Ownership & Lock-in', before: 'Ongoing monthly retainer', after: '100% repository & data ownership' },
+      { metric: 'Mobile Load Time (LCP)', before: '3.2 - 5.4 s (render-blocked)', after: '< 1.5 s mobile (inlined CSS shell)' },
+      { metric: 'First Lead Response', before: '24 - 48 hrs manual inbox', after: '< 60 sec automated triage + routing' },
+      { metric: 'Ownership & Contract', before: 'Ongoing monthly agency retainer', after: '100% repository & data ownership' },
       { metric: 'Lead Reliability', before: 'Basic email form (silent drops)', after: 'Queue-First Postgres + API guard' },
     ],
     specs: [
@@ -73,7 +74,7 @@ export const IE_CONTENT: ContentBundle = {
       {
         label: 'AI Pipeline Response',
         value: '< 60 sec',
-        detail: 'Automated confirmation, structured qualification and closer routing after submit',
+        detail: 'Automated confirmation, structured qualification and priority routing after submit',
       },
       {
         label: 'Lead Persistence',
@@ -95,14 +96,14 @@ export const IE_CONTENT: ContentBundle = {
     ],
   },
   estimator: {
-    title: 'System Estimator: Recommended Architecture',
-    subtitle: 'Select three inputs by click. Your architecture specification appears immediately before any email request.',
+    title: 'System Estimator: Match Your VELTOR Tier',
+    subtitle: 'Select three inputs by click. Your recommended tier, architecture, and build window appear before any email request.',
     sectorLabel: '1. Business sector',
     sectors: [
       { id: 'medical', label: 'Private Clinic / Aesthetics' },
-      { id: 'legal', label: 'Solicitors / Advisory' },
+      { id: 'legal', label: 'Solicitors / Tax Practice' },
       { id: 'trades', label: 'Construction / SEAI Energy' },
-      { id: 'b2b', label: 'B2B Services / Consultancy' },
+      { id: 'b2b', label: 'Industry / IT / B2B' },
     ],
     volumeLabel: '2. Monthly inquiries (current)',
     volumes: [
@@ -118,29 +119,32 @@ export const IE_CONTENT: ContentBundle = {
     ],
     resultHeading: 'Instant recommendation (no email required)',
     deltaLabel: 'Response Delta',
-    architectureLabel: 'Recommended System Architecture',
+    tierLabelHeading: 'Recommended VELTOR Tier',
+    architectureLabel: 'System Architecture',
     responseTargetLabel: 'Technical Pipeline Response',
     deliveryWindowLabel: 'Typical One-Time Setup Window',
     includedLabel: 'Core Modules Included',
-    auditCta: 'Request Detailed Audit for My Domain',
-    auditCtaNote: 'Carries your selections into Step 1 · Investment frame shown in qualification Step 3',
+    auditCta: 'Use This Spec in My Free Audit',
+    auditCtaNote: 'Pre-fills your sector & tier in the audit · Free & zero obligation',
     hydrationReadyLabel: 'Interactive',
     getResult: (sectorId, volumeId, responseId) => {
       const isHighVol = volumeId === 'v3' || responseId === 'r3';
       const isMidVol = volumeId === 'v2' || responseId === 'r2';
       const sectorMap: Record<string, string> = {
-        medical: 'Private clinic consultation triage & EU GDPR privacy gate',
+        medical: 'Private clinic consultation triage & EU GDPR Art. 9 intake',
         legal: 'Matter screening funnel & solicitor partner routing',
-        trades: 'Eircode & SEAI grant eligibility funnel + quote triage',
-        b2b: 'High-ticket B2B funnel & CRM priority routing',
+        trades: 'Eircode & SEAI grant eligibility estimator + ads route (/apply)',
+        b2b: 'Technical discovery brief & multi-market CRM routing',
       };
       const sectorModule = sectorMap[sectorId] || sectorMap.b2b;
 
       if (isHighVol) {
         return {
-          architectureName: 'Corporate Site + Isolated Ad Funnel + AI Lead & Outreach Pipeline',
+          tierId: 'command',
+          tierLabel: 'VELTOR Command (€8,500 - €10,000+ one-time build)',
+          architectureName: 'Corporate Site + Isolated Ad Funnel + Multi-Market & AI Pipeline',
           responseTarget: '< 60 sec automated acknowledgement + priority closer alert',
-          deliveryWindow: '21 - 28 working days (one-time setup)',
+          deliveryWindow: '21 - 28 working days (one-time build)',
           modules: [
             'High-speed main site (< 1.5 s LCP) + isolated Meta / Google Ads route (/apply)',
             sectorModule,
@@ -151,11 +155,13 @@ export const IE_CONTENT: ContentBundle = {
       }
       if (isMidVol) {
         return {
-          architectureName: 'Conversion Website + Multi-Step Funnel + AI Pre-Qualification',
+          tierId: 'engine',
+          tierLabel: 'VELTOR Vector Engine (€6,500 - €8,500 one-time build)',
+          architectureName: 'Conversion Website + 4-Step Funnel + AI Pre-Qualification',
           responseTarget: '< 60 sec automated triage + direct Cal.com handoff',
-          deliveryWindow: '14 - 21 working days (one-time setup)',
+          deliveryWindow: '14 - 21 working days (one-time build)',
           modules: [
-            'High-speed corporate site (< 1.5 s LCP) + isolated campaign landing route',
+            'High-speed corporate site (< 1.5 s LCP) + isolated campaign route (/apply)',
             sectorModule,
             'UTM / Click-ID attribution + EU GDPR / S.I. No. 336/2011 compliance',
           ],
@@ -163,9 +169,11 @@ export const IE_CONTENT: ContentBundle = {
         };
       }
       return {
-        architectureName: 'High-Speed Core Website + Qualification Funnel',
+        tierId: 'core',
+        tierLabel: 'VELTOR Core (€4,900 - €6,500 one-time build)',
+        architectureName: 'High-Speed Core Website or Isolated Campaign Landing Page',
         responseTarget: '< 60 sec confirmation + structured lead brief',
-        deliveryWindow: '14 working days (one-time setup)',
+        deliveryWindow: '14 working days (one-time build)',
         modules: [
           'High-speed website (< 1.5 s LCP) with inlined Critical CSS & WCAG 2.2 AA',
           sectorModule,
@@ -176,37 +184,69 @@ export const IE_CONTENT: ContentBundle = {
     },
   },
   proofMatrix: {
-    heading: 'Built for established Irish B2B and specialist service firms',
+    heading: 'Four specialist sector builds with clear package boundaries',
     subtitle:
-      'Every implementation combines verifiable page speed, structured lead qualification, and EU GDPR / Irish ePrivacy compliance.',
+      'Each build combines sub-1.5 s page load times with sector-specific lead qualification and Irish / EU statutory compliance architecture.',
+    mechanismLabel: 'Funnel & Automation',
+    timingLabel: 'Pipeline & Delivery',
+    complianceLabel: 'Legal Framework (Technical Scope)',
+    tierLabel: 'Available from',
     sectors: [
       {
         id: 'medical',
         name: 'Private Clinics & Aesthetic Medicine',
-        scope: 'Discreet consultation intake, structured clinical pathways, and privacy-first inquiry routing.',
-        mechanism: '4-step consultation triage + preparation checklist confirmation',
-        complianceFocus: 'EU GDPR, Irish Data Protection Act 2018, DPC, WCAG 2.2 AA',
+        regionBadge: 'Republic of Ireland',
+        outcome:
+          'Patients confirm treatment suitability and preferred timing privately before calling, freeing reception staff from unqualified phone inquiries.',
+        mechanism:
+          '4-step consultation triage + automated preparation checklist + Queue-First lead persistence',
+        operationalTiming: 'Confirmation & checklist < 60 sec · Build window 14 - 21 working days',
+        complianceFocus: 'EU GDPR (Art. 6/9), Irish DPA 2018, HPRA / Medical Council rules, WCAG 2.2 AA',
+        tierId: 'engine',
+        tierBadge: 'VELTOR Vector Engine (from €6,500)',
+        ctaLabel: 'Audit my clinic intake flow',
       },
       {
         id: 'legal',
-        name: 'Solicitors, Tax & B2B Advisory',
-        scope: 'Structured matter screening that filters out non-viable inquiries before partner time is spent.',
-        mechanism: 'Scope & budget-fit filter + priority routing to senior advisors',
-        complianceFocus: 'Companies Act 2014 & E-Commerce Regs 2003 disclosures',
+        name: 'Solicitors & Tax Practices',
+        regionBadge: 'Republic of Ireland',
+        outcome:
+          'Matter type, urgency, and fee fit are screened up front so senior solicitors only spend time on viable mandates.',
+        mechanism:
+          'Matter & budget-fit triage + priority routing to senior advisors + separate opt-in logging',
+        operationalTiming: 'Pre-qualification & partner alert < 60 sec · Build window 14 - 21 working days',
+        complianceFocus: 'Companies Act 2014, E-Commerce Regs 2003, Law Society disclosures, DPC',
+        tierId: 'engine',
+        tierBadge: 'VELTOR Vector Engine (from €6,500)',
+        ctaLabel: 'Audit my matter triage flow',
       },
       {
         id: 'trades',
         name: 'SEAI Renewables, Construction & Energy',
-        scope: 'Eircode and grant-eligibility pre-screening for heat pumps, solar PV, and retrofits.',
-        mechanism: 'Click-first estimator + isolated Meta / Google Ads route (/apply)',
-        complianceFocus: 'Mobile click-to-call in First Fold, fail-safe lead queue',
+        regionBadge: 'Republic of Ireland',
+        outcome:
+          'Eircode, property suitability, and SEAI grant eligibility for heat pumps, solar PV, and retrofits are checked before any site survey is booked.',
+        mechanism:
+          'Click-first Eircode & SEAI estimator + isolated Google / Meta Ads route (/apply) + Queue-First (zero dropped leads on CRM timeout)',
+        operationalTiming: 'Confirmation & routing < 60 sec · Build window 14 - 21 working days',
+        complianceFocus: 'Consumer Rights Act 2022 price clarity, EU GDPR, S.I. No. 336/2011, WCAG 2.2 AA',
+        tierId: 'engine',
+        tierBadge: 'VELTOR Vector Engine (from €6,500)',
+        ctaLabel: 'Audit my SEAI & installer funnel',
       },
       {
         id: 'b2b',
-        name: 'B2B Consultancies & Technical Vendors',
-        scope: 'Clear technical positioning across Ireland, UK, and DACH with automated CRM handoffs.',
-        mechanism: 'Switchable multi-market architecture + Resend / Make.com pipeline',
-        complianceFocus: 'Strict separation of IE, UK and DACH statutory frameworks',
+        name: 'Industry, IT & Technical B2B Providers',
+        regionBadge: 'IE · UK · DACH',
+        outcome:
+          'Technical buyers arrive at the first discovery call with a documented scope and budget range across your active markets.',
+        mechanism:
+          'Switchable multi-market architecture (IE/UK/DACH) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
+        operationalTiming: 'Automated routing < 60 sec · Build window 21 - 28 working days',
+        complianceFocus: 'Strict separation of Ireland (DPC/S.I. 336/2011), UK (ICO/PECR) & DACH statutory frameworks',
+        tierId: 'command',
+        tierBadge: 'VELTOR Command (from €8,500)',
+        ctaLabel: 'Audit my B2B lead pipeline',
       },
     ],
     fitTitle: 'When VELTOR is a strong fit',
@@ -223,9 +263,58 @@ export const IE_CONTENT: ContentBundle = {
     ],
   },
   offerStack: {
-    heading: 'System architecture and clean contractual separation',
+    heading: 'Three fixed-price packages and clean contractual separation',
     subtitle:
-      'No forced agency lock-in. Your one-time infrastructure setup and optional ongoing maintenance are governed by separate agreements.',
+      'You see upfront which deliverables sit in each tier. Your one-time infrastructure build and optional ongoing maintenance remain separate contracts.',
+    tiersHeading: 'One-Time Setup Packages (100% code ownership, zero mandatory retainer)',
+    tiersSubtitle:
+      'Every package ships turnkey on your own hosting stack. Pick a tier below to carry it straight into your free audit.',
+    tiers: [
+      {
+        id: 'core',
+        name: 'VELTOR Core',
+        priceRange: '€4,900 - €6,500',
+        deliveryWindow: '14 working days',
+        bestFor: 'Firms needing one high-speed corporate site or one isolated campaign landing page in a single jurisdiction.',
+        deliverables: [
+          'Sub-1.5 s corporate site or isolated paid ads landing page (/apply)',
+          'Serverless lead API (/api/lead-capture) with Queue-First Postgres & email handoff',
+          'Server-verified Consent Mode v2 (HttpOnly cookie) & Irish legal disclosure pages',
+          'WCAG 2.2 AA accessibility baseline + 100% repository ownership on handover',
+        ],
+        ctaLabel: 'Select Core for Audit',
+      },
+      {
+        id: 'engine',
+        name: 'VELTOR Vector Engine',
+        priceRange: '€6,500 - €8,500',
+        deliveryWindow: '14 - 21 working days',
+        badge: 'Most Popular',
+        recommended: true,
+        bestFor: 'Clinics, solicitors, and SEAI energy contractors that want to filter out low-fit inquiries before calls.',
+        deliverables: [
+          'Everything in Core: corporate website plus isolated Google & Meta Ads route (/apply)',
+          '4-step intake or click estimator with AI pre-qualification & priority routing (< 60 sec)',
+          'UTM, gclid & fbclid attribution plus direct Cal.com handoff for qualified buyers',
+          'Source-aware confirmation view with checklist and A/B variant routing (?v=A / ?v=B)',
+        ],
+        ctaLabel: 'Select Vector Engine for Audit',
+      },
+      {
+        id: 'command',
+        name: 'VELTOR Command',
+        priceRange: '€8,500 - €10,000+',
+        deliveryWindow: '21 - 28 working days',
+        bestFor: 'Technical B2B providers and multi-region firms operating across Ireland, UK, and DACH with CRM pipelines.',
+        deliverables: [
+          'Everything in Vector Engine plus switchable multi-market engine (IE / UK / DACH)',
+          'Separated language, currency (EUR/GBP), consent, and statutory legal pages per market',
+          'Bespoke CRM, Resend & Make.com automation with RFC-8058 one-click unsubscribe',
+          'Personalized video audit routes (/audit/:slug) for direct B2B outreach',
+        ],
+        ctaLabel: 'Select Command for Audit',
+      },
+    ],
     architecturePillars: [
       {
         title: '1. High-Speed Corporate Website (< 1.5 s) & Isolated Ad Funnel',
@@ -255,7 +344,7 @@ export const IE_CONTENT: ContentBundle = {
         ],
       },
     ],
-    scopeSeparationTitle: 'Scope separation: one-time build vs. optional maintenance',
+    scopeSeparationTitle: 'Contractual separation: one-time build vs. optional maintenance',
     setupCard: {
       title: 'Custom Infrastructure Build (One-Time Setup)',
       badge: 'Fixed-scope project contract',
@@ -264,9 +353,9 @@ export const IE_CONTENT: ContentBundle = {
       points: [
         '100% code and data ownership on handover',
         'Zero mandatory monthly retainer after launch',
-        'Investment frame and scope fit are reviewed openly inside qualification Step 3',
+        'Fixed investment frame from €4,900 to €10,000+ based on tier (Core, Vector Engine, Command)',
       ],
-      cta: 'Request Audit & Check Budget Fit',
+      cta: 'Start Free System Audit',
     },
     maintenanceCard: {
       title: 'Maintenance, Monitoring & A/B Iteration',
@@ -281,47 +370,47 @@ export const IE_CONTENT: ContentBundle = {
       note: 'Optional maintenance terms are shared only after we confirm your project scope on the discovery call.',
     },
     highTicketNotice:
-      'Commercial note: because each build is scoped to sector, jurisdictions, and automation depth, the investment range is presented directly inside Step 3 of the audit flow.',
+      'Legal notice: VELTOR implements technical infrastructure, server-verified consent gating, and structured statutory templates for Ireland, UK, and DACH. This does not constitute formal legal advice.',
   },
   funnel: {
     heading: 'Request Your Free System Audit & Discovery Call',
     subtitle:
-      '4 quick clicks for a clear architecture and timeline assessment, followed by immediate 15-minute Cal.com booking.',
+      '4 quick clicks for a clear tier, architecture, and timeline assessment, followed by immediate 15-minute Cal.com booking.',
     estimatedTimeLabel: 'Takes ~45 sec',
-    stepTitles: ['Sector', 'Scope', 'Budget', 'Delivery'],
+    stepTitles: ['Sector', 'Scope', 'Tier', 'Delivery'],
     progressAriaLabel: 'System audit request progress',
     stepLabel: (step, total) => `Step ${step} of ${total}`,
     step1Title: 'Step 1 of 4: Which sector best describes your business?',
     step1Options: [
-      { id: 'medical', label: 'Private Clinic / Aesthetics', hint: 'Consultation triage & EU GDPR intake' },
-      { id: 'legal', label: 'Solicitors / Advisory', hint: 'Matter qualification & partner routing' },
+      { id: 'medical', label: 'Private Clinic / Aesthetics', hint: 'Consultation triage & EU GDPR Art. 9 intake' },
+      { id: 'legal', label: 'Solicitors / Tax Practice', hint: 'Matter qualification & partner routing' },
       { id: 'trades', label: 'Construction / SEAI Energy', hint: 'Eircode eligibility funnel & paid ads route' },
-      { id: 'b2b', label: 'B2B Services / Consultancy', hint: 'Corporate site + AI lead & outreach pipeline' },
+      { id: 'b2b', label: 'Industry / IT / B2B Provider', hint: 'Corporate site + multi-market & CRM pipeline' },
     ],
     step2Title: 'Step 2 of 4: Typical project value & target timeline',
     ticketLabel: 'Average client or project value',
     ticketOptions: ['€3,000 - €8,000', '€8,000 - €25,000', '€25,000+'],
     timelineLabel: 'Target launch window',
     timelineOptions: ['Immediately (next 14 days)', 'Within 30 - 60 days', 'Next quarter'],
-    step3Title: 'Step 3 of 4: Investment Range & Scope Preference',
+    step3Title: 'Step 3 of 4: Matching Tier & Investment Range',
     step3Intro:
-      'One-time infrastructure builds (high-speed site/funnel + AI lead automation) start at €4,900 with zero mandatory retainer. Which bracket fits your project?',
+      'One-time infrastructure builds start at €4,900 with zero mandatory retainer. Which package fits your project?',
     budgetLabel: 'Planned one-time setup budget',
     budgetOptions: [
       {
         id: 'core',
-        label: '€4,900 - €6,500 (One-Time Setup Core)',
+        label: '€4,900 - €6,500 (VELTOR Core)',
         scopeHint: 'High-speed corporate site or isolated ad funnel + fail-safe lead API & server consent gate',
       },
       {
         id: 'engine',
-        label: '€6,500 - €8,500 (One-Time Setup Vector Engine)',
-        scopeHint: 'Corporate site + ad funnel (/apply) + AI qualification, attribution & calendar handoff',
+        label: '€6,500 - €8,500 (VELTOR Vector Engine)',
+        scopeHint: 'Corporate site + ad funnel (/apply) + 4-step AI qualification, attribution & calendar handoff',
       },
       {
         id: 'command',
-        label: '€8,500 - €10,000+ (One-Time Setup Command)',
-        scopeHint: 'Multi-market IE/UK/DACH infrastructure + bespoke AI lead & outreach automation',
+        label: '€8,500 - €10,000+ (VELTOR Command)',
+        scopeHint: 'Multi-market IE/UK/DACH infrastructure + bespoke CRM & outreach automation',
       },
       {
         id: 'under',
@@ -336,7 +425,7 @@ export const IE_CONTENT: ContentBundle = {
       'Decide during discovery call',
     ],
     step4Title: 'Step 4 of 4: Where should we send your audit summary?',
-    estimatorSummaryLabel: 'Estimator configuration attached',
+    estimatorSummaryLabel: 'Selected configuration',
     nameLabel: 'Full Name *',
     namePlaceholder: 'Ciaran Murphy',
     companyLabel: 'Company Name *',

@@ -1,66 +1,119 @@
-import { Check, X } from 'lucide-react';
-import type { ContentBundle } from '../i18n/shared';
+import { Building2, Check, Scale, Stethoscope, Sun, X } from 'lucide-react';
+import type { ContentBundle, SectorId, TierId } from '../i18n/shared';
 
 interface ProofMatrixProps {
   t: ContentBundle;
+  onSelectSector: (sectorId: SectorId, tierId: TierId) => void;
 }
 
-export default function ProofMatrix({ t }: ProofMatrixProps) {
+const SECTOR_ICONS: Record<SectorId, typeof Stethoscope> = {
+  medical: Stethoscope,
+  legal: Scale,
+  trades: Sun,
+  b2b: Building2,
+};
+
+export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
   const pm = t.proofMatrix;
 
   return (
-    <section className="border-b border-slate-200 bg-surface py-14 lg:py-20">
+    <section id="sectors" className="border-b border-stone-rule bg-stone py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{pm.heading}</h2>
-          <p className="mt-3 max-w-[66ch] text-base leading-relaxed text-body">{pm.subtitle}</p>
+          <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-ink sm:text-4xl">
+            {pm.heading}
+          </h2>
+          <p className="font-editorial mt-3.5 max-w-[66ch] text-lg leading-relaxed text-body">
+            {pm.subtitle}
+          </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {pm.sectors.map((sector, index) => (
-            <article
-              key={sector.id}
-              className="@container/sector flex flex-col justify-between rounded-sm border border-slate-200 bg-canvas p-6 transition-colors duration-200 hover:border-accent/50"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-bold tracking-tight text-ink">{sector.name}</h3>
-                  <span className="font-mono-num text-xs font-bold text-accent">
-                    0{index + 1}
+        {/* Continuous Hairline Engraved 2x2 Architectural Matrix (zero floating card shadows) */}
+        <div className="mt-12 grid grid-cols-1 gap-px border border-basalt bg-basalt/25 md:grid-cols-2">
+          {pm.sectors.map((sector) => {
+            const Icon = SECTOR_ICONS[sector.id];
+            return (
+              <article
+                key={sector.id}
+                className="@container/sector flex flex-col justify-between bg-ivory-paper"
+              >
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-start justify-between gap-3 border-b border-stone-rule pb-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-basalt bg-basalt text-brass">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <h3 className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                        {sector.name}
+                      </h3>
+                    </div>
+                    <span className="shrink-0 whitespace-nowrap border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-[11px] font-semibold text-muted">
+                      {sector.regionBadge}
+                    </span>
+                  </div>
+
+                  <p className="font-editorial mt-4 max-w-[62ch] text-base leading-relaxed text-ink">
+                    {sector.outcome}
+                  </p>
+
+                  <dl className="mt-6 space-y-2.5 border-t border-stone-rule pt-4 text-xs">
+                    <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
+                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                        {pm.mechanismLabel}
+                      </dt>
+                      <dd className="font-bold text-ink @sm/sector:text-right">
+                        {sector.mechanism}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
+                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                        {pm.timingLabel}
+                      </dt>
+                      <dd className="font-semibold text-body tabular-nums @sm/sector:text-right">
+                        {sector.operationalTiming}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
+                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                        {pm.complianceLabel}
+                      </dt>
+                      <dd className="font-medium text-body @sm/sector:text-right">
+                        {sector.complianceFocus}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col gap-0.5 border-t border-stone-rule/70 pt-2.5 @sm/sector:flex-row @sm/sector:items-center @sm/sector:justify-between @sm/sector:gap-4">
+                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                        {pm.tierLabel}
+                      </dt>
+                      <dd className="font-extrabold text-brass-ink tabular-nums @sm/sector:text-right">
+                        {sector.tierBadge}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectSector(sector.id, sector.tierId)}
+                  className="flex min-h-[52px] w-full items-center justify-between border-t border-stone-rule bg-ivory px-6 py-3.5 text-left text-sm font-extrabold text-ink transition-colors duration-150 hover:bg-basalt hover:text-ivory sm:px-8"
+                >
+                  <span>{sector.ctaLabel}</span>
+                  <span className="font-mono-num text-xs text-brass-ink" aria-hidden="true">
+                    &rarr;
                   </span>
-                </div>
-                <p className="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-body">
-                  {sector.scope}
-                </p>
-              </div>
-              <dl className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-xs">
-                <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
-                  <dt className="font-semibold text-muted">Funnel / Automation</dt>
-                  <dd className="font-semibold text-ink @sm/sector:text-right">{sector.mechanism}</dd>
-                </div>
-                <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
-                  <dt className="font-semibold text-muted">Compliance</dt>
-                  <dd className="font-medium text-body @sm/sector:text-right">
-                    {sector.complianceFocus}
-                  </dd>
-                </div>
-              </dl>
-            </article>
-          ))}
+                </button>
+              </article>
+            );
+          })}
         </div>
 
-        {/* Relevance Filter: Strong Fit vs. Not Fit */}
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="rounded-sm border border-signal/35 bg-canvas p-6">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-signal-soft text-signal">
-                <Check className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <h3 className="text-base font-bold tracking-tight text-ink">{pm.fitTitle}</h3>
-            </div>
-            <ul className="mt-4 space-y-3 text-sm text-ink">
+        {/* Architectural Unboxed Fit vs. Not-Fit Split */}
+        <div className="mt-14 grid grid-cols-1 gap-10 border-t-2 border-basalt pt-10 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-stone-rule">
+          <div className="lg:pr-10">
+            <h3 className="text-base font-extrabold tracking-tight text-ink">{pm.fitTitle}</h3>
+            <ul className="mt-5 space-y-3.5 text-sm leading-relaxed text-ink">
               {pm.fitItems.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
+                <li key={item} className="flex items-start gap-3">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
@@ -68,17 +121,12 @@ export default function ProofMatrix({ t }: ProofMatrixProps) {
             </ul>
           </div>
 
-          <div className="rounded-sm border border-slate-200 bg-canvas/80 p-6">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-slate-100 text-muted">
-                <X className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <h3 className="text-base font-bold tracking-tight text-ink">{pm.notFitTitle}</h3>
-            </div>
-            <ul className="mt-4 space-y-3 text-sm text-body">
+          <div className="lg:pl-10">
+            <h3 className="text-base font-extrabold tracking-tight text-ink">{pm.notFitTitle}</h3>
+            <ul className="mt-5 space-y-3.5 text-sm leading-relaxed text-body">
               {pm.notFitItems.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <X className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <li key={item} className="flex items-start gap-3">
+                  <X className="mt-0.5 h-4 w-4 shrink-0 text-loss" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}

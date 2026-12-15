@@ -1,5 +1,5 @@
 import type { JurisdictionId, VariantId } from '../config/offerVariants';
-import type { ContentBundle } from '../i18n/shared';
+import type { ContentBundle, SectorId, TierId } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import ProofMatrix from './ProofMatrix';
 import OfferStack from './OfferStack';
@@ -17,7 +17,10 @@ export interface BelowFoldMainProps {
   offerId: string;
   t: ContentBundle;
   estimatorSelection: EstimatorSelection | null;
-  onStartFunnel: () => void;
+  preselectedSectorId: SectorId | null;
+  preselectedTierId: TierId | null;
+  onSelectSector: (sectorId: SectorId, tierId: TierId) => void;
+  onStartFunnel: (tierId?: TierId) => void;
 }
 
 export function BelowFoldMain({
@@ -27,13 +30,16 @@ export function BelowFoldMain({
   offerId,
   t,
   estimatorSelection,
+  preselectedSectorId,
+  preselectedTierId,
+  onSelectSector,
   onStartFunnel,
 }: BelowFoldMainProps) {
   return (
     <>
       {landingMode === 'CORPORATE_SITE' && (
         <>
-          <ProofMatrix t={t} />
+          <ProofMatrix t={t} onSelectSector={onSelectSector} />
           <OfferStack t={t} onStartAudit={onStartFunnel} />
         </>
       )}
@@ -45,6 +51,8 @@ export function BelowFoldMain({
           offerId={offerId}
           t={t}
           estimatorSelection={estimatorSelection}
+          preselectedSectorId={preselectedSectorId}
+          preselectedTierId={preselectedTierId}
         />
       </FunnelErrorBoundary>
     </>

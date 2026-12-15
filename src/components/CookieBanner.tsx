@@ -86,32 +86,31 @@ export default function CookieBanner({
       role="dialog"
       aria-modal="false"
       aria-labelledby="veltor-cookie-title"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-300 bg-canvas shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-basalt bg-ivory-paper shadow-lg"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div className="max-w-3xl">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
-            <h2 id="veltor-cookie-title" className="text-sm font-bold text-ink">
+            <Shield className="h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
+            <h2 id="veltor-cookie-title" className="text-sm font-extrabold text-ink">
               {t.cookie.title}
             </h2>
           </div>
           <p className="mt-1.5 max-w-[70ch] text-xs leading-relaxed text-body">{t.cookie.body}</p>
         </div>
 
-        {/* Strictly equal visual weight for Reject All and Accept All (Zero Dark Patterns) */}
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="button"
             onClick={handleRejectAll}
-            className="min-h-[48px] whitespace-nowrap rounded-sm border-2 border-ink bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            className="min-h-[48px] whitespace-nowrap border-2 border-basalt bg-basalt px-5 text-sm font-bold text-ivory transition-colors hover:bg-basalt-raised"
           >
             {t.cookie.rejectAll}
           </button>
           <button
             type="button"
             onClick={handleAcceptAll}
-            className="min-h-[48px] whitespace-nowrap rounded-sm border-2 border-ink bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            className="min-h-[48px] whitespace-nowrap border-2 border-basalt bg-basalt px-5 text-sm font-bold text-ivory transition-colors hover:bg-basalt-raised"
           >
             {t.cookie.acceptAll}
           </button>

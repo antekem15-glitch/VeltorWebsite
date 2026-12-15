@@ -41,12 +41,12 @@ export default function LegalPages({
   }, [activeJur.lang, title]);
 
   return (
-    <div className="min-h-screen bg-surface text-ink">
-      <header className="border-b border-slate-200 bg-canvas">
+    <div className="min-h-screen bg-ivory text-ink">
+      <header className="border-b border-stone-rule bg-ivory-paper">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a
             href={`/?region=${jurisdiction}`}
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-ink hover:text-accent"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-extrabold text-ink hover:text-brass-ink"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{t.legal.backToSite}</span>
@@ -61,13 +61,13 @@ export default function LegalPages({
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <article className="rounded-sm border border-slate-300 bg-canvas p-6 sm:p-10">
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
+        <article className="border-2 border-basalt bg-ivory-paper p-6 sm:p-10">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
 
-          <div className="mt-8 space-y-6 border-t border-slate-200 pt-6">
+          <div className="mt-8 space-y-6 border-t border-stone-rule pt-6">
             {blocks.map((block) => (
               <section key={block.heading}>
-                <h2 className="text-base font-bold text-ink">{block.heading}</h2>
+                <h2 className="text-base font-extrabold text-ink">{block.heading}</h2>
                 <div className="mt-2 space-y-1.5 text-sm leading-relaxed text-body">
                   {block.lines.map((line) => (
                     <p key={line}>{line}</p>
@@ -77,12 +77,12 @@ export default function LegalPages({
             ))}
           </div>
 
-          <div className="mt-8 border-t border-slate-200 pt-6 text-sm text-body">
+          <div className="mt-8 border-t border-stone-rule pt-6 text-sm text-body">
             <p>
-              Direct Email:{' '}
+              {jurisdiction === 'dach' ? 'Direkte E-Mail: ' : 'Direct Email: '}
               <a
                 href={`mailto:${OPERATOR.email}`}
-                className="font-bold text-accent underline hover:text-accent-hover"
+                className="font-bold text-brass-ink underline hover:text-ink"
               >
                 {OPERATOR.email}
               </a>

@@ -3,45 +3,46 @@ import { OPERATOR, type ContentBundle } from './shared';
 export const DACH_CONTENT: ContentBundle = {
   metaTitle: 'VELTOR | B2B Web-Infrastruktur, Landingpages & KI-Lead-Automation (DACH)',
   metaDescription:
-    'Schlüsselfertige High-Speed-Corporate-Websites, direkt verlinkbare Ad-Landingpages und maßgeschneiderte KI-Lead-Automation für Unternehmen in Österreich, Deutschland und der Schweiz.',
+    'Schlüsselfertige Websites (< 1,5 s Mobile-LCP), isolierte Google- & Meta-Ads-Landingpages und ausfallsichere KI-Lead-Pipelines ab €4.900 Einmal-Setup für Unternehmen in Österreich, Deutschland und der Schweiz.',
   skipToContent: 'Direkt zum Inhalt springen',
   nav: {
-    solutions: 'System-Architektur',
-    process: 'Ablauf & Trennung',
-    proof: 'Verifikation',
-    auditCta: 'System-Audit anfordern',
-    auditCtaShort: 'Audit',
-    campaignTopBarCta: 'Direkt zum Audit',
-    mobileStickyCta: 'System-Audit starten',
-    mobileStickySub: 'Kostenlos · 60 Sek. · kein Abo',
+    sectors: 'Branchen',
+    solutions: 'Pakete & Preise',
+    process: 'Architektur',
+    proof: 'Nachweis',
+    auditCta: 'System-Audit starten',
+    auditCtaShort: 'Gratis-Audit',
+    campaignTopBarCta: 'Audit starten',
+    mobileStickyCta: 'Kostenlosen Audit starten',
+    mobileStickySub: '45 Sek. · Einmal-Setup ab €4.900',
   },
-  heroEyebrow: 'Wien · DACH · Einmal-Setup ohne Agentur-Abo',
+  heroEyebrow: 'Wien · DACH · Einmal-Setup ab €4.900 ohne Agentur-Abo',
   heroProofStrip: [
     { value: '< 1,5 s', label: 'Ziel-LCP Mobile' },
-    { value: '< 60 Sek.', label: 'KI-Lead-Erstreaktion' },
+    { value: '< 60 Sek.', label: 'KI-Lead-Triage' },
     { value: '100 %', label: 'Code-Eigentum bei Übergabe' },
   ],
   riskReversal: {
-    heading: 'Was nach Ihrer Anfrage konkret passiert (0 Risiko, 0 Verkaufsdruck)',
+    heading: 'Ablauf nach Ihrer Anfrage in 3 klaren Schritten',
     steps: [
       {
         stepNumber: '1',
-        title: 'Domain- & Funnel-Prüfung (15 Min.)',
-        detail: 'Wir prüfen Ladezeit, mobile Anfrage-Reibung und bestehendes Tracking Ihrer aktuellen Website vorab.',
+        title: 'Domain- & Funnel-Prüfung vorab (15 Min.)',
+        detail: 'Vor dem Gespräch prüfen wir Ladezeit, mobile Anfrage-Reibung und Consent-Setup Ihrer aktuellen Website.',
       },
       {
         stepNumber: '2',
-        title: 'Klar abgegrenzter Architektur-Plan',
-        detail: 'Sie erhalten eine konkrete Empfehlung zu Umfang, Zeitplan (14–28 Werktage) und Einmal-Setup-Rahmen.',
+        title: 'Schriftlicher Architektur- & Paket-Plan',
+        detail: 'Sie erhalten eine konkrete Empfehlung zu Paket (Core, Vector Engine oder Command), Lieferfenster (14 bis 28 Werktage) und Festpreis.',
       },
       {
         stepNumber: '3',
-        title: 'Schlüsselfertige Übergabe',
-        detail: 'Volle Code- & Datenhoheit auf Ihrer Infrastruktur. Optionale Wartung nur bei separatem Wunsch.',
+        title: 'Schlüsselfertige Übergabe auf Ihrer Infrastruktur',
+        detail: 'Sie erhalten 100 % Code- und Datenhoheit. Eine spätere Wartung bleibt ein eigener, optionaler Vertrag.',
       },
     ],
     guarantees: [
-      'Antwort innerhalb von 1 Werktag direkt von Ante Katic (Wien)',
+      'Persönliche Rückmeldung innerhalb von 1 Werktag direkt von Ante Katic (Wien)',
       'Kein Pflicht-Retainer und kein verpflichtendes Folge-Abo',
       'DSGVO-konforme Verarbeitung ohne Datenweitergabe an Dritte',
     ],
@@ -52,17 +53,17 @@ export const DACH_CONTENT: ContentBundle = {
     directCallLabel: '15-Min-Termin (Cal.com)',
   },
   credibilityBridge: {
-    heading: 'Messbare Geschwindigkeit statt Agentur-Versprechen',
+    heading: 'Prüfbare Technik-Kennzahlen dieser Live-Seite',
     subtitle:
-      'Jeder Wert unten entspricht der technisch überprüfbaren Architektur dieser Seite und den realen Betreiberdaten – ohne geschönte Referenz-Claims.',
-    beforeAfterTitle: 'Vorher vs. Nachher: Warum bestehender Traffic heute verloren geht',
+      'Alle Angaben unten entsprechen der technisch überprüfbaren Architektur dieser Website und den realen Betreiberdaten. Auf unprüfbare Referenz-Zahlen verzichten wir bewusst.',
+    beforeAfterTitle: 'Vorher vs. Nachher: Wo bezahlter und organischer Traffic heute abbricht',
     beforeLabel: 'Typische Agentur-Seite',
     afterLabel: 'Mit VELTOR Infrastruktur',
     beforeAfterRows: [
-      { metric: 'Mobile Ladezeit (LCP)', before: '3,2 – 5,4 s (render-blockiert)', after: '< 1,5 s Mobile (Inline-CSS Shell)' },
-      { metric: 'Erstreaktion auf Leads', before: '24 – 48 Std. manuell', after: '< 60 Sek. automatisiert + Routing' },
-      { metric: 'Eigentum & Bindung', before: 'Laufendes Agentur-Abo', after: '100 % Code- & Daten-Eigentum' },
-      { metric: 'Lead-Ausfallsicherheit', before: 'Nur E-Mail (Fehler = Verlust)', after: 'Queue-First Postgres + API-Guard' },
+      { metric: 'Mobile Ladezeit (LCP)', before: '3,2 - 5,4 s (render-blockiert)', after: '< 1,5 s Mobile (Inline-CSS Shell)' },
+      { metric: 'Erstreaktion auf Leads', before: '24 - 48 Std. manuell im Postfach', after: '< 60 Sek. automatisiert + Routing' },
+      { metric: 'Eigentum & Vertrag', before: 'Laufendes monatliches Agentur-Abo', after: '100 % Code- & Daten-Eigentum' },
+      { metric: 'Lead-Ausfallsicherheit', before: 'Nur E-Mail (Fehler = verlorener Lead)', after: 'Queue-First Postgres + API-Guard' },
     ],
     specs: [
       {
@@ -73,7 +74,7 @@ export const DACH_CONTENT: ContentBundle = {
       {
         label: 'KI-Erstreaktion (Pipeline)',
         value: '< 60 Sek.',
-        detail: 'Automatische Bestätigung, Qualifizierung & Routing nach Formular-Submit',
+        detail: 'Automatische Bestätigung, Vorqualifizierung & Priority-Routing nach Formular-Submit',
       },
       {
         label: 'Lead-Datensicherheit',
@@ -95,14 +96,14 @@ export const DACH_CONTENT: ContentBundle = {
     ],
   },
   estimator: {
-    title: 'System-Estimator: Empfohlene Architektur',
-    subtitle: 'Wählen Sie drei Parameter per Klick. Das Ergebnis erscheint sofort ohne E-Mail-Zwang.',
+    title: 'System-Estimator: Passendes Paket prüfen',
+    subtitle: 'Wählen Sie drei Parameter per Klick. Architektur, Paket und Lieferzeit erscheinen sofort ohne E-Mail.',
     sectorLabel: '1. Branche / Geschäftsmodell',
     sectors: [
-      { id: 'medical', label: 'Privatklinik / Ästhetik' },
-      { id: 'legal', label: 'Kanzlei / Beratung' },
+      { id: 'medical', label: 'Privatklinik / Privatpraxis' },
+      { id: 'legal', label: 'Kanzlei / Steuerberatung' },
       { id: 'trades', label: 'Bau / Energie / Technik' },
-      { id: 'b2b', label: 'B2B-Dienstleister' },
+      { id: 'b2b', label: 'Industrie / IT / B2B' },
     ],
     volumeLabel: '2. Monatliche Anfragen (aktuell)',
     volumes: [
@@ -118,52 +119,59 @@ export const DACH_CONTENT: ContentBundle = {
     ],
     resultHeading: 'Sofort-Auswertung (ohne E-Mail)',
     deltaLabel: 'Reaktions-Sprung',
-    architectureLabel: 'Empfohlene System-Architektur',
+    tierLabelHeading: 'Empfohlenes VELTOR-Paket',
+    architectureLabel: 'System-Architektur',
     responseTargetLabel: 'Technische Pipeline-Reaktion',
     deliveryWindowLabel: 'Regel-Lieferzeit Einmal-Setup',
     includedLabel: 'Kern-Komponenten im Setup',
-    auditCta: 'Detaillierten Audit für meine Domain anfordern',
-    auditCtaNote: 'Übernimmt Ihre Auswahl direkt in Schritt 1 · Investitionsrahmen folgt im Qualifizierungsschritt',
+    auditCta: 'Diese Auswahl im System-Audit prüfen',
+    auditCtaNote: 'Übernimmt Branche & Paket direkt in den Audit · Kostenlos & unverbindlich',
     hydrationReadyLabel: 'Interaktiv',
     getResult: (sectorId, volumeId, responseId) => {
       const isHighVol = volumeId === 'v3' || responseId === 'r3';
       const isMidVol = volumeId === 'v2' || responseId === 'r2';
       const sectorMap: Record<string, string> = {
-        medical: 'Privatpraxis-Compliance + Termin-Triage',
-        legal: 'Mandats-Vorqualifizierung + Kanzlei-Routing',
-        trades: 'PLZ-/Eignungs-Funnel + Angebots-Triage',
-        b2b: 'High-Ticket B2B-Funnel + CRM-Routing',
+        medical: 'Privatpraxis-Triage + HWG-/DSGVO-Art.-9-Struktur',
+        legal: 'Mandats-Vorqualifizierung + Priority-Routing für Partner',
+        trades: 'PLZ-/Förder-Estimator + isolierte Ads-Strecke (/apply)',
+        b2b: 'Technisches Briefing + CRM-/Multi-Markt-Routing',
       };
       const sectorModule = sectorMap[sectorId] || sectorMap.b2b;
 
       if (isHighVol) {
         return {
-          architectureName: 'Corporate-Site + isolierter Ad-Funnel + KI-Lead- & Outreach-Pipeline',
-          responseTarget: '< 60 Sek. automatisierte Erstbestätigung + Priority-Routing',
+          tierId: 'command',
+          tierLabel: 'VELTOR Command (€8.500 - €10.000+ Einmal-Setup)',
+          architectureName: 'Corporate-Site + isolierter Ad-Funnel + Multi-Markt- & KI-Pipeline',
+          responseTarget: '< 60 Sek. Erstbestätigung + Priority-Routing',
           deliveryWindow: '21 - 28 Werktage (Einmal-Setup)',
           modules: [
             'High-Speed Hauptseite (< 1,5 s LCP) + Meta-/Google-Ads-Route (/apply)',
             sectorModule,
-            'Fail-Safe Supabase-Queue + Resend (Reply-To & RFC-8058) + Server-Consent-Gate',
+            'Queue-First Supabase Postgres + Resend (RFC-8058) + Server-Consent-Gate',
           ],
-          summaryNote: 'Bei hohem Anfragevolumen oder > 24 h Reaktionszeit verhindert die Queue-First-Pipeline den Verlust bezahlter Leads.',
+          summaryNote: 'Bei hohem Anfragevolumen oder über 24 Std. Reaktionszeit stoppt die Queue-First-Pipeline den Verlust bezahlter Leads.',
         };
       }
       if (isMidVol) {
         return {
-          architectureName: 'Conversion-Website + Multi-Step-Funnel + KI-Vorqualifizierung',
-          responseTarget: '< 60 Sek. automatische Qualifizierung + Kalender-Übergabe',
+          tierId: 'engine',
+          tierLabel: 'VELTOR Vector Engine (€6.500 - €8.500 Einmal-Setup)',
+          architectureName: 'Conversion-Website + 4-Schritt-Funnel + KI-Vorqualifizierung',
+          responseTarget: '< 60 Sek. automatische Triage + Kalender-Übergabe',
           deliveryWindow: '14 - 21 Werktage (Einmal-Setup)',
           modules: [
-            'High-Speed Corporate-Website (< 1,5 s LCP) + isolierter Kampagnen-Funnel',
+            'High-Speed Corporate-Website (< 1,5 s LCP) + isolierte Ad-Route (/apply)',
             sectorModule,
-            'UTM-/Click-ID-Attribution + DACH/UK/IE-Rechtsarchitektur',
+            'UTM-/Click-ID-Attribution + DACH-Rechts- & Consent-Architektur',
           ],
-          summaryNote: 'Reduziert manuelle Rückfragen im Postfach und leitet qualifizierte Kontakte strukturiert in Ihren Kalender.',
+          summaryNote: 'Filtert unpassende Rückfragen vorab aus dem Postfach und leitet qualifizierte Kontakte direkt in Ihren Kalender.',
         };
       }
       return {
-        architectureName: 'High-Speed Core-Website + Qualifizierungs-Funnel',
+        tierId: 'core',
+        tierLabel: 'VELTOR Core (€4.900 - €6.500 Einmal-Setup)',
+        architectureName: 'High-Speed Core-Website oder isolierte Ad-Landingpage',
         responseTarget: '< 60 Sek. Eingangsbestätigung + strukturiertes Lead-Briefing',
         deliveryWindow: '14 Werktage (Einmal-Setup)',
         modules: [
@@ -171,61 +179,142 @@ export const DACH_CONTENT: ContentBundle = {
           sectorModule,
           'Serverseitige Lead-Erfassung (/api/lead-capture) + Consent Mode v2',
         ],
-        summaryNote: 'Solide technische Grundlage für Suchmaschinen- und Kampagnen-Traffic ohne monatlichen Agentur-Zwang.',
+        summaryNote: 'Schnelle, rechtssichere Grundlage für Such- und Kampagnen-Traffic ohne monatlichen Agentur-Retainer.',
       };
     },
   },
   proofMatrix: {
-    heading: 'Für welche B2B- und Dienstleistungsmodelle VELTOR gebaut ist',
+    heading: 'Vier klare Branchen-Systeme mit fester Paket-Zuordnung',
     subtitle:
-      'Keine generischen Branchen-Floskeln: Jede Umsetzung kombiniert nachprüfbare Ladezeit, branchenspezifische Vorqualifizierung und regionale Rechtslogik.',
+      'Jede Umsetzung verbindet Ladezeiten unter 1,5 Sekunden mit branchenspezifischer Vorqualifizierung und sauber getrennter Rechtslogik für den jeweiligen Markt.',
+    mechanismLabel: 'Funnel & Technik',
+    timingLabel: 'Pipeline & Lieferzeit',
+    complianceLabel: 'Rechtsrahmen (technische Umsetzung)',
+    tierLabel: 'Verfügbar ab',
     sectors: [
       {
         id: 'medical',
-        name: 'Privatkliniken & Wahlärzte',
-        scope: 'Diskrete Termin-Triage, Leistungsübersicht und datenschutzkonforme Vorab-Anfrage ohne unzulässige Heilversprechen.',
-        mechanism: 'Strukturierter 4-Schritt-Intake + Bestätigung mit Vorbereitungs-Checkliste',
-        complianceFocus: 'DSGVO Art. 6/9, ärztliches Werberecht, WCAG 2.2 AA',
+        name: 'Privatkliniken & Privatpraxen',
+        regionBadge: 'DE · AT · CH',
+        outcome:
+          'Patienten prüfen Leistungsumfang und Terminwunsch diskret vorab. Ihr Empfang verliert keine Zeit mehr an unpassende Telefonate.',
+        mechanism:
+          '4-Schritt-Termin-Triage + automatische Vorbereitungs-Checkliste + Queue-First Lead-Speicherung',
+        operationalTiming: 'Eingangsbestätigung & Checkliste < 60 Sek. · Umsetzung 14 - 21 Werktage',
+        complianceFocus: 'DSGVO Art. 6/9, HWG (DE), ÄrzteG/ÄsthOpG (AT), MedBG (CH), WCAG 2.2 AA',
+        tierId: 'engine',
+        tierBadge: 'VELTOR Vector Engine (ab €6.500)',
+        ctaLabel: 'Klinik-Funnel im Audit prüfen',
       },
       {
         id: 'legal',
-        name: 'Kanzleien, Steuerberatung & B2B',
-        scope: 'Fall- und Projekt-Screener, der unpassende Kleinstanfragen vor dem Erstgespräch sauber abgrenzt.',
-        mechanism: 'Budget- & Scope-Triage + Priority-Routing für qualifizierte Mandate',
-        complianceFocus: '§ 5 ECG / § 5 DDG, Kammerangaben, lückenlose Einwilligungs-Trennung',
+        name: 'Kanzleien & Steuerberatung',
+        regionBadge: 'DE · AT · CH',
+        outcome:
+          'Rechtsgebiet, Streitwert und Dringlichkeit werden vor dem Erstgespräch gefiltert, sodass Partnerstunden nur in passende Mandate fließen.',
+        mechanism:
+          'Mandats- & Budget-Triage + Priority-Routing für passende Mandate + dokumentierte Einwilligung',
+        operationalTiming: 'Vorqualifizierung & Partner-Alert < 60 Sek. · Umsetzung 14 - 21 Werktage',
+        complianceFocus: '§ 5 DDG (DE), § 5 ECG (AT), Art. 3 UWG (CH), Kammerangaben, Einwilligungs-Trennung',
+        tierId: 'engine',
+        tierBadge: 'VELTOR Vector Engine (ab €6.500)',
+        ctaLabel: 'Mandats-Triage im Audit prüfen',
       },
       {
         id: 'trades',
         name: 'Bau, Energie & Gebäudetechnik',
-        scope: 'Eignungs- und Förder-Vorprüfung für Anlagenbau, Photovoltaik, Wärmepumpen und Sanierung.',
-        mechanism: 'Klick-Estimator + isolierte Ad-Landingpage (/apply) für Google & Meta Ads',
-        complianceFocus: 'Preistransparenz, echte Projekt-Slots ohne Stock-Fakes, Queue-First',
+        regionBadge: 'DE · AT · CH',
+        outcome:
+          'Dach-, Objekt- und Förder-Eignung für PV, Wärmepumpen und Sanierung stehen vor dem ersten Rückruf fest. Unwirtschaftliche Vor-Ort-Termine entfallen.',
+        mechanism:
+          'Klick-Estimator + isolierte Ad-Landingpage (/apply) für Google & Meta Ads + Queue-First (kein Lead-Verlust bei CRM-Timeout)',
+        operationalTiming: 'Bestätigung & Übergabe < 60 Sek. · Umsetzung 14 - 21 Werktage',
+        complianceFocus: 'PAngV (DE), PrAG (AT), PBV (CH), UWG, DSGVO Art. 6, WCAG 2.2 AA',
+        tierId: 'engine',
+        tierBadge: 'VELTOR Vector Engine (ab €6.500)',
+        ctaLabel: 'Bau- & Energie-Funnel im Audit prüfen',
       },
       {
         id: 'b2b',
-        name: 'Industrie & B2B-Dienstleister',
-        scope: 'Klare technische Positionierung für erklärungsbedürftige Leistungen mit direkter Vertriebs-Übergabe.',
-        mechanism: 'Multi-Markt-Struktur (DACH/UK/IE) + automatisierte CRM-/E-Mail-Pipeline',
-        complianceFocus: 'DACH, UK (ICO/PECR) & Irland (DPC/ePrivacy) strikt getrennt',
+        name: 'Industrie, IT & technische B2B-Dienstleister',
+        regionBadge: 'DACH · UK · IE',
+        outcome:
+          'Einkäufer und Geschäftsführer starten den ersten Termin mit einem strukturierten Projekt-Briefing für ihre Zielmärkte.',
+        mechanism:
+          'Umschaltbare Multi-Markt-Struktur (DACH/UK/IE) + Queue-First CRM-/E-Mail-Pipeline + UTM-/Click-ID-Attribution',
+        operationalTiming: 'Automatisches Routing < 60 Sek. · Umsetzung 21 - 28 Werktage',
+        complianceFocus: 'Strikte Trennung von DACH (DSGVO/TKG/TDDDG), UK (UK GDPR/PECR) & Irland (DPC/S.I. 336/2011)',
+        tierId: 'command',
+        tierBadge: 'VELTOR Command (ab €8.500)',
+        ctaLabel: 'B2B-Pipeline im Audit prüfen',
       },
     ],
     fitTitle: 'Wann eine Zusammenarbeit passt',
     fitItems: [
-      'Aktiver Bedarf an planbaren Anfragen über Google Ads, Meta Ads, SEO oder B2B-Outreach.',
-      'Klarer Auftragswert im mittelständischen Dienstleistungs- oder Projektgeschäft.',
-      'Direkter Entscheidungsweg mit Inhaber oder Geschäftsführung.',
+      'Aktiver Traffic über Google Ads, Meta Ads, SEO oder B2B-Outreach, der heute nicht sauber konvertiert.',
+      'Klarer Auftragswert im mittelständischen Dienstleistungs-, Kanzlei-, Praxis- oder Projektgeschäft.',
+      'Direkter Entscheidungsweg mit Inhaber, Partner oder Geschäftsführung.',
     ],
     notFitTitle: 'Wann VELTOR nicht der richtige Partner ist',
     notFitItems: [
       'Gesucht wird eine günstige Baukasten-Visitenkarte ohne Conversion- und Tracking-Anspruch.',
-      'Kein definierter Vertriebsprozess für eingehende qualifizierte Anfragen vorhanden.',
-      'Erwartet werden garantierte Werbe-Renditen ohne bestehendes Angebot oder Datenbasis.',
+      'Im Team gibt es noch keinen Vertriebsprozess, um qualifizierte Erstgespräche zeitnah zu führen.',
+      'Erwartet werden garantierte Werbe-Renditen ohne bestehendes Angebot oder reale Traffic-Basis.',
     ],
   },
   offerStack: {
-    heading: 'System-Architektur & klare Vertrags-Trennung',
+    heading: 'Drei Festpreis-Pakete und klare Vertrags-Trennung',
     subtitle:
-      'Sie kaufen kein unbefristetes Agentur-Abo. Entwicklung (Einmal-Setup) und optionale laufende Betreuung sind vertraglich sauber getrennt.',
+      'Sie sehen vor dem Erstgespräch, welche Funktionen zu welchem Paket gehören. Einmal-Setup und optionale Wartung bleiben vertraglich getrennt.',
+    tiersHeading: 'Einmal-Setup im Vergleich (100 % Code-Eigentum, kein Pflicht-Abo)',
+    tiersSubtitle:
+      'Jedes Paket wird schlüsselfertig auf Ihrer Infrastruktur ausgeliefert. Wählen Sie das passende Paket direkt für Ihren Audit.',
+    tiers: [
+      {
+        id: 'core',
+        name: 'VELTOR Core',
+        priceRange: '€4.900 - €6.500',
+        deliveryWindow: '14 Werktage',
+        bestFor: 'Für Betriebe mit Fokus auf eine schnelle Corporate-Site oder eine isolierte Kampagnen-Seite in einem Markt.',
+        deliverables: [
+          'High-Speed Website (< 1,5 s LCP) oder isolierte Ad-Landingpage (/apply)',
+          'Serverseitige Lead-API (/api/lead-capture) mit Queue-First Postgres & E-Mail-Übergabe',
+          'Server-validierter Consent Mode v2 (HttpOnly-Cookie) & regionale Rechtstext-Struktur',
+          'WCAG 2.2 AA Basis-Konformität + 100 % Code-Eigentum bei Übergabe',
+        ],
+        ctaLabel: 'Core im Audit prüfen',
+      },
+      {
+        id: 'engine',
+        name: 'VELTOR Vector Engine',
+        priceRange: '€6.500 - €8.500',
+        deliveryWindow: '14 - 21 Werktage',
+        badge: 'Meistgewählt',
+        recommended: true,
+        bestFor: 'Für Kliniken, Kanzleien und Bau-/Energiebetriebe, die unpassende Anfragen vor dem Erstgespräch filtern wollen.',
+        deliverables: [
+          'Alles aus Core: Corporate-Website plus isolierte Google-/Meta-Ads-Landingpage (/apply)',
+          '4-Schritt-Intake oder Klick-Estimator mit KI-Vorqualifizierung & Priority-Routing (< 60 Sek.)',
+          'UTM-, gclid- & fbclid-Attribution plus direkte Cal.com-Übergabe nach Qualifizierung',
+          'Source-Aware Bestätigungsseite mit Checkliste und A/B-Varianten-Steuerung (?v=A / ?v=B)',
+        ],
+        ctaLabel: 'Vector Engine im Audit prüfen',
+      },
+      {
+        id: 'command',
+        name: 'VELTOR Command',
+        priceRange: '€8.500 - €10.000+',
+        deliveryWindow: '21 - 28 Werktage',
+        bestFor: 'Für B2B-Dienstleister und wachsende Betriebe mit mehreren Zielmärkten (DACH, UK, Irland) und CRM-Anbindung.',
+        deliverables: [
+          'Alles aus Vector Engine plus umschaltbare Multi-Markt-Architektur (DACH / UK / IE)',
+          'Getrennte Sprach-, Währungs-, Consent- und Rechtsseiten-Logik je Jurisdiktion',
+          'Individuelle CRM-, Resend- & Make.com-Automation inkl. RFC-8058 Opt-out-Handling',
+          'Personalisierte Video-Audit-Routen (/audit/:slug) für direkten B2B-Outreach',
+        ],
+        ctaLabel: 'Command im Audit prüfen',
+      },
+    ],
     architecturePillars: [
       {
         title: '1. High-Speed Website (< 1,5 s) & isolierte Ad-Landingpage',
@@ -247,7 +336,7 @@ export const DACH_CONTENT: ContentBundle = {
       },
       {
         title: '3. Messbare Conversion-Übergabe & A/B-Fähigkeit',
-        summary: 'Integrierte Varianten-Steuerung (?v=A / ?v=B) ohne Layout-Flash sowie kontextabhängige ThankYou-Strecke mit direkter Kalender-Buchung.',
+        summary: 'Integrierte Varianten-Steuerung (?v=A / ?v=B) ohne Layout-Flash sowie kontextabhängige Bestätigungsseite mit direkter Kalender-Buchung.',
         deliverables: [
           'Deterministischer First-Fold-Estimator mit Deferred Hydration',
           'Source-Aware ThankYou-View nach Traffic-Kanal (Paid, Search, Outreach)',
@@ -255,7 +344,7 @@ export const DACH_CONTENT: ContentBundle = {
         ],
       },
     ],
-    scopeSeparationTitle: 'Klare Scope-Trennung: Einmal-Setup vs. optionale Wartung',
+    scopeSeparationTitle: 'Klare Vertrags-Trennung: Einmal-Setup vs. optionale Wartung',
     setupCard: {
       title: 'Individualprojekt (Einmal-Setup)',
       badge: 'Abgegrenzter Projektvertrag',
@@ -264,9 +353,9 @@ export const DACH_CONTENT: ContentBundle = {
       points: [
         '100 % Code- und Daten-Eigentum bei Übergabe',
         'Keine Pflichtbindung nach Go-Live',
-        'Investitionsrahmen & Scope-Passung werden transparent im Qualifizierungs-Schritt geprüft',
+        'Festpreis-Rahmen von €4.900 bis €10.000+ je nach Paket (Core, Vector Engine, Command)',
       ],
-      cta: 'System-Audit & Budget-Fit prüfen',
+      cta: 'Kostenlosen System-Audit starten',
     },
     maintenanceCard: {
       title: 'Wartung, Monitoring & A/B-Betrieb',
@@ -276,57 +365,57 @@ export const DACH_CONTENT: ContentBundle = {
       points: [
         'Strikte Trennung vom einmaligen Setup-Vertrag',
         'Monatlich oder quartalsweise klar abgrenzbar',
-        'Kein verstecktes Abo und keine Abhängigkeit beim Hosting',
+        'Ihr System läuft auch ohne Wartungsvertrag eigenständig weiter',
       ],
       note: 'Hinweis: Konditionen für den optionalen Wartungsvertrag werden erst nach Klärung des Projekt-Scopes im Erstgespräch besprochen.',
     },
     highTicketNotice:
-      'Transparenz-Hinweis: Da jede Infrastruktur auf Branche, Marktanzahl (DACH/UK/IE) und Automations-Tiefe zugeschnitten wird, erfolgt die Budget-Fit-Abstimmung gezielt im nächsten Schritt des Audits.',
+      'Rechtlicher Hinweis: VELTOR liefert die technische Infrastruktur, Datenfluss-Architektur und vorstrukturierte Rechtstext-Vorlagen für DACH, UK und Irland. Dies ersetzt keine individuelle Rechtsberatung durch eine Kanzlei.',
   },
   funnel: {
     heading: 'Kostenlosen System-Audit & Erstgespräch anfragen',
     subtitle:
-      '4 kurze Klicks für eine konkrete Architektur- und Zeitplan-Einschätzung. Danach direkter Zugang zum 15-Minuten-Kalender.',
+      '4 kurze Klicks für eine konkrete Architektur-, Paket- und Zeitplan-Einschätzung. Direkt danach können Sie Ihren 15-Minuten-Termin buchen.',
     estimatedTimeLabel: 'Dauer: ca. 45 Sek.',
-    stepTitles: ['Branche', 'Umfang', 'Budget', 'Zustellung'],
+    stepTitles: ['Branche', 'Umfang', 'Paket', 'Zustellung'],
     progressAriaLabel: 'Fortschritt der System-Audit-Anfrage',
     stepLabel: (step, total) => `Schritt ${step} von ${total}`,
     step1Title: 'Schritt 1 von 4: Welchen Bereich möchten Sie primär ausbauen?',
     step1Options: [
-      { id: 'medical', label: 'Privatklinik / Ästhetik', hint: 'Termin-Triage & datenschutzsichere Anfrage' },
-      { id: 'legal', label: 'Kanzlei / Beratung', hint: 'Mandats-Vorqualifizierung & Erstgesprächs-Filter' },
-      { id: 'trades', label: 'Bau / Energie / Technik', hint: 'Eignungs-Funnel & Google-/Meta-Ads-Strecke' },
-      { id: 'b2b', label: 'B2B-Dienstleister / Agentur', hint: 'Corporate-Site + KI-Lead- & Outreach-Pipeline' },
+      { id: 'medical', label: 'Privatklinik / Privatpraxis', hint: 'Termin-Triage & datenschutzsichere Anfrage (DE/AT/CH)' },
+      { id: 'legal', label: 'Kanzlei / Steuerberatung', hint: 'Mandats-Vorqualifizierung & Partner-Routing' },
+      { id: 'trades', label: 'Bau / Energie / Gebäudetechnik', hint: 'Eignungs-Funnel & Google-/Meta-Ads-Strecke' },
+      { id: 'b2b', label: 'Industrie / IT / B2B-Dienstleister', hint: 'Corporate-Site + Multi-Markt- & CRM-Pipeline' },
     ],
     step2Title: 'Schritt 2 von 4: Auftragswert & gewünschter Start',
     ticketLabel: 'Typischer Kunden- bzw. Projektwert',
     ticketOptions: ['€3.000 - €8.000', '€8.000 - €25.000', '€25.000+'],
     timelineLabel: 'Gewünschter Umsetzungszeitraum',
     timelineOptions: ['Sofort (nächste 14 Tage)', 'In 30 - 60 Tagen', 'Planung nächstes Quartal'],
-    step3Title: 'Schritt 3 von 4: Investitionsrahmen & Projekt-Option',
+    step3Title: 'Schritt 3 von 4: Passendes Paket & Investitionsrahmen',
     step3Intro:
-      'Einmal-Setup für Website/Landingpage + KI-Lead-Automation ab €4.900 (ohne Pflicht-Abo). Welcher Rahmen passt zu Ihrem Vorhaben?',
+      'Einmal-Setup ab €4.900 ohne monatliches Agentur-Abo. Welches Paket passt zu Ihrem aktuellen Ziel?',
     budgetLabel: 'Geplanter Investitionsrahmen (Einmal-Setup)',
     budgetOptions: [
       {
         id: 'core',
-        label: '€4.900 - €6.500 (Einmal-Setup Core)',
+        label: '€4.900 - €6.500 (VELTOR Core)',
         scopeHint: 'High-Speed Corporate-Site oder isolierter Ad-Funnel + Fail-Safe Lead-API & Consent-Gate',
       },
       {
         id: 'engine',
-        label: '€6.500 - €8.500 (Einmal-Setup Vector Engine)',
-        scopeHint: 'Corporate-Site + Ad-Funnel (/apply) + KI-Vorqualifizierung, Attribution & Kalender-Routing',
+        label: '€6.500 - €8.500 (VELTOR Vector Engine)',
+        scopeHint: 'Corporate-Site + Ad-Funnel (/apply) + 4-Schritt-KI-Vorqualifizierung, Attribution & Kalender-Routing',
       },
       {
         id: 'command',
-        label: '€8.500 - €10.000+ (Einmal-Setup Command)',
-        scopeHint: 'Multi-Markt DACH/UK/IE-Infrastruktur + individuelle KI-Lead- & Outreach-Automation',
+        label: '€8.500 - €10.000+ (VELTOR Command)',
+        scopeHint: 'Multi-Markt DACH/UK/IE-Infrastruktur + individuelle CRM- & Outreach-Automation',
       },
       {
         id: 'under',
         label: 'Aktuell unter €4.900',
-        scopeHint: 'Wir prüfen ehrlich, ob ein fokussierter Einstieg oder ein späterer Start sinnvoller ist',
+        scopeHint: 'Wir geben Ihnen ehrlich Bescheid, ob ein kleinerer Einstieg oder ein späterer Start sinnvoller ist',
       },
     ],
     maintenanceLabel: 'Optionaler separater Wartungsvertrag nach Go-Live?',
@@ -336,7 +425,7 @@ export const DACH_CONTENT: ContentBundle = {
       'Im Erstgespräch klären',
     ],
     step4Title: 'Schritt 4 von 4: Wohin sollen wir Ihre Audit-Einschätzung senden?',
-    estimatorSummaryLabel: 'Übernommene Estimator-Konfiguration',
+    estimatorSummaryLabel: 'Übernommene Auswahl',
     nameLabel: 'Vor- und Nachname *',
     namePlaceholder: 'Max Mustermann',
     companyLabel: 'Unternehmen *',
@@ -350,7 +439,7 @@ export const DACH_CONTENT: ContentBundle = {
     emailLabel: 'Geschäftliche E-Mail-Adresse *',
     emailPlaceholder: 'name@unternehmen.at',
     emailTypoSuggestion: (suggested) => `Meinten Sie ${suggested}?`,
-    submitMicrocopy: 'Kostenlos & unverbindlich · Rückmeldung innerhalb 1 Werktags · 100 % DSGVO-konform',
+    submitMicrocopy: 'Kostenlos & unverbindlich · Persönliche Rückmeldung innerhalb von 1 Werktag · DSGVO-konform',
     fieldErrorMessages: {
       fullName: 'Bitte geben Sie Ihren vollständigen Namen ein (z. B. Max Mustermann).',
       company: 'Bitte geben Sie Ihren Unternehmensnamen ein.',

@@ -1,5 +1,8 @@
 import type { JurisdictionId } from '../config/offerVariants';
 
+export type TierId = 'core' | 'engine' | 'command';
+export type SectorId = 'medical' | 'legal' | 'trades' | 'b2b';
+
 export interface JurisdictionMeta {
   id: JurisdictionId;
   code: string;
@@ -83,6 +86,8 @@ export interface EstimatorOption {
 }
 
 export interface EstimatorResultSpec {
+  tierId: TierId;
+  tierLabel: string;
   architectureName: string;
   responseTarget: string;
   deliveryWindow: string;
@@ -95,6 +100,7 @@ export interface ContentBundle {
   metaDescription: string;
   skipToContent: string;
   nav: {
+    sectors: string;
     solutions: string;
     process: string;
     proof: string;
@@ -138,6 +144,7 @@ export interface ContentBundle {
     responses: EstimatorOption[];
     resultHeading: string;
     deltaLabel: string;
+    tierLabelHeading: string;
     architectureLabel: string;
     responseTargetLabel: string;
     deliveryWindowLabel: string;
@@ -150,12 +157,21 @@ export interface ContentBundle {
   proofMatrix: {
     heading: string;
     subtitle: string;
+    mechanismLabel: string;
+    timingLabel: string;
+    complianceLabel: string;
+    tierLabel: string;
     sectors: Array<{
-      id: string;
+      id: SectorId;
       name: string;
-      scope: string;
+      regionBadge: string;
+      outcome: string;
       mechanism: string;
+      operationalTiming: string;
       complianceFocus: string;
+      tierId: TierId;
+      tierBadge: string;
+      ctaLabel: string;
     }>;
     fitTitle: string;
     fitItems: string[];
@@ -165,6 +181,19 @@ export interface ContentBundle {
   offerStack: {
     heading: string;
     subtitle: string;
+    tiersHeading: string;
+    tiersSubtitle: string;
+    tiers: Array<{
+      id: TierId;
+      name: string;
+      priceRange: string;
+      deliveryWindow: string;
+      badge?: string;
+      recommended?: boolean;
+      bestFor: string;
+      deliverables: string[];
+      ctaLabel: string;
+    }>;
     architecturePillars: Array<{
       title: string;
       summary: string;

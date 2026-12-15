@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { JurisdictionId, VariantId } from '../config/offerVariants';
-import { JURISDICTIONS, type ContentBundle } from '../i18n/shared';
+import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from '../i18n/shared';
 import { getAttribution } from '../utils/attribution';
 import { pushFunnelEvent } from '../utils/consentManager';
 import type { EstimatorSelection } from './SystemEstimator';
@@ -26,6 +26,8 @@ interface MultiStepFunnelProps {
   offerId: string;
   t: ContentBundle;
   estimatorSelection: EstimatorSelection | null;
+  preselectedSectorId?: SectorId | null;
+  preselectedTierId?: TierId | null;
 }
 
 interface FieldErrors {
@@ -130,6 +132,8 @@ export default function MultiStepFunnel({
   offerId,
   t,
   estimatorSelection,
+  preselectedSectorId = null,
+  preselectedTierId = null,
 }: MultiStepFunnelProps) {
   const formIdPrefix = useId();
   const f = t.funnel;
@@ -187,18 +191,31 @@ export default function MultiStepFunnel({
   }, [step, industryId, result]);
 
   useEffect(() => {
-    if (estimatorSelection?.sectorId) {
-      setIndustryId(estimatorSelection.sectorId);
+    const incomingSector = preselectedSectorId || estimatorSelection?.sectorId;
+    if (incomingSector) {
+      setIndustryId(incomingSector);
       setStep((prev) => (prev === 1 ? 2 : prev));
     }
-  }, [estimatorSelection]);
+  }, [preselectedSectorId, estimatorSelection]);
 
   useEffect(() => {
     setTicketSize(f.ticketOptions[1]);
     setTimeline(f.timelineOptions[0]);
-    setBudgetFit(f.budgetOptions[1].label);
+    const targetTierId = preselectedTierId || estimatorSelection?.recommendedTierId;
+    const matchedBudget = targetTierId
+      ? f.budgetOptions.find((opt) => opt.id === targetTierId)
+      : undefined;
+    setBudgetFit(matchedBudget?.label || f.budgetOptions[1].label);
     setMaintenanceOption(f.maintenanceOptions[0]);
-  }, [jurisdiction, f.ticketOptions, f.timelineOptions, f.budgetOptions, f.maintenanceOptions]);
+  }, [
+    jurisdiction,
+    preselectedTierId,
+    estimatorSelection,
+    f.ticketOptions,
+    f.timelineOptions,
+    f.budgetOptions,
+    f.maintenanceOptions,
+  ]);
 
   const progressPercent = step === 1 ? 25 : step === 2 ? 50 : step === 3 ? 75 : 95;
 
@@ -471,11 +488,11 @@ export default function MultiStepFunnel({
 
   if (result) {
     return (
-      <section id="funnel" className="bg-swiss-grid py-14 sm:py-20">
+      <section id="funnel" className="bg-ivory py-16 sm:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <Suspense
             fallback={
-              <div className="rounded-sm border border-slate-200 bg-canvas p-8 text-sm text-body">
+              <div className="border border-stone-rule bg-ivory-paper p-8 text-sm text-body">
                 {f.statusChecking}
               </div>
             }
@@ -488,32 +505,34 @@ export default function MultiStepFunnel({
   }
 
   return (
-    <section id="funnel" className="bg-swiss-grid py-14 sm:py-20">
+    <section id="funnel" className="bg-ivory py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Compact mobile headline above the form so mobile visitors start interacting immediately */}
         <div className="mb-6 lg:hidden">
-          <h2 className="text-2xl font-bold tracking-tight text-ink">{f.heading}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-body">{f.subtitle}</p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-ink">{f.heading}</h2>
+          <p className="font-editorial mt-2 text-base leading-relaxed text-body">{f.subtitle}</p>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left 5 columns on desktop (order-2 on mobile so interactive form appears FIRST on phones) */}
           <div className="order-2 lg:order-1 lg:col-span-5">
             <div className="hidden lg:block">
-              <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{f.heading}</h2>
-              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-body">{f.subtitle}</p>
+              <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-ink sm:text-4xl">
+                {f.heading}
+              </h2>
+              <p className="font-editorial mt-3.5 max-w-[56ch] text-lg leading-relaxed text-body">
+                {f.subtitle}
+              </p>
             </div>
 
-            <div className="border-t border-slate-200 pt-6 lg:mt-8">
-              <h3 className="text-sm font-bold tracking-tight text-ink">{rr.heading}</h3>
-              <ol className="mt-4 space-y-4">
+            <div className="border-t-2 border-basalt pt-6 lg:mt-8">
+              <h3 className="text-sm font-extrabold tracking-tight text-ink">{rr.heading}</h3>
+              <ol className="mt-5 space-y-5">
                 {rr.steps.map((item) => (
                   <li key={item.stepNumber} className="flex items-start gap-3.5">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-obsidian font-mono-num text-xs font-bold text-accent-bright">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center bg-basalt font-mono-num text-xs font-bold text-brass">
                       {item.stepNumber}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-ink">{item.title}</p>
+                      <p className="text-sm font-extrabold text-ink">{item.title}</p>
                       <p className="mt-0.5 text-xs leading-relaxed text-body">{item.detail}</p>
                     </div>
                   </li>
@@ -521,8 +540,8 @@ export default function MultiStepFunnel({
               </ol>
             </div>
 
-            <div className="mt-7 rounded-sm border border-signal/30 bg-canvas p-5">
-              <ul className="space-y-2.5 text-xs font-semibold text-ink">
+            <div className="mt-8 border border-stone-rule bg-ivory-paper p-5">
+              <ul className="space-y-2.5 text-xs font-bold text-ink">
                 {rr.guarantees.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden="true" />
@@ -533,18 +552,16 @@ export default function MultiStepFunnel({
             </div>
           </div>
 
-          {/* Right 7 columns on desktop (order-1 on mobile for instant tap-to-convert UX) */}
           <div className="@container/funnel order-1 lg:order-2 lg:col-span-7">
-            <div className="overflow-hidden rounded-sm border border-slate-300 bg-canvas shadow-lg">
-              <div className="veltor-accent-bar h-[3px] w-full" aria-hidden="true" />
+            <div className="border-2 border-basalt bg-ivory-paper">
+              <div className="h-1 w-full bg-brass" aria-hidden="true" />
 
               <div className="p-5 sm:p-8">
-                {/* 4-Step Visual Milestone Stepper + Duration Reassurance */}
                 <div className="mb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-ink">{f.stepLabel(step, 4)}</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-sm bg-surface px-2.5 py-1 font-semibold text-body tabular-nums">
-                      <Clock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span className="font-extrabold text-ink">{f.stepLabel(step, 4)}</span>
+                    <span className="inline-flex items-center gap-1.5 border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-[11px] font-semibold text-body">
+                      <Clock className="h-3.5 w-3.5 text-brass-ink" aria-hidden="true" />
                       <span>{f.estimatedTimeLabel}</span>
                     </span>
                   </div>
@@ -560,12 +577,12 @@ export default function MultiStepFunnel({
                           type="button"
                           disabled={!isDone}
                           onClick={() => isDone && setStep(stepNum)}
-                          className={`flex items-center justify-center gap-1 rounded-sm border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                          className={`flex min-h-[44px] items-center justify-center gap-1 border px-2 py-2 font-mono-num text-[11px] font-semibold transition-colors ${
                             isCurrent
-                              ? 'border-accent bg-accent-soft text-accent'
+                              ? 'border-basalt bg-basalt text-brass'
                               : isDone
-                              ? 'border-signal/35 bg-signal-soft/70 text-signal hover:border-signal'
-                              : 'border-slate-200 bg-surface text-muted'
+                              ? 'border-signal/40 bg-signal-soft text-signal hover:border-signal'
+                              : 'border-stone-rule bg-ivory text-muted'
                           }`}
                         >
                           {isDone && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
@@ -581,10 +598,10 @@ export default function MultiStepFunnel({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={progressPercent}
-                    className="mt-3 h-1.5 w-full overflow-hidden rounded-sm bg-slate-200"
+                    className="mt-3 h-1.5 w-full overflow-hidden bg-stone"
                   >
                     <div
-                      className="veltor-accent-bar h-full transition-[width] duration-300"
+                      className="h-full bg-basalt transition-[width] duration-300"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -594,17 +611,16 @@ export default function MultiStepFunnel({
                   <div
                     role="status"
                     aria-live="polite"
-                    className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-sm border border-slate-200 bg-surface p-8 text-center"
+                    className="flex min-h-[220px] flex-col items-center justify-center gap-3 border border-stone-rule bg-ivory p-8 text-center"
                   >
-                    <Loader2 className="h-6 w-6 animate-spin text-accent" aria-hidden="true" />
-                    <p className="text-sm font-semibold text-ink">{f.statusChecking}</p>
+                    <Loader2 className="h-6 w-6 animate-spin text-brass-ink" aria-hidden="true" />
+                    <p className="text-sm font-bold text-ink">{f.statusChecking}</p>
                   </div>
                 ) : (
                   <>
-                    {/* STEP 1: Foot-in-the-door click tiles */}
                     {step === 1 && (
                       <div>
-                        <h3 className="text-lg font-bold tracking-tight text-ink">{f.step1Title}</h3>
+                        <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step1Title}</h3>
                         <div className="mt-5 grid grid-cols-1 gap-3 @md/funnel:grid-cols-2">
                           {f.step1Options.map((option) => {
                             const active = industryId === option.id;
@@ -614,18 +630,26 @@ export default function MultiStepFunnel({
                                 type="button"
                                 onClick={() => handleSelectStep1(option.id)}
                                 aria-pressed={active}
-                                className={`flex min-h-[76px] items-center justify-between gap-3 rounded-sm border p-4 text-left transition-colors duration-150 ${
+                                className={`flex min-h-[78px] items-center justify-between gap-3 border p-4 text-left transition-colors duration-150 ${
                                   active
-                                    ? 'border-accent bg-accent-soft text-ink'
-                                    : 'border-slate-200 bg-surface/50 text-ink hover:border-accent hover:bg-canvas'
+                                    ? 'border-basalt bg-basalt text-ivory'
+                                    : 'border-stone-rule bg-ivory text-ink hover:border-basalt hover:bg-ivory-paper'
                                 }`}
                               >
                                 <div>
-                                  <span className="block text-sm font-bold">{option.label}</span>
-                                  <span className="mt-1 block text-xs text-body">{option.hint}</span>
+                                  <span className="block text-sm font-extrabold">{option.label}</span>
+                                  <span
+                                    className={`mt-1 block text-xs ${
+                                      active ? 'text-chalk-muted' : 'text-body'
+                                    }`}
+                                  >
+                                    {option.hint}
+                                  </span>
                                 </div>
                                 <ArrowRight
-                                  className="h-4 w-4 shrink-0 text-accent"
+                                  className={`h-4 w-4 shrink-0 ${
+                                    active ? 'text-brass' : 'text-brass-ink'
+                                  }`}
                                   aria-hidden="true"
                                 />
                               </button>
@@ -635,11 +659,10 @@ export default function MultiStepFunnel({
                       </div>
                     )}
 
-                    {/* STEP 2: Deal size & Timeline */}
                     {step === 2 && (
                       <div className="space-y-6">
-                        {estimatorSelection && (
-                          <div className="flex items-start gap-2 rounded-sm border border-signal/35 bg-signal-soft/70 p-3 text-xs text-ink">
+                        {(estimatorSelection || preselectedSectorId) && (
+                          <div className="flex items-start gap-2 border border-signal/35 bg-signal-soft p-3 text-xs text-ink">
                             <CheckCircle2
                               className="mt-0.5 h-4 w-4 shrink-0 text-signal"
                               aria-hidden="true"
@@ -647,16 +670,18 @@ export default function MultiStepFunnel({
                             <div>
                               <span className="font-bold">{f.estimatorSummaryLabel}: </span>
                               <span>
-                                {estimatorSelection.sectorLabel} · {estimatorSelection.volumeLabel}
+                                {estimatorSelection
+                                  ? `${estimatorSelection.sectorLabel} · ${estimatorSelection.volumeLabel} · ${estimatorSelection.recommendedTierLabel}`
+                                  : `${selectedIndustryLabel} · ${budgetFit}`}
                               </span>
                             </div>
                           </div>
                         )}
 
-                        <h3 className="text-lg font-bold tracking-tight text-ink">{f.step2Title}</h3>
+                        <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step2Title}</h3>
 
                         <fieldset>
-                          <legend className="text-sm font-semibold text-ink">{f.ticketLabel}</legend>
+                          <legend className="text-sm font-bold text-ink">{f.ticketLabel}</legend>
                           <div className="mt-3 grid grid-cols-1 gap-2.5 @sm/funnel:grid-cols-3">
                             {f.ticketOptions.map((opt) => {
                               const active = ticketSize === opt;
@@ -666,10 +691,10 @@ export default function MultiStepFunnel({
                                   type="button"
                                   onClick={() => setTicketSize(opt)}
                                   aria-pressed={active}
-                                  className={`min-h-[52px] rounded-sm border px-4 py-3 text-sm font-semibold tabular-nums transition-colors duration-150 ${
+                                  className={`min-h-[52px] border px-4 py-3 text-sm font-bold tabular-nums transition-colors duration-150 ${
                                     active
-                                      ? 'border-obsidian bg-obsidian text-white'
-                                      : 'border-slate-200 bg-surface/50 text-ink hover:border-accent hover:bg-canvas'
+                                      ? 'border-basalt bg-basalt text-brass'
+                                      : 'border-stone-rule bg-ivory text-ink hover:border-basalt'
                                   }`}
                                 >
                                   {opt}
@@ -680,7 +705,7 @@ export default function MultiStepFunnel({
                         </fieldset>
 
                         <fieldset>
-                          <legend className="text-sm font-semibold text-ink">
+                          <legend className="text-sm font-bold text-ink">
                             {f.timelineLabel}
                           </legend>
                           <div className="mt-3 grid grid-cols-1 gap-2.5 @sm/funnel:grid-cols-3">
@@ -692,10 +717,10 @@ export default function MultiStepFunnel({
                                   type="button"
                                   onClick={() => setTimeline(opt)}
                                   aria-pressed={active}
-                                  className={`min-h-[52px] rounded-sm border px-4 py-3 text-sm font-semibold transition-colors duration-150 ${
+                                  className={`min-h-[52px] border px-4 py-3 text-sm font-bold transition-colors duration-150 ${
                                     active
-                                      ? 'border-obsidian bg-obsidian text-white'
-                                      : 'border-slate-200 bg-surface/50 text-ink hover:border-accent hover:bg-canvas'
+                                      ? 'border-basalt bg-basalt text-ivory'
+                                      : 'border-stone-rule bg-ivory text-ink hover:border-basalt'
                                   }`}
                                 >
                                   {opt}
@@ -705,11 +730,11 @@ export default function MultiStepFunnel({
                           </div>
                         </fieldset>
 
-                        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
+                        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-rule pt-5">
                           <button
                             type="button"
                             onClick={() => setStep(1)}
-                            className="inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-slate-300 bg-canvas px-5 text-sm font-semibold text-ink hover:bg-surface"
+                            className="inline-flex min-h-[52px] items-center gap-2 border border-stone-rule bg-ivory px-5 text-sm font-bold text-ink hover:border-basalt"
                           >
                             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                             <span>{f.backButton}</span>
@@ -717,20 +742,19 @@ export default function MultiStepFunnel({
                           <button
                             type="button"
                             onClick={handleNextFromStep2}
-                            className="inline-flex min-h-[52px] items-center gap-2 rounded-sm bg-accent px-6 text-sm font-bold text-white transition-colors duration-150 hover:bg-accent-hover"
+                            className="inline-flex min-h-[52px] items-center gap-2 bg-basalt px-6 text-sm font-extrabold text-ivory transition-colors duration-150 hover:bg-basalt-raised"
                           >
                             <span>{f.nextButton}</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-brass" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
                     )}
 
-                    {/* STEP 3: Streamlined Investment Range & Maintenance Preference */}
                     {step === 3 && (
                       <div className="space-y-5">
                         <div>
-                          <h3 className="text-lg font-bold tracking-tight text-ink">
+                          <h3 className="text-lg font-extrabold tracking-tight text-ink">
                             {f.step3Title}
                           </h3>
                           <p className="mt-1.5 max-w-[64ch] text-sm leading-relaxed text-body">
@@ -739,7 +763,7 @@ export default function MultiStepFunnel({
                         </div>
 
                         <fieldset>
-                          <legend className="text-sm font-semibold text-ink">{f.budgetLabel}</legend>
+                          <legend className="text-sm font-bold text-ink">{f.budgetLabel}</legend>
                           <div className="mt-2.5 grid grid-cols-1 gap-2.5 @md/funnel:grid-cols-2">
                             {f.budgetOptions.map((opt) => {
                               const active = budgetFit === opt.label;
@@ -749,23 +773,27 @@ export default function MultiStepFunnel({
                                   type="button"
                                   onClick={() => setBudgetFit(opt.label)}
                                   aria-pressed={active}
-                                  className={`flex min-h-[72px] w-full items-start justify-between gap-2.5 rounded-sm border p-3.5 text-left transition-colors duration-150 ${
+                                  className={`flex min-h-[76px] w-full items-start justify-between gap-2.5 border p-3.5 text-left transition-colors duration-150 ${
                                     active
-                                      ? 'border-accent bg-accent-soft text-ink'
-                                      : 'border-slate-200 bg-surface/50 text-ink hover:border-accent hover:bg-canvas'
+                                      ? 'border-basalt bg-basalt text-ivory'
+                                      : 'border-stone-rule bg-ivory text-ink hover:border-basalt'
                                   }`}
                                 >
                                   <div>
-                                    <span className="block text-sm font-bold tabular-nums">
+                                    <span className="block text-sm font-extrabold tabular-nums">
                                       {opt.label}
                                     </span>
-                                    <span className="mt-0.5 block text-xs leading-snug text-body">
+                                    <span
+                                      className={`mt-1 block text-xs leading-snug ${
+                                        active ? 'text-chalk-muted' : 'text-body'
+                                      }`}
+                                    >
                                       {opt.scopeHint}
                                     </span>
                                   </div>
                                   {active && (
                                     <Check
-                                      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                                      className="mt-0.5 h-4 w-4 shrink-0 text-brass"
                                       aria-hidden="true"
                                     />
                                   )}
@@ -776,7 +804,7 @@ export default function MultiStepFunnel({
                         </fieldset>
 
                         <fieldset>
-                          <legend className="text-sm font-semibold text-ink">
+                          <legend className="text-sm font-bold text-ink">
                             {f.maintenanceLabel}
                           </legend>
                           <div className="mt-2.5 grid grid-cols-1 gap-2 @md/funnel:grid-cols-3">
@@ -788,25 +816,27 @@ export default function MultiStepFunnel({
                                   type="button"
                                   onClick={() => setMaintenanceOption(opt)}
                                   aria-pressed={active}
-                                  className={`flex min-h-[48px] items-center justify-between gap-2 rounded-sm border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors duration-150 ${
+                                  className={`flex min-h-[48px] items-center justify-between gap-2 border px-3.5 py-2.5 text-left text-xs font-bold transition-colors duration-150 ${
                                     active
-                                      ? 'border-obsidian bg-obsidian text-white'
-                                      : 'border-slate-200 bg-surface/50 text-ink hover:border-accent hover:bg-canvas'
+                                      ? 'border-basalt bg-basalt text-ivory'
+                                      : 'border-stone-rule bg-ivory text-ink hover:border-basalt'
                                   }`}
                                 >
                                   <span>{opt}</span>
-                                  {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                                  {active && (
+                                    <Check className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+                                  )}
                                 </button>
                               );
                             })}
                           </div>
                         </fieldset>
 
-                        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
+                        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-rule pt-5">
                           <button
                             type="button"
                             onClick={() => setStep(2)}
-                            className="inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-slate-300 bg-canvas px-5 text-sm font-semibold text-ink hover:bg-surface"
+                            className="inline-flex min-h-[52px] items-center gap-2 border border-stone-rule bg-ivory px-5 text-sm font-bold text-ink hover:border-basalt"
                           >
                             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                             <span>{f.backButton}</span>
@@ -814,22 +844,21 @@ export default function MultiStepFunnel({
                           <button
                             type="button"
                             onClick={handleNextFromStep3}
-                            className="inline-flex min-h-[52px] items-center gap-2 rounded-sm bg-accent px-6 text-sm font-bold text-white transition-colors duration-150 hover:bg-accent-hover"
+                            className="inline-flex min-h-[52px] items-center gap-2 bg-basalt px-6 text-sm font-extrabold text-ivory transition-colors duration-150 hover:bg-basalt-raised"
                           >
                             <span>{f.nextButton}</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowRight className="h-4 w-4 text-brass" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
                     )}
 
-                    {/* STEP 4: 3-Field Form-CRO Delivery Step with Positive Validation & Progressive Phone */}
                     {step === 4 && (
                       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                        <h3 className="text-lg font-bold tracking-tight text-ink">{f.step4Title}</h3>
+                        <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step4Title}</h3>
 
                         {estimatorSelection && (
-                          <div className="flex items-start gap-2 rounded-sm border border-signal/35 bg-signal-soft/70 p-3 text-xs text-ink">
+                          <div className="flex items-start gap-2 border border-signal/35 bg-signal-soft p-3 text-xs text-ink">
                             <CheckCircle2
                               className="mt-0.5 h-4 w-4 shrink-0 text-signal"
                               aria-hidden="true"
@@ -838,13 +867,12 @@ export default function MultiStepFunnel({
                               <span className="font-bold">{f.estimatorSummaryLabel}: </span>
                               <span>
                                 {estimatorSelection.sectorLabel} · {estimatorSelection.volumeLabel} ·{' '}
-                                {estimatorSelection.recommendedArchitecture}
+                                {estimatorSelection.recommendedTierLabel}
                               </span>
                             </div>
                           </div>
                         )}
 
-                        {/* Honeypot field */}
                         <div className="hidden" aria-hidden="true">
                           <label htmlFor={`${formIdPrefix}-website-url`}>Website</label>
                           <input
@@ -862,18 +890,17 @@ export default function MultiStepFunnel({
                           <div
                             role="alert"
                             aria-live="assertive"
-                            className="flex items-start gap-2.5 rounded-sm border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+                            className="flex items-start gap-2.5 border border-loss bg-loss-soft p-4 text-sm font-medium text-loss"
                           >
                             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{submitError || f.validationSummary}</span>
                           </div>
                         )}
 
-                        {/* 1. Work Email First (easiest field, unlocks smart company prefill + typo fix) */}
                         <div>
                           <label
                             htmlFor={`${formIdPrefix}-email`}
-                            className="block text-xs font-semibold text-ink"
+                            className="block text-xs font-bold text-ink"
                           >
                             {f.emailLabel}
                           </label>
@@ -898,12 +925,12 @@ export default function MultiStepFunnel({
                               aria-describedby={
                                 fieldErrors.workEmail ? `${formIdPrefix}-email-error` : undefined
                               }
-                              className={`min-h-[50px] w-full rounded-sm border bg-canvas px-3.5 pr-10 text-base text-ink placeholder:text-slate-400 sm:text-sm ${
+                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
                                 fieldErrors.workEmail
-                                  ? 'border-red-700'
+                                  ? 'border-loss'
                                   : isEmailValid
                                   ? 'border-signal'
-                                  : 'border-slate-300'
+                                  : 'border-stone-rule'
                               }`}
                             />
                             {isEmailValid && (
@@ -921,7 +948,7 @@ export default function MultiStepFunnel({
                                   setWorkEmail(emailTypo);
                                   setFieldErrors((prev) => ({ ...prev, workEmail: undefined }));
                                 }}
-                                className="font-semibold text-accent underline hover:text-accent-hover"
+                                className="font-bold text-brass-ink underline hover:text-ink"
                               >
                                 {f.emailTypoSuggestion(emailTypo)}
                               </button>
@@ -930,18 +957,17 @@ export default function MultiStepFunnel({
                           {fieldErrors.workEmail && (
                             <p
                               id={`${formIdPrefix}-email-error`}
-                              className="mt-1 text-xs font-medium text-red-700"
+                              className="mt-1 text-xs font-semibold text-loss"
                             >
                               {fieldErrors.workEmail}
                             </p>
                           )}
                         </div>
 
-                        {/* 2. Full Name */}
                         <div>
                           <label
                             htmlFor={`${formIdPrefix}-name`}
-                            className="block text-xs font-semibold text-ink"
+                            className="block text-xs font-bold text-ink"
                           >
                             {f.nameLabel}
                           </label>
@@ -965,12 +991,12 @@ export default function MultiStepFunnel({
                               aria-describedby={
                                 fieldErrors.fullName ? `${formIdPrefix}-name-error` : undefined
                               }
-                              className={`min-h-[50px] w-full rounded-sm border bg-canvas px-3.5 pr-10 text-base text-ink placeholder:text-slate-400 sm:text-sm ${
+                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
                                 fieldErrors.fullName
-                                  ? 'border-red-700'
+                                  ? 'border-loss'
                                   : isNameValid
                                   ? 'border-signal'
-                                  : 'border-slate-300'
+                                  : 'border-stone-rule'
                               }`}
                             />
                             {isNameValid && (
@@ -983,18 +1009,17 @@ export default function MultiStepFunnel({
                           {fieldErrors.fullName && (
                             <p
                               id={`${formIdPrefix}-name-error`}
-                              className="mt-1 text-xs font-medium text-red-700"
+                              className="mt-1 text-xs font-semibold text-loss"
                             >
                               {fieldErrors.fullName}
                             </p>
                           )}
                         </div>
 
-                        {/* 3. Company (auto-suggested from business work email) */}
                         <div>
                           <label
                             htmlFor={`${formIdPrefix}-company`}
-                            className="block text-xs font-semibold text-ink"
+                            className="block text-xs font-bold text-ink"
                           >
                             {f.companyLabel}
                           </label>
@@ -1018,12 +1043,12 @@ export default function MultiStepFunnel({
                               aria-describedby={
                                 fieldErrors.company ? `${formIdPrefix}-company-error` : undefined
                               }
-                              className={`min-h-[50px] w-full rounded-sm border bg-canvas px-3.5 pr-10 text-base text-ink placeholder:text-slate-400 sm:text-sm ${
+                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
                                 fieldErrors.company
-                                  ? 'border-red-700'
+                                  ? 'border-loss'
                                   : isCompanyValid
                                   ? 'border-signal'
-                                  : 'border-slate-300'
+                                  : 'border-stone-rule'
                               }`}
                             />
                             {isCompanyValid && (
@@ -1034,27 +1059,26 @@ export default function MultiStepFunnel({
                             )}
                           </div>
                           {companyWasInferred && !fieldErrors.company && (
-                            <p className="mt-1 text-xs font-medium text-signal">
+                            <p className="mt-1 text-xs font-semibold text-signal">
                               {f.companyInferredHint}
                             </p>
                           )}
                           {fieldErrors.company && (
                             <p
                               id={`${formIdPrefix}-company-error`}
-                              className="mt-1 text-xs font-medium text-red-700"
+                              className="mt-1 text-xs font-semibold text-loss"
                             >
                               {fieldErrors.company}
                             </p>
                           )}
                         </div>
 
-                        {/* 4. Progressive Optional Phone Disclosure (keeps Step 4 to 3 crisp fields by default) */}
                         {!showPhoneField ? (
                           <div>
                             <button
                               type="button"
                               onClick={() => setShowPhoneField(true)}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-accent underline hover:text-accent-hover"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-brass-ink underline hover:text-ink"
                             >
                               <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               <span>{f.phoneToggleLabel.replace(/^\+\s*/, '')}</span>
@@ -1064,7 +1088,7 @@ export default function MultiStepFunnel({
                           <div>
                             <label
                               htmlFor={`${formIdPrefix}-phone`}
-                              className="block text-xs font-semibold text-ink"
+                              className="block text-xs font-bold text-ink"
                             >
                               {f.phoneLabel}
                             </label>
@@ -1088,14 +1112,14 @@ export default function MultiStepFunnel({
                                   ? `${formIdPrefix}-phone-error`
                                   : `${formIdPrefix}-phone-helper`
                               }
-                              className={`mt-1.5 min-h-[50px] w-full rounded-sm border bg-canvas px-3.5 text-base text-ink placeholder:text-slate-400 sm:text-sm ${
-                                fieldErrors.phone ? 'border-red-700' : 'border-slate-300'
+                              className={`mt-1.5 min-h-[50px] w-full border bg-white px-3.5 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
+                                fieldErrors.phone ? 'border-loss' : 'border-stone-rule'
                               }`}
                             />
                             {fieldErrors.phone ? (
                               <p
                                 id={`${formIdPrefix}-phone-error`}
-                                className="mt-1 text-xs font-medium text-red-700"
+                                className="mt-1 text-xs font-semibold text-loss"
                               >
                                 {fieldErrors.phone}
                               </p>
@@ -1107,8 +1131,7 @@ export default function MultiStepFunnel({
                           </div>
                         )}
 
-                        {/* Art. 6(1)(b) mandatory privacy notice acknowledgement */}
-                        <div className="space-y-3 rounded-sm border border-slate-200 bg-surface/60 p-4">
+                        <div className="space-y-3 border border-stone-rule bg-ivory p-4">
                           <div>
                             <label className="flex items-start gap-3 text-xs leading-relaxed text-ink">
                               <input
@@ -1130,7 +1153,7 @@ export default function MultiStepFunnel({
                                     ? `${formIdPrefix}-privacy-error`
                                     : undefined
                                 }
-                                className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+                                className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
                               />
                               <span>
                                 {f.privacyTextBeforeLink}
@@ -1138,7 +1161,7 @@ export default function MultiStepFunnel({
                                   href={activeJur.privacyPath}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-semibold text-accent underline hover:text-accent-hover"
+                                  className="font-bold text-brass-ink underline hover:text-ink"
                                 >
                                   {f.privacyLinkText}
                                 </a>
@@ -1148,32 +1171,31 @@ export default function MultiStepFunnel({
                             {fieldErrors.privacyAccepted && (
                               <p
                                 id={`${formIdPrefix}-privacy-error`}
-                                className="mt-1.5 pl-8 text-xs font-medium text-red-700"
+                                className="mt-1.5 pl-8 text-xs font-semibold text-loss"
                               >
                                 {fieldErrors.privacyAccepted}
                               </p>
                             )}
                           </div>
 
-                          {/* Art. 6(1)(a) separate voluntary follow-up opt-in */}
-                          <label className="flex items-start gap-3 border-t border-slate-200/80 pt-3 text-xs leading-relaxed text-body">
+                          <label className="flex items-start gap-3 border-t border-stone-rule pt-3 text-xs leading-relaxed text-body">
                             <input
                               type="checkbox"
                               checked={marketingOptIn}
                               onChange={(e) => setMarketingOptIn(e.target.checked)}
-                              className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+                              className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
                             />
                             <span>{f.marketingOptInText}</span>
                           </label>
                         </div>
 
-                        <div className="space-y-3 border-t border-slate-200 pt-5">
+                        <div className="space-y-3 border-t border-stone-rule pt-5">
                           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <button
                               type="button"
                               onClick={() => setStep(3)}
                               disabled={submitting}
-                              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-sm border border-slate-300 bg-canvas px-5 text-sm font-semibold text-ink hover:bg-surface"
+                              className="inline-flex min-h-[52px] items-center justify-center gap-2 border border-stone-rule bg-ivory px-5 text-sm font-bold text-ink hover:border-basalt"
                             >
                               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                               <span>{f.backButton}</span>
@@ -1182,7 +1204,7 @@ export default function MultiStepFunnel({
                             <button
                               type="submit"
                               disabled={submitting}
-                              className="inline-flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-sm bg-accent px-6 text-sm font-bold text-white shadow-md transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60 sm:flex-initial"
+                              className="inline-flex min-h-[54px] flex-1 items-center justify-center gap-2 bg-brass px-6 text-sm font-extrabold text-basalt transition-colors duration-150 hover:bg-brass-hover disabled:opacity-60 sm:flex-initial"
                             >
                               {submitting ? (
                                 <>
@@ -1198,7 +1220,7 @@ export default function MultiStepFunnel({
                             </button>
                           </div>
 
-                          <p className="text-center text-xs font-medium text-body sm:text-right">
+                          <p className="text-center font-mono-num text-[11px] font-medium text-muted sm:text-right">
                             {f.submitMicrocopy}
                           </p>
                         </div>

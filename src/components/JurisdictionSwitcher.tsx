@@ -19,7 +19,7 @@ export default function JurisdictionSwitcher({
       <div
         role="group"
         aria-label={ariaLabel}
-        className="inline-flex items-center gap-1 rounded-sm border border-slate-700/80 bg-obsidian-surface p-1"
+        className="inline-flex items-center border border-basalt-rule bg-basalt p-0.5"
       >
         {JURISDICTIONS.map((jur) => {
           const active = jur.id === jurisdiction;
@@ -29,10 +29,10 @@ export default function JurisdictionSwitcher({
               type="button"
               onClick={() => onSelect(jur.id)}
               aria-pressed={active}
-              className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-sm px-2.5 text-xs font-semibold transition-colors duration-150 ${
+              className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2 font-mono-num text-[11px] font-semibold tracking-wide transition-colors duration-150 sm:px-2.5 ${
                 active
-                  ? 'bg-canvas text-obsidian shadow-xs'
-                  : 'text-slate-300 hover:bg-obsidian-elevated hover:text-white'
+                  ? 'bg-brass text-basalt'
+                  : 'text-chalk-muted hover:bg-basalt-raised hover:text-chalk'
               }`}
             >
               {jur.code}
@@ -47,7 +47,7 @@ export default function JurisdictionSwitcher({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-surface p-1"
+      className="inline-flex items-center border border-stone-rule bg-ivory p-0.5"
     >
       {JURISDICTIONS.map((jur) => {
         const active = jur.id === jurisdiction;
@@ -57,10 +57,10 @@ export default function JurisdictionSwitcher({
             type="button"
             onClick={() => onSelect(jur.id)}
             aria-pressed={active}
-            className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-sm px-2.5 text-xs font-semibold transition-colors duration-150 ${
+            className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2.5 font-mono-num text-[11px] font-semibold tracking-wide transition-colors duration-150 ${
               active
-                ? 'bg-ink text-white'
-                : 'text-body hover:bg-canvas hover:text-ink'
+                ? 'bg-basalt text-ivory'
+                : 'text-body hover:bg-ivory-paper hover:text-ink'
             }`}
           >
             {jur.code}

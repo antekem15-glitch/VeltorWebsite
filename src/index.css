@@ -2,78 +2,108 @@
 @source "../index.html";
 
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Archivo";
   font-style: normal;
-  font-weight: 500 700;
+  font-weight: 400 800;
   font-display: swap;
-  src: url("/fonts/space-grotesk-latin-ext.woff2") format("woff2");
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Archivo";
   font-style: normal;
-  font-weight: 500 700;
+  font-weight: 400 800;
   font-display: swap;
-  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Source Serif 4";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400 600;
   font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-ext.woff2") format("woff2");
+  src: url("/fonts/source-serif-4-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Source Serif 4";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400 600;
   font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  src: url("/fonts/source-serif-4-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* VELTOR Kinetic Precision Token System (aligned with the obsidian/cyan/emerald vector emblem) */
+@font-face {
+  font-family: "Azeret Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/azeret-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Azeret Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/azeret-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
-  --color-obsidian: #090D16;
-  --color-obsidian-surface: #101726;
-  --color-obsidian-elevated: #172135;
-  --color-ink: #0B1120;
-  --color-ink-elevated: #182235;
-  --color-body: #334155;
-  --color-muted: #475569;
-  --color-accent: #0369A1;
-  --color-accent-hover: #075985;
-  --color-accent-bright: #38BDF8;
-  --color-accent-soft: #F0F9FF;
-  --color-signal: #047857;
-  --color-signal-bright: #10B981;
-  --color-signal-soft: #ECFDF5;
-  --color-surface: #F4F7FB;
-  --color-canvas: #FFFFFF;
-  --color-embed-dark: #0D111A;
-  --font-display: "Space Grotesk", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-basalt: #14181C;
+  --color-basalt-plaque: #171C21;
+  --color-basalt-raised: #1F252C;
+  --color-basalt-rule: #2E363E;
+  --color-chalk: #F5F2EC;
+  --color-chalk-muted: #C8C2B6;
+  --color-chalk-dim: #9EA6AE;
+  --color-ivory: #F2EFE9;
+  --color-ivory-paper: #FAF8F4;
+  --color-stone: #E7E2D8;
+  --color-stone-rule: #CBC4B6;
+  --color-ink: #14181C;
+  --color-body: #343B42;
+  --color-muted: #525A62;
+  --color-brass: #C6A15B;
+  --color-brass-hover: #D4B26E;
+  --color-brass-ink: #75561B;
+  --color-brass-soft: #F4ECD9;
+  --color-signal: #0D6E52;
+  --color-signal-bright: #4FD1A5;
+  --color-signal-soft: #E3F2EC;
+  --color-loss: #9B2C22;
+  --color-loss-soft: #F8EAE8;
+  --color-canvas: #FAF8F4;
+  --color-surface: #F2EFE9;
+  --color-obsidian: #14181C;
+  --color-obsidian-surface: #171C21;
+  --color-embed-dark: #111519;
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   html {
-    background-color: var(--color-canvas);
+    background-color: var(--color-basalt);
     color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    caret-color: var(--color-accent);
+    caret-color: var(--color-brass-ink);
+    scrollbar-color: #525A62 #14181C;
   }
 
   body {
     margin: 0;
-    background-color: var(--color-canvas);
+    background-color: var(--color-ivory);
     color: var(--color-ink);
     line-height: 1.6;
     overflow-x: clip;
@@ -92,15 +122,15 @@
   }
 
   ::selection {
-    background-color: var(--color-accent-soft);
-    color: var(--color-ink);
+    background-color: var(--color-brass);
+    color: var(--color-basalt);
   }
 
   a {
-    text-underline-offset: 0.22em;
+    text-underline-offset: 0.24em;
+    text-decoration-thickness: 1px;
   }
 
-  /* WCAG 2.2 SC 2.4.11 Focus Not Obscured under sticky header */
   [id],
   a,
   button,
@@ -108,11 +138,11 @@
   select,
   textarea,
   summary {
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: 7.5rem;
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--color-accent-bright);
+    outline: 3px solid var(--color-brass);
     outline-offset: 2px;
   }
 
@@ -133,36 +163,8 @@
   }
 }
 
-/* VELTOR Obsidian Vector Telemetry Surface (Hero & Dark Architecture Band) */
-.bg-veltor-grid {
-  background-color: var(--color-obsidian);
-  background-image:
-    radial-gradient(ellipse 75% 55% at 78% 12%, rgb(56 189 248 / 0.14), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 15% 88%, rgb(16 185 129 / 0.10), transparent 60%),
-    linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
-}
-
-/* Precision Light Blueprint Grid for Proof & Funnel sections */
-.bg-swiss-grid {
-  background-color: var(--color-canvas);
-  background-image:
-    linear-gradient(to right, rgb(15 23 42 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(15 23 42 / 0.035) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-/* VELTOR Directional Accent Stripe (Cyan -> Emerald vector trajectory) */
-.veltor-accent-bar {
-  background-image: linear-gradient(90deg, #38BDF8 0%, #0369A1 55%, #10B981 100%);
-}
-
-/* Tactile shadow with narrative depth on obsidian terminal */
-.shadow-veltor-terminal {
-  box-shadow:
-    0 24px 60px -15px rgb(2 6 23 / 0.65),
-    0 0 0 1px rgb(56 189 248 / 0.18);
+.font-editorial {
+  font-family: var(--font-serif);
 }
 
 .tabular-nums {
@@ -174,7 +176,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes veltor-enter {
+.shadow-plaque-plate {
+  box-shadow: 0 22px 48px -20px rgb(8 10 13 / 0.55);
+}
+
+@keyframes plaque-settle {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -185,18 +191,17 @@
   }
 }
 
-.animate-veltor-enter {
-  animation: veltor-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-plaque-settle {
+  animation: plaque-settle 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Intentional reduced-motion handling: removes vestibular motion without killing status visibility */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .animate-spin,
-  .animate-veltor-enter {
+  .animate-plaque-settle {
     animation: none;
     opacity: 1;
     transform: none;

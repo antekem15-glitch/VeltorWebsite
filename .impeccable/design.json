@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T22:45:00Z",
+  "title": "Design System: VELTOR",
+  "extensions": {
+    "colorMeta": {
+      "basalt": {
+        "role": "neutral",
+        "displayName": "Honed Basalt",
+        "canonical": "#14181C",
+        "tonalRamp": ["#0B0D10", "#14181C", "#1F252C", "#2E363E", "#525A62", "#7E868F", "#B8BEC5", "#ECEEF0"]
+      },
+      "brass": {
+        "role": "primary",
+        "displayName": "Satin Brass",
+        "canonical": "#C6A15B",
+        "tonalRamp": ["#3A2B0E", "#5A4215", "#75561B", "#9A742A", "#C6A15B", "#D4B26E", "#E6D2A5", "#F7F0DF"]
+      },
+      "ivory": {
+        "role": "neutral",
+        "displayName": "Warm Ivory",
+        "canonical": "#F2EFE9",
+        "tonalRamp": ["#2D2A24", "#4B463D", "#6F685C", "#968E7F", "#BDB5A6", "#D9D3C7", "#EAE6DD", "#FAF8F4"]
+      },
+      "signal": {
+        "role": "secondary",
+        "displayName": "Verified Emerald",
+        "canonical": "#0D6E52",
+        "tonalRamp": ["#062B20", "#094735", "#0D6E52", "#148F6B", "#26B287", "#4FD1A5", "#9EE6CC", "#E3F2EC"]
+      },
+      "loss": {
+        "role": "tertiary",
+        "displayName": "Oxblood Loss",
+        "canonical": "#9B2C22",
+        "tonalRamp": ["#3B100C", "#5E1A14", "#7E231B", "#9B2C22", "#BD453A", "#D67067", "#EBB0AA", "#F8EAE8"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Hero",
+        "purpose": "Primary H1 thesis inside the Vienna Slate Plaque."
+      },
+      "headline": {
+        "displayName": "Section Headline",
+        "purpose": "Declarative H2 claim opening each architectural band."
+      },
+      "editorial": {
+        "displayName": "Editorial Lead",
+        "purpose": "Source Serif 4 prose for subheadlines, sector outcomes, and contract descriptions."
+      },
+      "body": {
+        "displayName": "UI Body",
+        "purpose": "Archivo UI copy, form labels, deliverables, and legal blocks."
+      },
+      "mono": {
+        "displayName": "Telemetry & Register Mono",
+        "purpose": "Azeret Mono for live measurements, prices, delivery windows, and jurisdiction badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plaque-plate",
+        "value": "0 22px 48px -20px rgb(8 10 13 / 0.55)",
+        "purpose": "Grounds elevated Warm Ivory specification plates inset into dark Basalt bands."
+      }
+    ],
+    "motion": [
+      {
+        "name": "plaque-settle",
+        "value": "420ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Single subtle entrance settle for the Hero Plaque thesis; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "latency-bar",
+        "value": "300ms ease-out",
+        "purpose": "Contracts the live Oxblood lag bar inside the System Estimator when visitors change response time."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Satin-Brass Button",
+      "kind": "button",
+      "refersTo": "button-primary-brass",
+      "description": "Primary conversion CTA on dark Basalt plaques and Step 4 form submit.",
+      "html": "<button class=\"ds-btn-brass\" type=\"button\">Kostenlosen System-Audit starten</button>",
+      "css": ".ds-btn-brass { background: #C6A15B; color: #14181C; font-family: Archivo, sans-serif; font-weight: 800; font-size: 15px; padding: 14px 28px; min-height: 52px; border: 0; border-radius: 0; cursor: pointer; transition: background-color 150ms; } .ds-btn-brass:hover { background: #D4B26E; } .ds-btn-brass:focus-visible { outline: 3px solid #C6A15B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Basalt Button",
+      "kind": "button",
+      "refersTo": "button-primary-basalt",
+      "description": "Primary action inside Warm Ivory specification sheets and recommended tier plates.",
+      "html": "<button class=\"ds-btn-basalt\" type=\"button\">Diese Auswahl im System-Audit prüfen</button>",
+      "css": ".ds-btn-basalt { background: #14181C; color: #F2EFE9; font-family: Archivo, sans-serif; font-weight: 800; font-size: 14px; padding: 14px 24px; min-height: 52px; border: 0; border-radius: 0; cursor: pointer; transition: background-color 150ms; } .ds-btn-basalt:hover { background: #1F252C; } .ds-btn-basalt:focus-visible { outline: 3px solid #C6A15B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Jurisdiction Switcher",
+      "kind": "nav",
+      "refersTo": "jurisdiction-tab-active",
+      "description": "3-way segmented regional control switching DACH, UK, and Ireland language, currency, and statutory routes.",
+      "html": "<div class=\"ds-jur\" role=\"group\"><button class=\"ds-jur-btn ds-jur-on\" type=\"button\">DE · DACH</button><button class=\"ds-jur-btn\" type=\"button\">EN · UK</button><button class=\"ds-jur-btn\" type=\"button\">EN · IE</button></div>",
+      "css": ".ds-jur { display: inline-flex; border: 1px solid #2E363E; background: #14181C; padding: 2px; } .ds-jur-btn { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #C8C2B6; font-family: 'Azeret Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; } .ds-jur-on { background: #C6A15B; color: #14181C; }"
+    },
+    {
+      "name": "Inset Specification Plate",
+      "kind": "card",
+      "refersTo": "specification-plate",
+      "description": "Elevated Warm Ivory plate crowned with a 4px Satin Brass bar used for the System Estimator and recommended Vector Engine tier.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-plate-k\">SOFORT-AUSWERTUNG</div><div class=\"ds-plate-t\">VELTOR Vector Engine · €6.500 - €8.500</div></div>",
+      "css": ".ds-plate { background: #F2EFE9; color: #14181C; border-top: 4px solid #C6A15B; padding: 20px; box-shadow: 0 22px 48px -20px rgba(8,10,13,0.55); font-family: Archivo, sans-serif; } .ds-plate-k { font-family: 'Azeret Mono', monospace; font-size: 11px; font-weight: 600; color: #75561B; letter-spacing: 0.1em; } .ds-plate-t { margin-top: 6px; font-size: 18px; font-weight: 800; }"
+    },
+    {
+      "name": "Architectural Text Input",
+      "kind": "input",
+      "refersTo": "specification-plate",
+      "description": "Sharp 0px form field with >=50px touch height and verified emerald/oxblood border states.",
+      "html": "<label class=\"ds-lbl\">Geschäftliche E-Mail-Adresse *<input class=\"ds-input\" type=\"email\" placeholder=\"name@unternehmen.at\" /></label>",
+      "css": ".ds-lbl { display: block; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 700; color: #14181C; } .ds-input { margin-top: 6px; width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid #CBC4B6; background: #FFFFFF; color: #14181C; font-size: 14px; border-radius: 0; } .ds-input:focus-visible { outline: 3px solid #C6A15B; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Vienna Slate Plaque (`Wiener Kanzleischild`)",
+    "overview": "VELTOR's interface draws from engraved basalt-and-brass architectural practice plaques used by Viennese medical clinics, law partnerships, and engineering offices. High-ticket B2B buyers evaluating €4,900–€10,000+ infrastructure builds distrust generic dark neon AI templates and floating SaaS card grids. Every surface in this system is solid stone, warm chalk ivory, or honed basalt separated by calibrated hairlines rather than blurred glass or glowing borders.\n\nAuthority is established through material contrast and inspectable facts: the dark basalt hero plaque frames an inset warm-ivory System Estimator where visitors test lead-response lag in real time before entering an email address. Below the fold, the page alternates purposefully between Warm Ivory (`#F2EFE9`), Honed Warm Stone (`#E7E2D8`), and Deep Basalt (`#14181C`) with distinct section compositions—editorial ledger tables, continuous hairline matrices, material-flipped pricing plates, and horizontal engineering stack rows.",
+    "keyCharacteristics": [
+      "Sharp architectural edges (0px radius across plaques, plates, buttons, and inputs).",
+      "Zero neon glow, zero background grids, zero gradient stripe chrome, and zero pill eyebrows above headlines.",
+      "Material inversion as hierarchy: elevated recommendations (`SystemEstimator`, `VELTOR Vector Engine`, One-Time Setup contract) flip from basalt to warm ivory topped with a 4px satin-brass bar.",
+      "Strict WCAG 2.2 Level AA contrast (>= 4.5:1) verified across both basalt and ivory planes, with self-hosted variable fonts for sub-1.5 s mobile LCP."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Brass Rule",
+        "body": "Never place `#C6A15B` Satin Brass text on Warm Ivory or Warm Stone surfaces; always switch to `#75561B` Engraved Brass Ink on light grounds so every label exceeds WCAG AA 4.5:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Material Flip Rule",
+        "body": "Never add glow, drop-shadow halo, or floating pill badges to signal a primary card; elevate priority items (`SystemEstimator`, `VELTOR Vector Engine`, One-Time Setup contract) by flipping their material from Basalt to Warm Ivory with a solid 4px Satin Brass top bar.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do preserve the `public/favicon.svg` emblem framed in a crisp 1px Satin Brass border (`border-brass/75`) on dark basalt headers and footers.",
+      "Do use `Source Serif 4` (`.font-editorial`) for multi-sentence buyer outcomes and lead copy, and `Azeret Mono` (`.font-mono-num`) exclusively for live telemetry, pricing, delivery windows, and legal citations.",
+      "Do maintain >= 4.5:1 text contrast on every surface (`#75561B` Engraved Brass Ink on light; `#C6A15B` Satin Brass on dark) and >= 44px touch targets on every interactive control.",
+      "Do keep `Reject All` and `Accept All` visually identical in `CookieBanner`, and keep legal disclosures strictly separated by jurisdiction (`DACH`, `UK`, `IE`).",
+      "Do honor `prefers-reduced-motion: reduce` by disabling entrance animations and collapsing transitions to fast opacity/color shifts."
+    ],
+    "donts": [
+      "Don't add background grids, dot patterns, cyan/purple neon glows, or gradient accent stripes anywhere in the UI.",
+      "Don't place floating pill eyebrows or kickers above headlines; use structural plaque register bars integrated into borders when metadata is needed.",
+      "Don't nest bordered cards inside bordered cards or add decorative `box-shadow` elevation to flat ledger rows.",
+      "Don't use em dashes (`—`), fabricated statistics, invented client testimonials, or generic buzzwords (`seamless`, `robust`, `revolutionary`).",
+      "Don't mix DACH legal terms (`Impressum`, `Wahlärzte`, `§ 5 DDG`) into UK or Ireland bundles."
+    ]
+  }
+}
