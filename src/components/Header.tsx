@@ -47,18 +47,33 @@ export default function Header({
             </div>
           </a>
 
-          <div className="flex shrink-0 items-center gap-2.5">
-            <JurisdictionSwitcher
-              jurisdiction={jurisdiction}
-              onSelect={onSelectJurisdiction}
-              ariaLabel={t.footer.jurisdictionSwitchLabel}
-              tone="dark"
-            />
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden sm:block">
+              <JurisdictionSwitcher
+                jurisdiction={jurisdiction}
+                onSelect={onSelectJurisdiction}
+                ariaLabel={t.footer.jurisdictionSwitchLabel}
+                tone="dark"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onSelectJurisdiction(
+                  jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : 'dach'
+                )
+              }
+              aria-label={t.footer.jurisdictionSwitchLabel}
+              className="inline-flex min-h-[44px] shrink-0 items-center border border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass sm:hidden"
+            >
+              {jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : 'IE'}
+            </button>
 
             <button
               type="button"
               onClick={onJumpToFunnel}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-brass px-4 text-xs font-bold text-basalt transition-colors duration-150 hover:bg-brass-hover"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-brass px-3.5 text-xs font-bold text-basalt transition-colors duration-150 hover:bg-brass-hover sm:px-4"
             >
               {t.nav.campaignTopBarCta}
             </button>
@@ -137,9 +152,9 @@ export default function Header({
 
       <nav
         aria-label="Mobile section navigation"
-        className="flex items-center justify-between gap-4 overflow-x-auto border-t border-basalt-rule bg-basalt-plaque px-4 md:hidden"
+        className="flex items-center justify-between gap-2 border-t border-basalt-rule bg-basalt-plaque px-3 sm:px-4 md:hidden"
       >
-        <div className="flex items-center gap-5">
+        <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
           <a
             href="#proof"
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"

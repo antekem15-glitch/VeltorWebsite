@@ -99,6 +99,8 @@
     -webkit-text-size-adjust: 100%;
     caret-color: var(--color-brass-ink);
     scrollbar-color: #525A62 #14181C;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
@@ -107,6 +109,7 @@
     color: var(--color-ink);
     line-height: 1.6;
     overflow-x: clip;
+    max-width: 100%;
   }
 
   h1,
@@ -115,6 +118,7 @@
   h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   p {

@@ -32,9 +32,9 @@ export default function Hero({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="animate-plaque-settle flex flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:border-r lg:border-basalt-rule lg:p-9">
-              <div>
-                <h1 className="max-w-3xl text-[clamp(1.85rem,3.9vw,3.3rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-chalk">
+            <div className="animate-plaque-settle flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:border-r lg:border-basalt-rule lg:p-9">
+              <div className="min-w-0">
+                <h1 className="max-w-3xl break-words text-[clamp(1.75rem,3.9vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-chalk">
                   {variant.heroTitle}
                 </h1>
 
@@ -78,14 +78,14 @@ export default function Hero({
               </div>
 
               <div className="mt-7 lg:mt-8">
-                <dl className="grid grid-cols-3 gap-4 border-t border-brass/75 pt-5 tabular-nums sm:gap-6">
+                <dl className="grid grid-cols-3 gap-3 border-t border-brass/75 pt-5 tabular-nums sm:gap-6">
                   {t.heroProofStrip.map((item, idx) => (
-                    <div key={item.label} className="flex flex-col-reverse">
-                      <dt className="mt-1 text-[11px] font-medium leading-snug text-chalk-dim sm:text-xs">
+                    <div key={item.label} className="flex min-w-0 flex-col-reverse">
+                      <dt className="mt-1 break-words text-[11px] font-medium leading-snug text-chalk-dim sm:text-xs">
                         {item.label}
                       </dt>
                       <dd
-                        className={`font-display text-xl font-extrabold tracking-tight sm:text-3xl ${
+                        className={`font-display text-lg font-extrabold tracking-tight sm:text-3xl ${
                           idx === 1 ? 'text-brass' : 'text-chalk'
                         }`}
                       >
@@ -123,7 +123,7 @@ export default function Hero({
               </div>
             </div>
 
-            <div className="border-t border-basalt-rule bg-basalt/40 p-4 sm:p-6 lg:col-span-5 lg:border-t-0 lg:p-7">
+            <div className="min-w-0 border-t border-basalt-rule bg-basalt/40 p-4 sm:p-6 lg:col-span-5 lg:border-t-0 lg:p-7">
               <SystemEstimator t={t} onRequestAudit={(sel) => onStartFunnel(sel)} />
             </div>
           </div>

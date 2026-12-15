@@ -77,8 +77,8 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
           <p className="mt-1 text-xs leading-relaxed text-body">{est.subtitle}</p>
         </div>
 
-        <div className="space-y-3 px-5 py-3.5 sm:px-6">
-          <fieldset>
+        <div className="space-y-3 px-4 py-3.5 sm:px-6">
+          <fieldset className="min-w-0">
             <legend className="text-xs font-bold tracking-wide text-ink">{est.sectorLabel}</legend>
             <div className="mt-1.5 grid grid-cols-1 gap-1.5 @sm/estimator:grid-cols-2">
               {est.sectors.map((item) => {
@@ -89,13 +89,13 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     type="button"
                     onClick={() => setSectorId(item.id)}
                     aria-pressed={selected}
-                    className={`flex min-h-[44px] items-center justify-between gap-2 border px-3 py-2 text-left text-xs font-bold transition-colors duration-150 ${
+                    className={`flex min-h-[44px] min-w-0 items-center justify-between gap-2 border px-3 py-2 text-left text-xs font-bold transition-colors duration-150 ${
                       selected
                         ? 'border-basalt bg-basalt text-ivory'
                         : 'border-stone-rule bg-ivory-paper text-ink hover:border-basalt'
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span className="min-w-0 break-words">{item.label}</span>
                     {selected && (
                       <Check className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
                     )}
@@ -105,7 +105,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
             </div>
           </fieldset>
 
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="text-xs font-bold tracking-wide text-ink">{est.volumeLabel}</legend>
             <div className="mt-1.5 grid grid-cols-3 gap-1.5">
               {est.volumes.map((item) => {
@@ -116,7 +116,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     type="button"
                     onClick={() => setVolumeId(item.id)}
                     aria-pressed={selected}
-                    className={`min-h-[44px] whitespace-nowrap border px-2 py-1.5 text-center font-mono-num text-[11px] font-semibold transition-colors duration-150 ${
+                    className={`min-h-[44px] min-w-0 border px-1.5 py-1.5 text-center font-mono-num text-[11px] font-semibold leading-tight transition-colors duration-150 sm:px-2 ${
                       selected
                         ? 'border-basalt bg-basalt text-brass'
                         : 'border-stone-rule bg-ivory-paper text-ink hover:border-basalt'
@@ -129,7 +129,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
             </div>
           </fieldset>
 
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="text-xs font-bold tracking-wide text-ink">{est.responseLabel}</legend>
             <div className="mt-1.5 grid grid-cols-3 gap-1.5">
               {est.responses.map((item) => {
@@ -140,13 +140,13 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     type="button"
                     onClick={() => setResponseId(item.id)}
                     aria-pressed={selected}
-                    className={`min-h-[44px] whitespace-nowrap border px-2 py-1.5 text-center font-mono-num text-[11px] font-semibold transition-colors duration-150 ${
+                    className={`min-h-[44px] min-w-0 border px-1 py-1.5 text-center font-mono-num text-[10px] font-semibold leading-tight transition-colors duration-150 sm:px-2 sm:text-[11px] ${
                       selected
                         ? 'border-basalt bg-basalt text-brass'
                         : 'border-stone-rule bg-ivory-paper text-ink hover:border-basalt'
                     }`}
                   >
-                    {item.label}
+                    {item.label.replace(' Stunden', ' Std.').replace(' hours', ' hrs')}
                   </button>
                 );
               })}
@@ -157,21 +157,21 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
         {/* Live Calibrated Lead-Recovery Output */}
         <div
           aria-live="polite"
-          className="mx-5 border border-basalt bg-ivory-paper p-3.5 sm:mx-6"
+          className="mx-4 border border-basalt bg-ivory-paper p-3.5 sm:mx-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-rule pb-2">
             <span className="font-mono-num text-[11px] font-semibold text-muted">
               {est.deltaLabel}
             </span>
             <span className="font-mono-num text-[11px] font-semibold text-signal">
-              {activeResponse.label} &rarr; &lt; 60 s
+              {activeResponse.label.replace(' Stunden', ' Std.').replace(' hours', ' hrs')} &rarr; &lt; 60 s
             </span>
           </div>
 
           <div className="mt-2.5 space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-16 shrink-0 font-mono-num text-[10px] font-semibold text-loss">
-                {activeResponse.label}
+              <span className="w-[74px] shrink-0 font-mono-num text-[10px] font-semibold text-loss">
+                {activeResponse.label.replace(' Stunden', ' Std.').replace(' hours', ' hrs')}
               </span>
               <div className="h-1.5 flex-1 bg-stone" aria-hidden="true">
                 <div
@@ -181,7 +181,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="w-16 shrink-0 font-mono-num text-[10px] font-semibold text-signal">
+              <span className="w-[74px] shrink-0 font-mono-num text-[10px] font-semibold text-signal">
                 VELTOR
               </span>
               <div className="h-1.5 flex-1 bg-stone" aria-hidden="true">
@@ -220,7 +220,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
         </div>
       </div>
 
-      <div className="px-5 py-3.5 sm:px-6">
+      <div className="px-4 py-3.5 sm:px-6">
         <button
           type="button"
           onClick={handleAuditClick}

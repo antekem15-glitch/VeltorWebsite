@@ -37,13 +37,13 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                 key={sector.id}
                 className="@container/sector flex flex-col justify-between bg-ivory-paper"
               >
-                <div className="p-6 sm:p-8">
-                  <div className="flex items-start justify-between gap-3 border-b border-stone-rule pb-4">
+                <div className="p-5 sm:p-8">
+                  <div className="flex flex-col items-start gap-2.5 border-b border-stone-rule pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-basalt bg-basalt text-brass">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <h3 className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                      <h3 className="min-w-0 break-words text-lg font-extrabold tracking-tight text-ink sm:text-xl">
                         {sector.name}
                       </h3>
                     </div>
@@ -95,7 +95,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                 <button
                   type="button"
                   onClick={() => onSelectSector(sector.id, sector.tierId)}
-                  className="flex min-h-[52px] w-full items-center justify-between border-t border-stone-rule bg-ivory px-6 py-3.5 text-left text-sm font-extrabold text-ink transition-colors duration-150 hover:bg-basalt hover:text-ivory sm:px-8"
+                  className="flex min-h-[52px] w-full items-center justify-between gap-3 border-t border-stone-rule bg-ivory px-5 py-3.5 text-left text-sm font-extrabold text-ink transition-colors duration-150 hover:bg-basalt hover:text-ivory sm:px-8"
                 >
                   <span>{sector.ctaLabel}</span>
                   <span className="font-mono-num text-xs text-brass-ink" aria-hidden="true">
