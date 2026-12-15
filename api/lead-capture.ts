@@ -1,11 +1,12 @@
 // VELTOR Fail-Safe Backend Trio (/api/lead-capture)
-// 1. Listener: Strict Same-Origin + JSON Content-Type, Honeypot, Atomic Upstash Rate-Limiting + Retry-After, Durable Idempotency
-// 2. Translator: Strict Allowlist Schema Validation, Sanitization, SSRF-Safe URL & Email Header Hardening, Server Consent Gate
-// 3. Brain: Durable Persistence (Supabase Postgres RLS -> Upstash Queue Fallback) BEFORE HMAC-Signed Webhooks & Resend
-// 4. Sharp-Edges: Hardcoded HMAC-SHA256 Webhook Signatures, Fail-Closed Secret Checks, Zero Internal Error Leaks
+// 1. Listener: Strict Same-Origin + Exact JSON Content-Type, Honeypot, Atomic Upstash Rate-Limiting, Fingerprint-Bound Idempotency + In-Flight Lock
+// 2. Translator: Strict Allowlist Schema Validation, Sanitization, SSRF/DNS-Safe Outbound Fetch, Email Header Hardening, Server Consent Gate
+// 3. Brain: Durable Persistence (Supabase Postgres RLS -> Upstash Queue Fallback) BEFORE Fail-Closed HMAC-Signed Webhooks & Resend
+// 4. Deliverability: Reply-To founder inbox + Signed RFC-8058 One-Click Unsubscribe (/api/unsubscribe)
 
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import {
+  checkSharedRateLimit,
   createRequestId,
   extractTrustedClientIp,
   findUnexpectedOrForbiddenKeys,
@@ -16,7 +17,12 @@ import {
   isSafeOutboundHttpsUrl,
   isTrustedSameOrigin,
   readStrongEnvSecret,
+  resolveAllowedCorsOrigin,
+  safeServerFetch,
+  sanitizeHeaderValue,
   sanitizeInternalError,
+  sha256Hex,
+  signUnsubscribeToken,
   signWebhookPayload,
   type ApiHeaderMap,
 } from './_lib/security.ts';
@@ -25,21 +31,24 @@ import { parseServerConsentCookie } from './consent-state.ts';
 interface LeadRequestInput {
   headers: ApiHeaderMap;
   body: unknown;
+  remoteAddress?: string;
 }
 
 interface LeadHandlerResponse {
   status: number;
   payload: Record<string, unknown>;
   retryAfterSeconds?: number;
+  corsOrigin?: string | null;
 }
 
 interface CachedIdempotencyEntry {
   payload: Record<string, unknown>;
+  fingerprint: string;
   createdAt: number;
 }
 
 const fallbackIdempotency = new Map<string, CachedIdempotencyEntry>();
-const fallbackRate = new Map<string, { count: number; windowStart: number }>();
+const localInFlightLocks = new Map<string, number>();
 const devFallbackLeadQueue: Array<{ referenceId: string; receivedAt: string }> = [];
 
 const RATE_WINDOW_SECONDS = 600;
@@ -49,7 +58,7 @@ const MAX_MEMORY_ENTRIES = 500;
 const MAX_DEV_QUEUE_ENTRIES = 100;
 const IDEMPOTENCY_TTL_SECONDS = 3600;
 const IDEMPOTENCY_TTL_MS = IDEMPOTENCY_TTL_SECONDS * 1000;
-const OUTBOUND_TIMEOUT_MS = 5_000;
+const IN_FLIGHT_LOCK_SECONDS = 30;
 const FOUNDER_REPLY_TO = 'ante.katic@veltorweb.com';
 
 const ALLOWED_JURISDICTIONS = new Set(['dach', 'uk', 'ie']);
@@ -104,9 +113,6 @@ const ALLOWED_ATTRIBUTION_KEYS = new Set([
   'channel',
 ]);
 
-const ATOMIC_RATE_LIMIT_LUA =
-  "local c = redis.call('INCR', KEYS[1]); if c == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; local t = redis.call('TTL', KEYS[1]); if t < 0 then redis.call('EXPIRE', KEYS[1], ARGV[1]); t = tonumber(ARGV[1]) end; return {c, t}";
-
 function sanitizeText(value: unknown, maxLength = 250): string {
   if (typeof value !== 'string') return '';
   return value
@@ -114,10 +120,6 @@ function sanitizeText(value: unknown, maxLength = 250): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
-}
-
-function sanitizeHeaderValue(value: string, maxLength = 160): string {
-  return value.replace(/[\r\n\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLength);
 }
 
 function isValidEmail(email: string): boolean {
@@ -160,120 +162,170 @@ function generateReferenceId(): string {
   return `VL-${new Date().getFullYear()}-${randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
-async function checkPersistentRateLimit(
-  ip: string
-): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-
-  if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
-    try {
-      const redisKey = `veltor:rl:${ip}`;
-      const evalRes = await fetch(upstashUrl, {
-        method: 'POST',
-        redirect: 'error',
-        headers: {
-          Authorization: `Bearer ${upstashToken}`,
-          'Content-Type': 'application/json',
-        },
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
-        body: JSON.stringify(['EVAL', ATOMIC_RATE_LIMIT_LUA, '1', redisKey, String(RATE_WINDOW_SECONDS)]),
-      });
-      if (evalRes.ok) {
-        const data = (await evalRes.json()) as { result?: unknown };
-        if (Array.isArray(data.result) && data.result.length >= 2) {
-          const count = Number(data.result[0]);
-          const ttl = Math.max(1, Number(data.result[1]) || RATE_WINDOW_SECONDS);
-          if (Number.isFinite(count)) {
-            return {
-              allowed: count <= RATE_MAX_REQUESTS,
-              retryAfterSeconds: count > RATE_MAX_REQUESTS ? Math.ceil(ttl) : 0,
-            };
-          }
-        }
-      }
-    } catch {
-      // Fall through to bounded local rate limiter so temporary Redis hiccups still enforce throttling
-    }
-  }
-
-  const now = Date.now();
-  const windowMs = RATE_WINDOW_SECONDS * 1000;
-  pruneBoundedMap(fallbackRate, (entry) => now - entry.windowStart >= windowMs);
-
-  const entry = fallbackRate.get(ip);
-  if (!entry || now - entry.windowStart >= windowMs) {
-    fallbackRate.set(ip, { count: 1, windowStart: now });
-    return { allowed: true, retryAfterSeconds: 0 };
-  }
-  if (entry.count >= RATE_MAX_REQUESTS) {
-    const remainingMs = Math.max(1_000, windowMs - (now - entry.windowStart));
-    return { allowed: false, retryAfterSeconds: Math.ceil(remainingMs / 1000) };
-  }
-  entry.count += 1;
-  return { allowed: true, retryAfterSeconds: 0 };
+function constantTimeHexEqual(aHex: string, bHex: string): boolean {
+  if (aHex.length !== bHex.length) return false;
+  return timingSafeEqual(Buffer.from(aHex, 'utf8'), Buffer.from(bHex, 'utf8'));
 }
 
-async function readIdempotencyRecord(key: string): Promise<Record<string, unknown> | null> {
+function computeRequestFingerprint(fields: {
+  jurisdiction: string;
+  offerId: string;
+  variantId: string;
+  workEmail: string;
+  fullName: string;
+  company: string;
+  industry: string;
+  budgetFit: string;
+}): string {
+  return sha256Hex(
+    [
+      fields.jurisdiction,
+      fields.offerId,
+      fields.variantId,
+      fields.workEmail,
+      fields.fullName,
+      fields.company,
+      fields.industry,
+      fields.budgetFit,
+    ].join('|')
+  );
+}
+
+async function readIdempotencyRecord(key: string): Promise<CachedIdempotencyEntry | null> {
   const now = Date.now();
   pruneBoundedMap(fallbackIdempotency, (entry) => now - entry.createdAt > IDEMPOTENCY_TTL_MS);
 
   const localCached = fallbackIdempotency.get(key);
   if (localCached && now - localCached.createdAt <= IDEMPOTENCY_TTL_MS) {
-    return localCached.payload;
+    return localCached;
   }
 
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
     try {
-      const res = await fetch(upstashUrl, {
+      const res = await safeServerFetch(upstashUrl, {
         method: 'POST',
-        redirect: 'error',
         headers: {
           Authorization: `Bearer ${upstashToken}`,
           'Content-Type': 'application/json',
         },
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
         body: JSON.stringify(['GET', `veltor:idem:${key}`]),
       });
       if (res.ok) {
         const data = (await res.json()) as { result?: unknown };
         if (typeof data.result === 'string' && data.result.length > 0) {
           const parsed: unknown = JSON.parse(data.result);
-          if (isPlainObject(parsed) && parsed.ok === true) {
-            fallbackIdempotency.set(key, { payload: parsed, createdAt: now });
-            return parsed;
+          if (
+            isPlainObject(parsed) &&
+            typeof parsed.fingerprint === 'string' &&
+            isPlainObject(parsed.payload) &&
+            parsed.payload.ok === true
+          ) {
+            const entry: CachedIdempotencyEntry = {
+              payload: parsed.payload,
+              fingerprint: parsed.fingerprint,
+              createdAt: now,
+            };
+            fallbackIdempotency.set(key, entry);
+            return entry;
           }
         }
       }
     } catch {
-      // Non-fatal: continue to primary persistence idempotency unique key
+      // Non-fatal: continue to lock + primary persistence
     }
   }
 
   return null;
 }
 
-async function saveIdempotencyRecord(key: string, payload: Record<string, unknown>): Promise<void> {
-  fallbackIdempotency.set(key, { payload, createdAt: Date.now() });
+async function acquireIdempotencyLock(key: string, fingerprint: string): Promise<boolean> {
+  const now = Date.now();
+  for (const [k, exp] of localInFlightLocks) {
+    if (exp <= now) localInFlightLocks.delete(k);
+  }
+  const existingExp = localInFlightLocks.get(key);
+  if (existingExp && existingExp > now) {
+    return false;
+  }
 
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
     try {
-      await fetch(upstashUrl, {
+      const res = await safeServerFetch(upstashUrl, {
         method: 'POST',
-        redirect: 'error',
         headers: {
           Authorization: `Bearer ${upstashToken}`,
           'Content-Type': 'application/json',
         },
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
+        body: JSON.stringify([
+          'SET',
+          `veltor:idem_lock:${key}`,
+          fingerprint,
+          'EX',
+          String(IN_FLIGHT_LOCK_SECONDS),
+          'NX',
+        ]),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { result?: unknown };
+        if (data.result !== 'OK') {
+          return false;
+        }
+      }
+    } catch {
+      // Fall through to local in-flight lock when Redis is transiently unavailable
+    }
+  }
+
+  localInFlightLocks.set(key, now + IN_FLIGHT_LOCK_SECONDS * 1000);
+  return true;
+}
+
+async function releaseIdempotencyLock(key: string): Promise<void> {
+  localInFlightLocks.delete(key);
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
+    try {
+      await safeServerFetch(upstashUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${upstashToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(['DEL', `veltor:idem_lock:${key}`]),
+      });
+    } catch {
+      // TTL expires automatically after IN_FLIGHT_LOCK_SECONDS
+    }
+  }
+}
+
+async function saveIdempotencyRecord(
+  key: string,
+  fingerprint: string,
+  payload: Record<string, unknown>
+): Promise<void> {
+  const entry: CachedIdempotencyEntry = { payload, fingerprint, createdAt: Date.now() };
+  fallbackIdempotency.set(key, entry);
+
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
+    try {
+      await safeServerFetch(upstashUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${upstashToken}`,
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify([
           'SET',
           `veltor:idem:${key}`,
-          JSON.stringify(payload),
+          JSON.stringify({ fingerprint, payload }),
           'EX',
           String(IDEMPOTENCY_TTL_SECONDS),
         ]),
@@ -337,6 +389,14 @@ async function triggerAdminAlert(
   const webhookUrl = process.env.ALERT_WEBHOOK_URL?.trim();
   if (!isSafeOutboundHttpsUrl(webhookUrl)) return;
 
+  // Fail closed in all environments: never dispatch unsigned ops alerts
+  const alertSecret =
+    readStrongEnvSecret('ALERT_WEBHOOK_SECRET') || readStrongEnvSecret('WEBHOOK_SIGNING_SECRET');
+  if (!alertSecret) {
+    console.error('[veltor-alert-webhook-skipped-missing-secret]', { requestId, context });
+    return;
+  }
+
   try {
     const rawBody = JSON.stringify({
       service: 'veltor-lead-capture',
@@ -346,18 +406,14 @@ async function triggerAdminAlert(
       summary: safeErr.summary,
       timestamp,
     });
-    const alertSecret =
-      readStrongEnvSecret('ALERT_WEBHOOK_SECRET') || readStrongEnvSecret('WEBHOOK_SIGNING_SECRET');
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...(alertSecret ? signWebhookPayload(rawBody, alertSecret) : {}),
+      ...signWebhookPayload(rawBody, alertSecret),
     };
 
-    await fetch(webhookUrl, {
+    await safeServerFetch(webhookUrl, {
       method: 'POST',
-      redirect: 'error',
       headers,
-      signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
       body: rawBody,
     });
   } catch (alertErr) {
@@ -376,14 +432,12 @@ async function pushToUpstashFallbackQueue(record: Record<string, unknown>): Prom
     return false;
   }
 
-  const qRes = await fetch(upstashUrl, {
+  const qRes = await safeServerFetch(upstashUrl, {
     method: 'POST',
-    redirect: 'error',
     headers: {
       Authorization: `Bearer ${upstashToken}`,
       'Content-Type': 'application/json',
     },
-    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
     body: JSON.stringify(['RPUSH', 'veltor_lead_queue', JSON.stringify(record)]),
   });
   return qRes.ok;
@@ -399,33 +453,33 @@ async function postSignedOutboundWebhook(options: {
   const secret =
     readStrongEnvSecret(options.secretEnvName) || readStrongEnvSecret('WEBHOOK_SIGNING_SECRET');
 
-  // Sharp-edges fail-closed: never dispatch lead/conversion webhooks unsigned in production
+  // Fail closed in ALL environments (production, preview, staging, local): never send unsigned webhooks
   if (!secret) {
-    if (isProductionRuntime()) {
-      await triggerAdminAlert(
-        `${options.context}-missing-signing-secret`,
-        new Error('Outbound webhook signing secret is missing or below minimum entropy.'),
-        options.requestId
-      );
-      return;
-    }
+    await triggerAdminAlert(
+      `${options.context}-missing-signing-secret`,
+      new Error('Outbound webhook signing secret is missing or below minimum entropy.'),
+      options.requestId
+    );
+    return;
   }
 
   try {
     const rawBody = JSON.stringify(options.payload);
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...(secret ? signWebhookPayload(rawBody, secret) : {}),
+      ...signWebhookPayload(rawBody, secret),
     };
-    const res = await fetch(options.url, {
+    const res = await safeServerFetch(options.url, {
       method: 'POST',
-      redirect: 'error',
       headers,
-      signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
       body: rawBody,
     });
     if (!res.ok) {
-      await triggerAdminAlert(options.context, new Error(`Upstream returned HTTP ${res.status}`), options.requestId);
+      await triggerAdminAlert(
+        options.context,
+        new Error(`Upstream returned HTTP ${res.status}`),
+        options.requestId
+      );
     }
   } catch (err) {
     await triggerAdminAlert(options.context, err, options.requestId);
@@ -444,21 +498,18 @@ async function persistAndForward(
   const serverConversionWebhook = process.env.SERVER_CONVERSION_WEBHOOK_URL?.trim();
 
   // Step 3A: Durable persistence BEFORE any downstream CRM / Resend / Make.com call
-  // Fallback chain: Supabase Postgres primary -> Upstash persistent queue fallback -> dev bounded memory (non-prod only)
   let persisted = false;
 
   if (isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey) {
     try {
-      const dbRes = await fetch(`${supabaseUrl}/rest/v1/veltor_leads`, {
+      const dbRes = await safeServerFetch(`${supabaseUrl}/rest/v1/veltor_leads`, {
         method: 'POST',
-        redirect: 'error',
         headers: {
           'Content-Type': 'application/json',
           apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,
           Prefer: 'return=minimal',
         },
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
         body: JSON.stringify({
           reference_id: record.referenceId,
           idempotency_key: record.idempotencyKey,
@@ -490,22 +541,19 @@ async function persistAndForward(
       if (dbRes.ok) {
         persisted = true;
       } else if (dbRes.status === 409 && typeof record.idempotencyKey === 'string') {
-        // Unique idempotency_key conflict across cold starts: treat as idempotent duplicate without re-firing emails/webhooks
         let existingReferenceId: string | undefined;
         let existingRoutingQueue: string | undefined;
         try {
-          const lookupRes = await fetch(
+          const lookupRes = await safeServerFetch(
             `${supabaseUrl}/rest/v1/veltor_leads?idempotency_key=eq.${encodeURIComponent(
               record.idempotencyKey
             )}&select=reference_id,routing_queue&limit=1`,
             {
               method: 'GET',
-              redirect: 'error',
               headers: {
                 apikey: supabaseKey,
                 Authorization: `Bearer ${supabaseKey}`,
               },
-              signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
             }
           );
           if (lookupRes.ok) {
@@ -517,7 +565,7 @@ async function persistAndForward(
             existingRoutingQueue = rows[0]?.routing_queue;
           }
         } catch {
-          // Safe fallback to current deterministic metadata
+          // Safe fallback to deterministic metadata
         }
         return { duplicateConflict: true, existingReferenceId, existingRoutingQueue };
       } else {
@@ -556,7 +604,7 @@ async function persistAndForward(
     });
   }
 
-  // Step 3B: Downstream automation webhook (Make.com) with HMAC-SHA256 signature
+  // Step 3B: Downstream automation webhook (Make.com) with fail-closed HMAC-SHA256 signature
   if (isSafeOutboundHttpsUrl(makeWebhook)) {
     await postSignedOutboundWebhook({
       url: makeWebhook,
@@ -568,28 +616,39 @@ async function persistAndForward(
   }
 
   // Step 3C: Internal notification + Deliverability-compliant Resend confirmation
-  if (resendKey && process.env.LEAD_FROM_EMAIL) {
+  const sanitizedFrom = sanitizeHeaderValue(process.env.LEAD_FROM_EMAIL, 200);
+  if (resendKey && sanitizedFrom) {
     const replyToAddress = sanitizeHeaderValue(
-      process.env.LEAD_REPLY_TO_EMAIL || FOUNDER_REPLY_TO
+      process.env.LEAD_REPLY_TO_EMAIL || FOUNDER_REPLY_TO,
+      200
     );
-    const internalRecipient = sanitizeHeaderValue(process.env.LEAD_TO_EMAIL || FOUNDER_REPLY_TO);
-    const safeWorkEmail = sanitizeHeaderValue(String(record.workEmail));
+    const internalRecipient = sanitizeHeaderValue(
+      process.env.LEAD_TO_EMAIL || FOUNDER_REPLY_TO,
+      200
+    );
+    const safeWorkEmail = sanitizeHeaderValue(String(record.workEmail), 200);
     const safeSubjectCompany = sanitizeHeaderValue(String(record.company), 60);
+    const internalSubject = sanitizeHeaderValue(
+      `[${String(record.routingQueue)}] ${String(record.referenceId)} (${safeSubjectCompany})`,
+      200
+    );
+    const prospectSubject = sanitizeHeaderValue(
+      `VELTOR Audit Confirmation (${String(record.referenceId)})`,
+      200
+    );
 
     try {
-      const internalRes = await fetch('https://api.resend.com/emails', {
+      const internalRes = await safeServerFetch('https://api.resend.com/emails', {
         method: 'POST',
-        redirect: 'error',
         headers: {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
         },
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
         body: JSON.stringify({
-          from: process.env.LEAD_FROM_EMAIL,
+          from: sanitizedFrom,
           to: [internalRecipient],
           reply_to: safeWorkEmail,
-          subject: `[${String(record.routingQueue)}] ${String(record.referenceId)} (${safeSubjectCompany})`,
+          subject: internalSubject,
           text: [
             `VELTOR Lead ${String(record.referenceId)}`,
             `Region: ${String(record.jurisdiction)}`,
@@ -615,25 +674,35 @@ async function persistAndForward(
 
       const prospectHeaders: Record<string, string> = {};
       if (record.marketingOptIn) {
-        prospectHeaders['List-Unsubscribe'] =
-          `<mailto:${replyToAddress}?subject=unsubscribe>, <https://veltorweb.com/privacy-policy>`;
-        prospectHeaders['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+        const unsubSecret =
+          readStrongEnvSecret('UNSUBSCRIBE_SIGNING_SECRET') ||
+          readStrongEnvSecret('WEBHOOK_SIGNING_SECRET');
+        if (unsubSecret) {
+          const token = signUnsubscribeToken(
+            String(record.referenceId),
+            sha256Hex(safeWorkEmail.toLowerCase()),
+            unsubSecret
+          );
+          prospectHeaders['List-Unsubscribe'] =
+            `<mailto:${replyToAddress}?subject=unsubscribe>, <https://veltorweb.com/api/unsubscribe?token=${encodeURIComponent(token)}>`;
+          prospectHeaders['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+        } else {
+          prospectHeaders['List-Unsubscribe'] = `<mailto:${replyToAddress}?subject=unsubscribe>`;
+        }
       }
 
-      const prospectRes = await fetch('https://api.resend.com/emails', {
+      const prospectRes = await safeServerFetch('https://api.resend.com/emails', {
         method: 'POST',
-        redirect: 'error',
         headers: {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
         },
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
         body: JSON.stringify({
-          from: process.env.LEAD_FROM_EMAIL,
+          from: sanitizedFrom,
           to: [safeWorkEmail],
           reply_to: replyToAddress,
           headers: prospectHeaders,
-          subject: `VELTOR Audit Confirmation (${String(record.referenceId)})`,
+          subject: prospectSubject,
           text: [
             `Hello ${String(record.fullName)},`,
             '',
@@ -683,30 +752,41 @@ async function persistAndForward(
 export async function handleLeadCapture({
   headers,
   body,
+  remoteAddress,
 }: LeadRequestInput): Promise<LeadHandlerResponse> {
   const requestId = createRequestId();
+  const corsOrigin = resolveAllowedCorsOrigin(headers);
+  let lockedIdempotencyKey: string | null = null;
 
   try {
     // 1. Listener: Strict Content-Type & Same-Origin / CSRF guard
     if (!hasJsonContentType(headers)) {
       return {
         status: 415,
+        corsOrigin,
         payload: { ok: false, error: 'Content-Type must be application/json.', requestId },
       };
     }
     if (!isTrustedSameOrigin(headers, { allowNoneFetchSite: false })) {
       return {
         status: 403,
+        corsOrigin,
         payload: { ok: false, error: 'Cross-origin request rejected.', requestId },
       };
     }
 
-    // 2. Listener: Atomic IP Rate Limiting with accurate Retry-After
-    const clientIp = extractTrustedClientIp(headers);
-    const rate = await checkPersistentRateLimit(clientIp);
+    // 2. Listener: Persistent Atomic IP Rate Limiting with accurate Retry-After
+    const clientIp = extractTrustedClientIp(headers, remoteAddress);
+    const rate = await checkSharedRateLimit({
+      namespace: 'lead',
+      ip: clientIp,
+      windowSeconds: RATE_WINDOW_SECONDS,
+      maxRequests: RATE_MAX_REQUESTS,
+    });
     if (!rate.allowed) {
       return {
         status: 429,
+        corsOrigin,
         retryAfterSeconds: rate.retryAfterSeconds,
         payload: {
           ok: false,
@@ -717,10 +797,11 @@ export async function handleLeadCapture({
       };
     }
 
-    // 3. Listener: Plain-object & strict allowlist key check (blocks prototype pollution & mass assignment)
+    // 3. Listener: Plain-object & strict allowlist key check
     if (!isPlainObject(body)) {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Invalid JSON payload.', requestId },
       };
     }
@@ -729,14 +810,16 @@ export async function handleLeadCapture({
     if (unexpectedKeys.length > 0) {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Unexpected request fields.', requestId },
       };
     }
 
-    // 4. Listener: Honeypot indistinguishable 201 acceptance (no persistence, no webhooks, no emails)
+    // 4. Listener: Honeypot indistinguishable 201 acceptance
     if (typeof body.website_url === 'string' && body.website_url.trim().length > 0) {
       return {
         status: 201,
+        corsOrigin,
         payload: {
           ok: true,
           referenceId: generateReferenceId(),
@@ -747,31 +830,24 @@ export async function handleLeadCapture({
       };
     }
 
-    // 5. Listener: Strict Idempotency-Key validation & durable deduplication
+    // 5. Listener: Strict Idempotency-Key format check (>= 16 chars to prevent short-key guessing)
     const rawIdempotencyKey = getHeader(headers, 'idempotency-key').trim();
-    if (rawIdempotencyKey && !/^[A-Za-z0-9_-]{8,100}$/.test(rawIdempotencyKey)) {
+    if (rawIdempotencyKey && !/^[A-Za-z0-9_-]{16,100}$/.test(rawIdempotencyKey)) {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Invalid Idempotency-Key header format.', requestId },
       };
     }
     const idempotencyKey = rawIdempotencyKey;
-    if (idempotencyKey) {
-      const cached = await readIdempotencyRecord(idempotencyKey);
-      if (cached) {
-        return { status: 200, payload: cached };
-      }
-    }
 
-    // 6. Server-side HttpOnly consent verification
-    const serverConsent = parseServerConsentCookie(headers);
-
-    // 7. Translator: Strict Allowlist Validation & Sanitization
+    // 6. Translator: Strict Allowlist Validation BEFORE any idempotency cache lookup (prevents PII disclosure via guessed key)
     const rawJur =
       body.jurisdiction === undefined ? 'dach' : sanitizeText(body.jurisdiction, 10).toLowerCase();
     if (!ALLOWED_JURISDICTIONS.has(rawJur)) {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Invalid jurisdiction value.', requestId },
       };
     }
@@ -782,6 +858,7 @@ export async function handleLeadCapture({
     if (!ALLOWED_OFFER_IDS.has(rawOffer)) {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Invalid offer identifier.', requestId },
       };
     }
@@ -792,6 +869,7 @@ export async function handleLeadCapture({
     if (!ALLOWED_VARIANTS.has(rawVariant)) {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Invalid variant identifier.', requestId },
       };
     }
@@ -800,6 +878,7 @@ export async function handleLeadCapture({
     if (body.marketingOptIn !== undefined && typeof body.marketingOptIn !== 'boolean') {
       return {
         status: 400,
+        corsOrigin,
         payload: { ok: false, error: 'Invalid marketing consent value.', requestId },
       };
     }
@@ -836,6 +915,7 @@ export async function handleLeadCapture({
     if (Object.keys(fieldErrors).length > 0) {
       return {
         status: 400,
+        corsOrigin,
         payload: {
           ok: false,
           error: 'Please check the highlighted required fields.',
@@ -853,6 +933,7 @@ export async function handleLeadCapture({
       ) {
         return {
           status: 400,
+          corsOrigin,
           payload: { ok: false, error: 'Invalid estimator payload.', requestId },
         };
       }
@@ -867,11 +948,60 @@ export async function handleLeadCapture({
       ) {
         return {
           status: 400,
+          corsOrigin,
           payload: { ok: false, error: 'Invalid attribution payload.', requestId },
         };
       }
       rawAttr = body.attribution;
     }
+
+    // 7. Fingerprint-bound idempotency lookup + atomic in-flight reservation lock
+    const requestFingerprint = computeRequestFingerprint({
+      jurisdiction,
+      offerId,
+      variantId,
+      workEmail,
+      fullName,
+      company,
+      industry,
+      budgetFit,
+    });
+
+    if (idempotencyKey) {
+      const cached = await readIdempotencyRecord(idempotencyKey);
+      if (cached) {
+        if (!constantTimeHexEqual(cached.fingerprint, requestFingerprint)) {
+          return {
+            status: 409,
+            corsOrigin,
+            payload: {
+              ok: false,
+              error: 'Idempotency-Key was already used for a different request.',
+              requestId,
+            },
+          };
+        }
+        return { status: 200, corsOrigin, payload: cached.payload };
+      }
+
+      const lockAcquired = await acquireIdempotencyLock(idempotencyKey, requestFingerprint);
+      if (!lockAcquired) {
+        return {
+          status: 409,
+          corsOrigin,
+          retryAfterSeconds: 2,
+          payload: {
+            ok: false,
+            error: 'A matching request is already being processed. Please retry shortly.',
+            requestId,
+          },
+        };
+      }
+      lockedIdempotencyKey = idempotencyKey;
+    }
+
+    // 8. Server-side HttpOnly consent verification
+    const serverConsent = parseServerConsentCookie(headers);
 
     const routing = scoreAndRouteLead(budgetFit, ticketSize);
     const referenceId = generateReferenceId();
@@ -937,7 +1067,6 @@ export async function handleLeadCapture({
     const finalReferenceId = persistenceResult.existingReferenceId || referenceId;
     const finalRoutingQueue = persistenceResult.existingRoutingQueue || routing.routingQueue;
 
-    // Return minimal client-required fields only (zero backend mode, storage, or webhook telemetry exposure)
     const responsePayload: Record<string, unknown> = {
       ok: true,
       referenceId: finalReferenceId,
@@ -947,17 +1076,19 @@ export async function handleLeadCapture({
     };
 
     if (idempotencyKey) {
-      await saveIdempotencyRecord(idempotencyKey, responsePayload);
+      await saveIdempotencyRecord(idempotencyKey, requestFingerprint, responsePayload);
     }
 
     return {
       status: persistenceResult.duplicateConflict ? 200 : 201,
+      corsOrigin,
       payload: responsePayload,
     };
   } catch (error) {
     await triggerAdminAlert('veltor-lead-capture-handler', error, requestId);
     return {
       status: 503,
+      corsOrigin,
       payload: {
         ok: false,
         error:
@@ -965,6 +1096,10 @@ export async function handleLeadCapture({
         requestId,
       },
     };
+  } finally {
+    if (lockedIdempotencyKey) {
+      await releaseIdempotencyLock(lockedIdempotencyKey);
+    }
   }
 }
 
@@ -972,6 +1107,7 @@ interface VercelReq {
   method?: string;
   headers: ApiHeaderMap;
   body?: unknown;
+  socket?: { remoteAddress?: string };
 }
 
 interface VercelRes {
@@ -1018,7 +1154,18 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     parsedBody = req.body;
   }
 
-  const result = await handleLeadCapture({ headers: req.headers, body: parsedBody });
+  const result = await handleLeadCapture({
+    headers: req.headers,
+    body: parsedBody,
+    remoteAddress: req.socket?.remoteAddress,
+  });
+  if (result.corsOrigin === 'https://veltorweb.com') {
+    res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  } else if (result.corsOrigin === 'https://www.veltorweb.com') {
+    res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
   if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
     res.setHeader('Retry-After', String(result.retryAfterSeconds));
   }

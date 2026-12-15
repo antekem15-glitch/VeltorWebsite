@@ -101,6 +101,19 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
 };
 
 const AB_COOKIE_NAME = 'veltor_ab_variant';
+const CONSENT_STORAGE_KEY = 'veltor_consent_v2';
+
+function hasAnalyticsConsent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { analytics?: unknown };
+    return parsed.analytics === true;
+  } catch {
+    return false;
+  }
+}
 
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
@@ -112,19 +125,29 @@ function readCookie(name: string): string | null {
   return null;
 }
 
+export function clearAbVariantCookie(): void {
+  if (typeof document === 'undefined') return;
+  const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${AB_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secureAttr}`;
+}
+
 /**
  * Speed-Index rule: initial load without query override or cookie always renders Variant A
  * to match the static First-Fold HTML shell in index.html with zero text flash.
+ * ePrivacy rule: never persist the non-essential A/B variant cookie prior to explicit analytics opt-in.
  */
 export function resolveActiveVariant(): VariantId {
   if (typeof window === 'undefined') return 'A';
   const params = new URLSearchParams(window.location.search);
   const queryV = params.get('v')?.toUpperCase();
   if (queryV === 'A' || queryV === 'B') {
-    const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `${AB_COOKIE_NAME}=${queryV}; path=/; max-age=2592000; SameSite=Lax${secureAttr}`;
+    if (hasAnalyticsConsent()) {
+      const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${AB_COOKIE_NAME}=${queryV}; path=/; max-age=2592000; SameSite=Lax${secureAttr}`;
+    }
     return queryV;
   }
+  if (!hasAnalyticsConsent()) return 'A';
   const cookieV = readCookie(AB_COOKIE_NAME)?.toUpperCase();
   if (cookieV === 'B') return 'B';
   return 'A';

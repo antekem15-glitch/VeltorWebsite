@@ -22,9 +22,9 @@ export default class FunnelErrorBoundary extends Component<Props, State> {
       typeof window !== 'undefined' &&
       (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
     if (isLocal) {
-      console.error('[veltor-funnel-boundary]', error.message, info.componentStack);
+      console.error('[veltor-funnel-boundary]', error.name, info.componentStack);
     } else {
-      console.error('[veltor-funnel-boundary]', error.message);
+      console.error('[veltor-funnel-boundary]', error.name || 'RenderError');
     }
   }
 

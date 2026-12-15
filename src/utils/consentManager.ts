@@ -1,7 +1,8 @@
 // Adblocker-safe module name (never analytics.js, tracking.js, or pixel.js)
 // Google Consent Mode v2 (strictly denied by default) + Server-Side HttpOnly Cookie Sync (/api/consent-state)
 
-import type { JurisdictionId } from '../config/offerVariants';
+import { clearAbVariantCookie, type JurisdictionId } from '../config/offerVariants';
+import { syncAttributionStorage } from './attribution';
 
 export interface ConsentState {
   essential: true;
@@ -179,8 +180,10 @@ export function applyConsentChoice(
       loadClarityAfterConsent();
     } else {
       revokeClarityIfLoaded();
+      clearAbVariantCookie();
     }
 
+    syncAttributionStorage(choice);
     void syncServerConsentCookie(state);
   }
 
@@ -214,10 +217,16 @@ export function pushFunnelEvent(
     safePayload[key] = value;
   }
 
-  const eventId =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? `vl_${crypto.randomUUID()}`
-      : `vl_${Date.now()}`;
+  let eventId: string;
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    eventId = `vl_${crypto.randomUUID()}`;
+  } else if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    eventId = `vl_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+  } else {
+    eventId = `vl_${Date.now()}`;
+  }
 
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({

@@ -106,12 +106,22 @@ function localApiPlugin(): Plugin {
             method: req.method || 'GET',
             headers: req.headers,
             body,
+            remoteAddress: req.socket?.remoteAddress,
           });
           res.statusCode = result.status;
+          if (result.corsOrigin === 'https://veltorweb.com') {
+            res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          } else if (result.corsOrigin === 'https://www.veltorweb.com') {
+            res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          }
           if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
             res.setHeader('Retry-After', String(result.retryAfterSeconds));
           }
-          if (result.setCookie) {
+          if (result.setCookies && result.setCookies.length > 0) {
+            res.setHeader('Set-Cookie', result.setCookies);
+          } else if (result.setCookie) {
             res.setHeader('Set-Cookie', result.setCookie);
           }
           res.end(JSON.stringify(result.payload));
@@ -138,8 +148,16 @@ function localApiPlugin(): Plugin {
           const result = await mod.handleLeadCapture({
             headers: req.headers,
             body,
+            remoteAddress: req.socket?.remoteAddress,
           });
           res.statusCode = result.status;
+          if (result.corsOrigin === 'https://veltorweb.com') {
+            res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          } else if (result.corsOrigin === 'https://www.veltorweb.com') {
+            res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          }
           if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
             res.setHeader('Retry-After', String(result.retryAfterSeconds));
           }
@@ -172,6 +190,7 @@ function localApiPlugin(): Plugin {
           const result = await mod.handleWebhookStatus({
             headers: req.headers,
             rawBody,
+            remoteAddress: req.socket?.remoteAddress,
           });
           res.statusCode = result.status;
           if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
@@ -182,6 +201,31 @@ function localApiPlugin(): Plugin {
           const msg = err instanceof Error ? err.message : '';
           res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : 500;
           res.end(JSON.stringify({ ok: false, error: 'Webhook processing failed.' }));
+        }
+      });
+
+      server.middlewares.use('/api/unsubscribe', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        try {
+          const rawBody = await readRawBody(req, 4_096);
+          const mod = await server.ssrLoadModule('/api/unsubscribe.ts');
+          const result = await mod.handleUnsubscribe({
+            method: req.method || 'POST',
+            url: req.originalUrl || req.url || '/api/unsubscribe',
+            headers: req.headers,
+            rawBody,
+            remoteAddress: req.socket?.remoteAddress,
+          });
+          res.statusCode = result.status;
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
+          res.end(JSON.stringify(result.payload));
+        } catch {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ ok: false, error: 'Unsubscribe processing failed.' }));
         }
       });
     },

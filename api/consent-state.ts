@@ -1,16 +1,19 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
+  checkSharedRateLimit,
   createRequestId,
   extractTrustedClientIp,
   findUnexpectedOrForbiddenKeys,
   getHeader,
   hasConfiguredEnvValue,
   hasJsonContentType,
+  hashIpForAudit,
   isLocalHost,
   isPlainObject,
   isProductionRuntime,
   isTrustedSameOrigin,
   readStrongEnvSecret,
+  resolveAllowedCorsOrigin,
   type ApiHeaderMap,
 } from './_lib/security.ts';
 
@@ -24,73 +27,67 @@ export interface ServerConsentRecord {
   jurisdiction: 'dach' | 'uk' | 'ie';
   updatedAt: string;
   verified: boolean;
+  keyVersion?: 'current' | 'previous';
+  migratedFromLegacy?: boolean;
 }
 
 interface ConsentStateRequest {
   method: string;
   headers: ConsentHeaderMap;
   body?: unknown;
+  remoteAddress?: string;
+  nowMs?: number;
 }
 
 interface ConsentStateResponse {
   status: number;
   payload: Record<string, unknown>;
+  setCookies?: string[];
   setCookie?: string;
   retryAfterSeconds?: number;
+  corsOrigin?: string | null;
 }
 
-const COOKIE_NAME = 'veltor_consent_v2';
+export const HOST_COOKIE_NAME = '__Host-veltor_consent_v2';
+export const LEGACY_COOKIE_NAME = 'veltor_consent_v2';
+export const LEGACY_MIGRATION_CUTOFF_MS = Date.parse('2026-12-30T00:00:00.000Z');
+
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 180; // 180 days
 const COOKIE_MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
 const MAX_BODY_BYTES = 4_096;
-const CONSENT_RATE_WINDOW_MS = 60_000;
+const CONSENT_RATE_WINDOW_SECONDS = 60;
 const CONSENT_RATE_MAX = 20;
-const MAX_RATE_ENTRIES = 500;
 const ALLOWED_CONSENT_BODY_KEYS = new Set(['analytics', 'marketing', 'jurisdiction']);
 
-// Ephemeral fallback secret used ONLY on local dev when CONSENT_COOKIE_SECRET is completely unset
+// Ephemeral fallback secret used ONLY on local dev when no signing secret env var is set
 const DEV_EPHEMERAL_SECRET = randomBytes(32).toString('hex');
 
-const consentRateMap = new Map<string, { count: number; windowStart: number }>();
-
-function checkConsentRateLimit(ip: string): { allowed: boolean; retryAfterSeconds: number } {
-  const now = Date.now();
-  if (consentRateMap.size >= MAX_RATE_ENTRIES) {
-    for (const [k, v] of consentRateMap) {
-      if (now - v.windowStart > CONSENT_RATE_WINDOW_MS) {
-        consentRateMap.delete(k);
-      }
-    }
-    while (consentRateMap.size >= MAX_RATE_ENTRIES) {
-      const oldestKey = consentRateMap.keys().next().value;
-      if (!oldestKey) break;
-      consentRateMap.delete(oldestKey);
-    }
-  }
-
-  const entry = consentRateMap.get(ip);
-  if (!entry || now - entry.windowStart >= CONSENT_RATE_WINDOW_MS) {
-    consentRateMap.set(ip, { count: 1, windowStart: now });
-    return { allowed: true, retryAfterSeconds: 0 };
-  }
-  if (entry.count >= CONSENT_RATE_MAX) {
-    const remainingMs = Math.max(1_000, CONSENT_RATE_WINDOW_MS - (now - entry.windowStart));
-    return { allowed: false, retryAfterSeconds: Math.ceil(remainingMs / 1000) };
-  }
-  entry.count += 1;
-  return { allowed: true, retryAfterSeconds: 0 };
+interface SigningKeyRing {
+  current: string;
+  previous: string | null;
 }
 
-function getSigningSecret(): string | null {
-  const strong = readStrongEnvSecret('CONSENT_COOKIE_SECRET');
-  if (strong) return strong;
+function getSigningKeyRing(): SigningKeyRing | null {
+  const configuredPrimaryName = hasConfiguredEnvValue('CONSENT_SIGNING_SECRET')
+    ? 'CONSENT_SIGNING_SECRET'
+    : hasConfiguredEnvValue('CONSENT_COOKIE_SECRET')
+      ? 'CONSENT_COOKIE_SECRET'
+      : null;
 
-  // Fail closed if CONSENT_COOKIE_SECRET is explicitly set but weak/placeholder, or in production
-  if (hasConfiguredEnvValue('CONSENT_COOKIE_SECRET') || isProductionRuntime()) {
+  const current =
+    readStrongEnvSecret('CONSENT_SIGNING_SECRET') || readStrongEnvSecret('CONSENT_COOKIE_SECRET');
+  const previous = readStrongEnvSecret('CONSENT_SIGNING_SECRET_PREVIOUS');
+
+  if (current) {
+    return { current, previous };
+  }
+
+  // Fail closed if a signing secret env var is configured but weak, or in production
+  if (configuredPrimaryName !== null || isProductionRuntime()) {
     return null;
   }
 
-  return DEV_EPHEMERAL_SECRET;
+  return { current: DEV_EPHEMERAL_SECRET, previous: null };
 }
 
 function signPayload(encoded: string, secret: string): string {
@@ -121,7 +118,17 @@ function parseCookies(cookieHeader: string): Record<string, string> {
   return out;
 }
 
-export function parseServerConsentCookie(headers: ConsentHeaderMap): ServerConsentRecord {
+interface ParsedCookieOutcome {
+  record: ServerConsentRecord;
+  needsResign: boolean;
+  sawLegacyUnsignedOrInvalid: boolean;
+  sawLegacyCookie: boolean;
+}
+
+function inspectServerConsentCookie(
+  headers: ConsentHeaderMap,
+  nowMs: number = Date.now()
+): ParsedCookieOutcome {
   const deniedDefault: ServerConsentRecord = {
     analytics: false,
     marketing: false,
@@ -130,102 +137,309 @@ export function parseServerConsentCookie(headers: ConsentHeaderMap): ServerConse
     verified: false,
   };
 
-  const secret = getSigningSecret();
-  if (!secret) return deniedDefault;
+  const keyRing = getSigningKeyRing();
+  if (!keyRing) {
+    return {
+      record: deniedDefault,
+      needsResign: false,
+      sawLegacyUnsignedOrInvalid: false,
+      sawLegacyCookie: false,
+    };
+  }
 
-  const rawCookie = parseCookies(getHeader(headers, 'cookie'))[COOKIE_NAME];
-  if (!rawCookie || rawCookie.length > 1024) return deniedDefault;
+  const cookies = parseCookies(getHeader(headers, 'cookie'));
+  const hostVal = cookies[HOST_COOKIE_NAME];
+  const legacyVal = cookies[LEGACY_COOKIE_NAME];
+  const rawCookie = hostVal || legacyVal;
+  const fromLegacyName = !hostVal && Boolean(legacyVal);
+
+  if (!rawCookie || rawCookie.length > 1024) {
+    return {
+      record: deniedDefault,
+      needsResign: false,
+      sawLegacyUnsignedOrInvalid: Boolean(rawCookie && rawCookie.length > 1024),
+      sawLegacyCookie: fromLegacyName,
+    };
+  }
 
   const parts = rawCookie.split('.');
-  if (parts.length !== 2) return deniedDefault;
+  if (parts.length !== 2) {
+    return {
+      record: deniedDefault,
+      needsResign: false,
+      sawLegacyUnsignedOrInvalid: true,
+      sawLegacyCookie: fromLegacyName,
+    };
+  }
 
   const [encoded, sig] = parts;
-  if (!encoded || !sig || !/^[A-Za-z0-9_-]{8,768}$/.test(encoded)) return deniedDefault;
-  if (!verifySignature(encoded, sig, secret)) return deniedDefault;
+  if (!encoded || !sig || !/^[A-Za-z0-9_-]{8,768}$/.test(encoded)) {
+    return {
+      record: deniedDefault,
+      needsResign: false,
+      sawLegacyUnsignedOrInvalid: true,
+      sawLegacyCookie: fromLegacyName,
+    };
+  }
+
+  let matchedKey: 'current' | 'previous' | null = null;
+  if (verifySignature(encoded, sig, keyRing.current)) {
+    matchedKey = 'current';
+  } else if (keyRing.previous && verifySignature(encoded, sig, keyRing.previous)) {
+    matchedKey = 'previous';
+  }
+
+  if (!matchedKey) {
+    return {
+      record: deniedDefault,
+      needsResign: false,
+      sawLegacyUnsignedOrInvalid: true,
+      sawLegacyCookie: fromLegacyName,
+    };
+  }
 
   try {
     const parsed: unknown = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
-    if (!isPlainObject(parsed)) return deniedDefault;
+    if (!isPlainObject(parsed)) {
+      return {
+        record: deniedDefault,
+        needsResign: false,
+        sawLegacyUnsignedOrInvalid: true,
+        sawLegacyCookie: fromLegacyName,
+      };
+    }
     if (typeof parsed.analytics !== 'boolean' || typeof parsed.marketing !== 'boolean') {
-      return deniedDefault;
+      return {
+        record: deniedDefault,
+        needsResign: false,
+        sawLegacyUnsignedOrInvalid: true,
+        sawLegacyCookie: fromLegacyName,
+      };
     }
     if (
       parsed.jurisdiction !== 'dach' &&
       parsed.jurisdiction !== 'uk' &&
       parsed.jurisdiction !== 'ie'
     ) {
-      return deniedDefault;
+      return {
+        record: deniedDefault,
+        needsResign: false,
+        sawLegacyUnsignedOrInvalid: true,
+        sawLegacyCookie: fromLegacyName,
+      };
     }
-    if (typeof parsed.updatedAt !== 'string') return deniedDefault;
+    if (typeof parsed.updatedAt !== 'string') {
+      return {
+        record: deniedDefault,
+        needsResign: false,
+        sawLegacyUnsignedOrInvalid: true,
+        sawLegacyCookie: fromLegacyName,
+      };
+    }
 
     const updatedMs = Date.parse(parsed.updatedAt);
-    const now = Date.now();
     if (
       !Number.isFinite(updatedMs) ||
-      now - updatedMs > COOKIE_MAX_AGE * 1000 ||
-      updatedMs - now > COOKIE_MAX_FUTURE_SKEW_MS
+      nowMs - updatedMs > COOKIE_MAX_AGE * 1000 ||
+      updatedMs - nowMs > COOKIE_MAX_FUTURE_SKEW_MS
     ) {
-      return deniedDefault;
+      return {
+        record: deniedDefault,
+        needsResign: false,
+        sawLegacyUnsignedOrInvalid: true,
+        sawLegacyCookie: fromLegacyName,
+      };
     }
 
+    const host = getHeader(headers, 'host');
+    const expectsHostPrefix = isProductionRuntime() || !isLocalHost(host);
+    const inMigrationWindow = nowMs <= LEGACY_MIGRATION_CUTOFF_MS;
+
+    // After the 14-day migration window, reject legacy non-__Host- cookie names on HTTPS/production
+    if (fromLegacyName && expectsHostPrefix && !inMigrationWindow) {
+      return {
+        record: deniedDefault,
+        needsResign: false,
+        sawLegacyUnsignedOrInvalid: true,
+        sawLegacyCookie: true,
+      };
+    }
+
+    const schemaVersion = parsed.v === 2 ? 2 : 1;
+    const needsResign =
+      matchedKey === 'previous' ||
+      (fromLegacyName && expectsHostPrefix) ||
+      schemaVersion !== 2;
+
     return {
-      analytics: parsed.analytics,
-      marketing: parsed.marketing,
-      jurisdiction: parsed.jurisdiction,
-      updatedAt: parsed.updatedAt,
-      verified: true,
+      record: {
+        analytics: parsed.analytics,
+        marketing: parsed.marketing,
+        jurisdiction: parsed.jurisdiction,
+        updatedAt: parsed.updatedAt,
+        verified: true,
+        keyVersion: matchedKey,
+        migratedFromLegacy: fromLegacyName,
+      },
+      needsResign,
+      sawLegacyUnsignedOrInvalid: false,
+      sawLegacyCookie: fromLegacyName,
     };
   } catch {
-    return deniedDefault;
+    return {
+      record: deniedDefault,
+      needsResign: false,
+      sawLegacyUnsignedOrInvalid: true,
+      sawLegacyCookie: fromLegacyName,
+    };
   }
 }
 
-function buildConsentCookie(
-  record: Omit<ServerConsentRecord, 'verified'>,
+export function parseServerConsentCookie(
+  headers: ConsentHeaderMap,
+  nowMs: number = Date.now()
+): ServerConsentRecord {
+  return inspectServerConsentCookie(headers, nowMs).record;
+}
+
+function buildConsentCookies(
+  record: {
+    analytics: boolean;
+    marketing: boolean;
+    jurisdiction: 'dach' | 'uk' | 'ie';
+    updatedAt: string;
+  },
   host: string,
-  secret: string
-): string {
-  const encoded = Buffer.from(JSON.stringify(record), 'utf8').toString('base64url');
+  secret: string,
+  clearLegacyCookie: boolean
+): string[] {
+  const signedPayload = {
+    v: 2,
+    kid: 'current',
+    analytics: record.analytics,
+    marketing: record.marketing,
+    jurisdiction: record.jurisdiction,
+    updatedAt: record.updatedAt,
+  };
+  const encoded = Buffer.from(JSON.stringify(signedPayload), 'utf8').toString('base64url');
   const sig = signPayload(encoded, secret);
+
+  const useHostPrefix = isProductionRuntime() || !isLocalHost(host);
+  const cookieName = useHostPrefix ? HOST_COOKIE_NAME : LEGACY_COOKIE_NAME;
   const attrs = [
-    `${COOKIE_NAME}=${encoded}.${sig}`,
+    `${cookieName}=${encoded}.${sig}`,
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
     `Max-Age=${COOKIE_MAX_AGE}`,
   ];
-  if (!isLocalHost(host) || isProductionRuntime()) {
+  if (useHostPrefix) {
     attrs.push('Secure');
   }
-  return attrs.join('; ');
+
+  const out = [attrs.join('; ')];
+  if (useHostPrefix && clearLegacyCookie) {
+    out.push(`${LEGACY_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0`);
+  }
+  return out;
 }
 
 export async function handleConsentState({
   method,
   headers,
   body = {},
+  remoteAddress,
+  nowMs = Date.now(),
 }: ConsentStateRequest): Promise<ConsentStateResponse> {
   const requestId = createRequestId();
+  const corsOrigin = resolveAllowedCorsOrigin(headers);
 
   if (method === 'GET') {
     const secFetchSite = getHeader(headers, 'sec-fetch-site').toLowerCase().trim();
     if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
       return {
         status: 403,
+        corsOrigin,
         payload: { ok: false, error: 'Cross-origin request rejected.', requestId },
       };
     }
-    const consent = parseServerConsentCookie(headers);
-    return { status: 200, payload: { ok: true, consent } };
+
+    const clientIp = extractTrustedClientIp(headers, remoteAddress);
+    const keyRing = getSigningKeyRing();
+    const outcome = inspectServerConsentCookie(headers, nowMs);
+    const host = getHeader(headers, 'host');
+    const afterMigrationCutoff = nowMs > LEGACY_MIGRATION_CUTOFF_MS;
+
+    // Log legacy cookie reads with HMAC-hashed IP only (zero raw IP or PII)
+    if (outcome.sawLegacyCookie && keyRing) {
+      console.info('[veltor-consent-legacy-read]', {
+        requestId,
+        ipHash: hashIpForAudit(clientIp, keyRing.current),
+        verified: outcome.record.verified,
+        afterCutoff: afterMigrationCutoff,
+      });
+    }
+
+    // After the 14-day migration window, reject unsigned/malformed/legacy cookies with 400 and expire them
+    if (outcome.sawLegacyUnsignedOrInvalid && afterMigrationCutoff) {
+      const clearAttrs = isProductionRuntime() || !isLocalHost(host)
+        ? 'Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0'
+        : 'Path=/; HttpOnly; SameSite=Lax; Max-Age=0';
+      return {
+        status: 400,
+        corsOrigin,
+        setCookies: [`${LEGACY_COOKIE_NAME}=; ${clearAttrs}`],
+        setCookie: `${LEGACY_COOKIE_NAME}=; ${clearAttrs}`,
+        payload: {
+          ok: false,
+          error: 'Invalid or expired consent cookie. Please re-confirm your preferences.',
+          requestId,
+        },
+      };
+    }
+
+    // Automatically re-sign cookies verified on previous key or legacy cookie name during migration window
+    let setCookies: string[] | undefined;
+    if (outcome.record.verified && outcome.needsResign && keyRing) {
+      setCookies = buildConsentCookies(
+        {
+          analytics: outcome.record.analytics,
+          marketing: outcome.record.marketing,
+          jurisdiction: outcome.record.jurisdiction,
+          updatedAt: outcome.record.updatedAt,
+        },
+        host,
+        keyRing.current,
+        outcome.sawLegacyCookie
+      );
+    }
+
+    return {
+      status: 200,
+      corsOrigin,
+      setCookies,
+      setCookie: setCookies?.[0],
+      payload: {
+        ok: true,
+        consent: {
+          analytics: outcome.record.analytics,
+          marketing: outcome.record.marketing,
+          jurisdiction: outcome.record.jurisdiction,
+          updatedAt: outcome.record.updatedAt,
+          verified: outcome.record.verified,
+        },
+      },
+    };
   }
 
   if (method !== 'POST') {
-    return { status: 405, payload: { ok: false, error: 'Method not allowed.', requestId } };
+    return { status: 405, corsOrigin, payload: { ok: false, error: 'Method not allowed.', requestId } };
   }
 
   if (!hasJsonContentType(headers)) {
     return {
       status: 415,
+      corsOrigin,
       payload: { ok: false, error: 'Content-Type must be application/json.', requestId },
     };
   }
@@ -233,33 +447,44 @@ export async function handleConsentState({
   if (!isTrustedSameOrigin(headers, { allowNoneFetchSite: false })) {
     return {
       status: 403,
+      corsOrigin,
       payload: { ok: false, error: 'Cross-origin request rejected.', requestId },
     };
   }
 
-  const clientIp = extractTrustedClientIp(headers);
-  const rate = checkConsentRateLimit(clientIp);
+  const clientIp = extractTrustedClientIp(headers, remoteAddress);
+  const rate = await checkSharedRateLimit({
+    namespace: 'consent',
+    ip: clientIp,
+    windowSeconds: CONSENT_RATE_WINDOW_SECONDS,
+    maxRequests: CONSENT_RATE_MAX,
+  });
   if (!rate.allowed) {
     return {
       status: 429,
+      corsOrigin,
       retryAfterSeconds: rate.retryAfterSeconds,
       payload: { ok: false, error: 'Too many requests. Please try again shortly.', requestId },
     };
   }
 
   if (!isPlainObject(body)) {
-    return { status: 400, payload: { ok: false, error: 'Invalid JSON payload.', requestId } };
+    return { status: 400, corsOrigin, payload: { ok: false, error: 'Invalid JSON payload.', requestId } };
   }
 
   const unexpectedKeys = findUnexpectedOrForbiddenKeys(body, ALLOWED_CONSENT_BODY_KEYS);
   if (unexpectedKeys.length > 0) {
-    return { status: 400, payload: { ok: false, error: 'Unexpected request fields.', requestId } };
+    return {
+      status: 400,
+      corsOrigin,
+      payload: { ok: false, error: 'Unexpected request fields.', requestId },
+    };
   }
 
-  // Strict boolean check prevents "false" strings from truthily enabling tracking
   if (typeof body.analytics !== 'boolean' || typeof body.marketing !== 'boolean') {
     return {
       status: 400,
+      corsOrigin,
       payload: { ok: false, error: 'Consent flags must be explicit boolean values.', requestId },
     };
   }
@@ -268,14 +493,16 @@ export async function handleConsentState({
   if (rawJur !== 'dach' && rawJur !== 'uk' && rawJur !== 'ie') {
     return {
       status: 400,
+      corsOrigin,
       payload: { ok: false, error: 'Invalid jurisdiction value.', requestId },
     };
   }
 
-  const secret = getSigningSecret();
-  if (!secret) {
+  const keyRing = getSigningKeyRing();
+  if (!keyRing) {
     return {
       status: 503,
+      corsOrigin,
       payload: {
         ok: false,
         error: 'Consent verification is temporarily unavailable.',
@@ -284,19 +511,21 @@ export async function handleConsentState({
     };
   }
 
-  const record: Omit<ServerConsentRecord, 'verified'> = {
+  const record = {
     analytics: body.analytics,
     marketing: body.marketing,
-    jurisdiction: rawJur,
-    updatedAt: new Date().toISOString(),
+    jurisdiction: rawJur as 'dach' | 'uk' | 'ie',
+    updatedAt: new Date(nowMs).toISOString(),
   };
 
   const host = getHeader(headers, 'host');
-  const setCookie = buildConsentCookie(record, host, secret);
+  const setCookies = buildConsentCookies(record, host, keyRing.current, true);
 
   return {
     status: 200,
-    setCookie,
+    corsOrigin,
+    setCookies,
+    setCookie: setCookies[0],
     payload: {
       ok: true,
       consent: {
@@ -311,10 +540,11 @@ interface VercelReq {
   method?: string;
   headers: ConsentHeaderMap;
   body?: unknown;
+  socket?: { remoteAddress?: string };
 }
 
 interface VercelRes {
-  setHeader: (name: string, value: string) => void;
+  setHeader: (name: string, value: string | string[]) => void;
   status: (code: number) => { json: (data: unknown) => void };
 }
 
@@ -356,13 +586,21 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     method: req.method || 'GET',
     headers: req.headers,
     body: parsedBody,
+    remoteAddress: req.socket?.remoteAddress,
   });
 
+  if (result.corsOrigin === 'https://veltorweb.com') {
+    res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  } else if (result.corsOrigin === 'https://www.veltorweb.com') {
+    res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
   if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
     res.setHeader('Retry-After', String(result.retryAfterSeconds));
   }
-  if (result.setCookie) {
-    res.setHeader('Set-Cookie', result.setCookie);
+  if (result.setCookies && result.setCookies.length > 0) {
+    res.setHeader('Set-Cookie', result.setCookies);
   }
   res.status(result.status).json(result.payload);
 }
