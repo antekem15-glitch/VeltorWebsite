@@ -237,7 +237,9 @@ export default function MultiStepFunnel({
 
   const handleSelectStep1 = (id: string) => {
     setIndustryId(id);
-    pushFunnelEvent('funnel_step_1_complete', {
+    pushFunnelEvent('funnel_step_complete', {
+      step_number: 1,
+      step_name: 'sector',
       offer_id: offerId,
       variant_id: variantId,
       jurisdiction,
@@ -247,21 +249,27 @@ export default function MultiStepFunnel({
   };
 
   const handleNextFromStep2 = () => {
-    pushFunnelEvent('funnel_step_2_complete', {
+    pushFunnelEvent('funnel_step_complete', {
+      step_number: 2,
+      step_name: 'deal_scope',
       offer_id: offerId,
       variant_id: variantId,
       jurisdiction,
       ticket_size: ticketSize,
+      timeline,
     });
     setStep(3);
   };
 
   const handleNextFromStep3 = () => {
-    pushFunnelEvent('funnel_step_3_complete', {
+    pushFunnelEvent('funnel_step_complete', {
+      step_number: 3,
+      step_name: 'budget_fit',
       offer_id: offerId,
       variant_id: variantId,
       jurisdiction,
       budget_fit: budgetFit,
+      maintenance_option: maintenanceOption,
     });
     setCheckingStatus(true);
     window.setTimeout(() => {
@@ -272,19 +280,30 @@ export default function MultiStepFunnel({
 
   const validateSingleField = (field: keyof FieldErrors): string | undefined => {
     if (field === 'workEmail') {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(workEmail.trim())
-        ? undefined
-        : f.fieldErrorMessages.workEmail;
+      const normalized = workEmail.trim();
+      const valid =
+        normalized.length >= 5 &&
+        normalized.length <= 160 &&
+        !normalized.includes('..') &&
+        /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(
+          normalized
+        );
+      return valid ? undefined : f.fieldErrorMessages.workEmail;
     }
     if (field === 'fullName') {
-      return fullName.trim().length >= 2 ? undefined : f.fieldErrorMessages.fullName;
+      const len = fullName.trim().length;
+      return len >= 2 && len <= 120 ? undefined : f.fieldErrorMessages.fullName;
     }
     if (field === 'company') {
-      return company.trim().length >= 2 ? undefined : f.fieldErrorMessages.company;
+      const len = company.trim().length;
+      return len >= 2 && len <= 140 ? undefined : f.fieldErrorMessages.company;
     }
     if (field === 'phone') {
-      if (phone.trim().length === 0) return undefined;
-      return phone.replace(/[^0-9+]/g, '').length >= 7 ? undefined : f.fieldErrorMessages.phone;
+      const trimmed = phone.trim();
+      if (trimmed.length === 0) return undefined;
+      return /^[0-9+\s().-]{7,40}$/.test(trimmed) && trimmed.replace(/[^0-9]/g, '').length >= 7
+        ? undefined
+        : f.fieldErrorMessages.phone;
     }
     if (field === 'privacyAccepted') {
       return privacyAccepted ? undefined : f.fieldErrorMessages.privacyAccepted;
@@ -313,11 +332,14 @@ export default function MultiStepFunnel({
     setFieldErrors((prev) => ({ ...prev, [field]: err }));
 
     if (err) {
-      pushFunnelEvent('funnel_validation_error', {
+      pushFunnelEvent('form_validation_error', {
         offer_id: offerId,
         variant_id: variantId,
         jurisdiction,
+        step_number: 4,
         field,
+        error_count: 1,
+        source: 'blur',
       });
     } else if (!completedFieldsRef.current.has(field)) {
       completedFieldsRef.current.add(field);
@@ -375,14 +397,26 @@ export default function MultiStepFunnel({
     const errors = validateStep4();
     setFieldErrors(errors);
 
+    const errorKeys = Object.keys(errors);
+
     pushFunnelEvent('funnel_submit_attempt', {
       offer_id: offerId,
       variant_id: variantId,
       jurisdiction,
-      error_count: Object.keys(errors).length,
+      error_count: errorKeys.length,
     });
 
-    if (Object.keys(errors).length > 0) {
+    if (errorKeys.length > 0) {
+      pushFunnelEvent('form_validation_error', {
+        offer_id: offerId,
+        variant_id: variantId,
+        jurisdiction,
+        step_number: 4,
+        field: errorKeys[0],
+        failed_fields: errorKeys.join(','),
+        error_count: errorKeys.length,
+        source: 'submit',
+      });
       focusFirstInvalidField(errors);
       return;
     }
@@ -438,6 +472,19 @@ export default function MultiStepFunnel({
 
       if (!response.ok || !data.ok) {
         if (data.fieldErrors) {
+          const serverErrorKeys = Object.keys(data.fieldErrors);
+          if (serverErrorKeys.length > 0) {
+            pushFunnelEvent('form_validation_error', {
+              offer_id: offerId,
+              variant_id: variantId,
+              jurisdiction,
+              step_number: 4,
+              field: serverErrorKeys[0],
+              failed_fields: serverErrorKeys.join(','),
+              error_count: serverErrorKeys.length,
+              source: 'server',
+            });
+          }
           setFieldErrors(data.fieldErrors);
           focusFirstInvalidField(data.fieldErrors);
         }
@@ -451,11 +498,24 @@ export default function MultiStepFunnel({
         // Ignore
       }
 
+      pushFunnelEvent('funnel_step_complete', {
+        step_number: 4,
+        step_name: 'contact_submit',
+        offer_id: offerId,
+        variant_id: variantId,
+        jurisdiction,
+        has_phone: Boolean(phone.trim()),
+        marketing_opt_in: marketingOptIn,
+      });
+
       pushFunnelEvent('generate_lead', {
         offer_id: offerId,
         variant_id: variantId,
         jurisdiction,
         routing_queue: data.routingQueue || 'VELTOR_STANDARD_DISCOVERY',
+        currency: jurisdiction === 'uk' ? 'GBP' : 'EUR',
+        sector: industryId || 'other',
+        has_estimator: Boolean(estimatorSelection),
       });
 
       setResult({
@@ -856,7 +916,7 @@ export default function MultiStepFunnel({
                     )}
 
                     {step === 4 && (
-                      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                      <form onSubmit={handleSubmit} noValidate className="relative space-y-4">
                         <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step4Title}</h3>
 
                         {estimatorSelection && (
@@ -875,14 +935,17 @@ export default function MultiStepFunnel({
                           </div>
                         )}
 
-                        <div className="hidden" aria-hidden="true">
+                        <div
+                          className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                          aria-hidden="true"
+                        >
                           <label htmlFor={`${formIdPrefix}-website-url`}>Website</label>
                           <input
                             id={`${formIdPrefix}-website-url`}
                             type="text"
                             name="website_url"
                             tabIndex={-1}
-                            autoComplete="off"
+                            autoComplete="new-password"
                             value={honeypot}
                             onChange={(e) => setHoneypot(e.target.value)}
                           />

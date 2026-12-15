@@ -1,5 +1,5 @@
 // Adblocker-safe module name (never analytics.js, tracking.js, or pixel.js)
-// Google Consent Mode v2 (client default denied) + Server-Side HttpOnly Cookie Sync (/api/consent-state)
+// Google Consent Mode v2 (strictly denied by default) + Server-Side HttpOnly Cookie Sync (/api/consent-state)
 
 import type { JurisdictionId } from '../config/offerVariants';
 
@@ -11,8 +11,32 @@ export interface ConsentState {
   jurisdiction: JurisdictionId;
 }
 
+export type FunnelEventName =
+  | 'funnel_step_complete'
+  | 'form_validation_error'
+  | 'generate_lead'
+  | 'funnel_field_focus'
+  | 'funnel_field_complete'
+  | 'funnel_submit_attempt';
+
 const CONSENT_STORAGE_KEY = 'veltor_consent_v2';
 const CLARITY_PROJECT_ID = 'znslqz7dgk';
+
+// Sharp-edges defense in depth: never permit PII keys inside window.dataLayer events
+const FORBIDDEN_DATALAYER_KEYS = new Set([
+  'email',
+  'workemail',
+  'work_email',
+  'phone',
+  'telephone',
+  'fullname',
+  'full_name',
+  'name',
+  'company',
+  'domainurl',
+  'domain_url',
+  'address',
+]);
 
 declare global {
   interface Window {
@@ -22,23 +46,31 @@ declare global {
   }
 }
 
+let consentDefaultInitialized = false;
 let clarityLoaded = false;
 
 export function initConsentModeDefault(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || consentDefaultInitialized) return;
+  consentDefaultInitialized = true;
+
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== 'function') {
     window.gtag = function gtag(...args: unknown[]) {
       window.dataLayer?.push(args);
     };
   }
+
   window.gtag('consent', 'default', {
     analytics_storage: 'denied',
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
     wait_for_update: 500,
   });
+  window.gtag('set', 'ads_data_redaction', true);
+  window.gtag('set', 'url_passthrough', false);
 }
 
 export function getSavedConsent(): ConsentState | null {
@@ -66,9 +98,10 @@ export function getSavedConsent(): ConsentState | null {
 }
 
 function loadClarityAfterConsent(): void {
-  if (typeof window === 'undefined' || clarityLoaded) return;
-  if (document.getElementById('veltor-clarity-tag')) {
+  if (typeof window === 'undefined') return;
+  if (clarityLoaded || document.getElementById('veltor-clarity-tag')) {
     clarityLoaded = true;
+    window.clarity?.('consent', true);
     return;
   }
   clarityLoaded = true;
@@ -84,6 +117,12 @@ function loadClarityAfterConsent(): void {
   script.async = true;
   script.src = `https://www.clarity.ms/tag/${CLARITY_PROJECT_ID}`;
   document.head.appendChild(script);
+  window.clarity?.('consent', true);
+}
+
+function revokeClarityIfLoaded(): void {
+  if (typeof window === 'undefined' || !clarityLoaded) return;
+  window.clarity?.('consent', false);
 }
 
 async function syncServerConsentCookie(state: ConsentState): Promise<void> {
@@ -102,6 +141,17 @@ async function syncServerConsentCookie(state: ConsentState): Promise<void> {
   } catch {
     // Non-blocking: server defaults to denied whenever HttpOnly cookie is absent
   }
+}
+
+function pushConsentUpdate(choice: { analytics: boolean; marketing: boolean }): void {
+  initConsentModeDefault();
+  window.gtag?.('consent', 'update', {
+    analytics_storage: choice.analytics ? 'granted' : 'denied',
+    ad_storage: choice.marketing ? 'granted' : 'denied',
+    ad_user_data: choice.marketing ? 'granted' : 'denied',
+    ad_personalization: choice.marketing ? 'granted' : 'denied',
+  });
+  window.gtag?.('set', 'ads_data_redaction', !choice.marketing);
 }
 
 export function applyConsentChoice(
@@ -123,16 +173,12 @@ export function applyConsentChoice(
       // Ignore storage failure
     }
 
-    initConsentModeDefault();
-    window.gtag?.('consent', 'update', {
-      analytics_storage: choice.analytics ? 'granted' : 'denied',
-      ad_storage: choice.marketing ? 'granted' : 'denied',
-      ad_user_data: choice.marketing ? 'granted' : 'denied',
-      ad_personalization: choice.marketing ? 'granted' : 'denied',
-    });
+    pushConsentUpdate(choice);
 
     if (choice.analytics) {
       loadClarityAfterConsent();
+    } else {
+      revokeClarityIfLoaded();
     }
 
     void syncServerConsentCookie(state);
@@ -146,12 +192,7 @@ export function hydrateSavedConsent(): ConsentState | null {
   const saved = getSavedConsent();
   if (!saved) return null;
 
-  window.gtag?.('consent', 'update', {
-    analytics_storage: saved.analytics ? 'granted' : 'denied',
-    ad_storage: saved.marketing ? 'granted' : 'denied',
-    ad_user_data: saved.marketing ? 'granted' : 'denied',
-    ad_personalization: saved.marketing ? 'granted' : 'denied',
-  });
+  pushConsentUpdate(saved);
 
   if (saved.analytics) {
     loadClarityAfterConsent();
@@ -160,12 +201,18 @@ export function hydrateSavedConsent(): ConsentState | null {
 }
 
 export function pushFunnelEvent(
-  eventName: string,
+  eventName: FunnelEventName,
   payload: Record<string, string | number | boolean>
 ): void {
   if (typeof window === 'undefined') return;
   const saved = getSavedConsent();
   if (!saved || !saved.analytics) return;
+
+  const safePayload: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (FORBIDDEN_DATALAYER_KEYS.has(key.toLowerCase())) continue;
+    safePayload[key] = value;
+  }
 
   const eventId =
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -176,6 +223,6 @@ export function pushFunnelEvent(
   window.dataLayer.push({
     event: eventName,
     event_id: eventId,
-    ...payload,
+    ...safePayload,
   });
 }

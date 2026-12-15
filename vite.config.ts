@@ -61,10 +61,10 @@ function inlineCssPlugin(): Plugin {
  * Local Vite dev middleware for /api/lead-capture and /api/consent-state.
  */
 function localApiPlugin(): Plugin {
-  const readJsonBody = async (
+  const readRawBody = async (
     req: AsyncIterable<Buffer | string>,
     maxBytes: number
-  ): Promise<Record<string, unknown>> => {
+  ): Promise<string> => {
     const chunks: Buffer[] = [];
     let totalBytes = 0;
     for await (const chunk of req) {
@@ -75,7 +75,14 @@ function localApiPlugin(): Plugin {
       }
       chunks.push(buf);
     }
-    const raw = Buffer.concat(chunks).toString('utf8');
+    return Buffer.concat(chunks).toString('utf8');
+  };
+
+  const readJsonBody = async (
+    req: AsyncIterable<Buffer | string>,
+    maxBytes: number
+  ): Promise<Record<string, unknown>> => {
+    const raw = await readRawBody(req, maxBytes);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
@@ -90,6 +97,8 @@ function localApiPlugin(): Plugin {
       server.middlewares.use('/api/consent-state', async (req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('Vary', 'Origin, Cookie');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
         try {
           const body = await readJsonBody(req, 4_096);
           const mod = await server.ssrLoadModule('/api/consent-state.ts');
@@ -99,6 +108,9 @@ function localApiPlugin(): Plugin {
             body,
           });
           res.statusCode = result.status;
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
           if (result.setCookie) {
             res.setHeader('Set-Cookie', result.setCookie);
           }
@@ -106,16 +118,18 @@ function localApiPlugin(): Plugin {
         } catch (err) {
           const msg = err instanceof Error ? err.message : '';
           res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : msg === 'INVALID_JSON' || err instanceof SyntaxError ? 400 : 500;
-          res.end(JSON.stringify({ error: 'Consent state handler failed.' }));
+          res.end(JSON.stringify({ ok: false, error: 'Consent state request could not be processed.' }));
         }
       });
 
       server.middlewares.use('/api/lead-capture', async (req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
         if (req.method !== 'POST') {
           res.statusCode = 405;
-          res.end(JSON.stringify({ error: 'Method not allowed.' }));
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed.' }));
           return;
         }
         try {
@@ -126,16 +140,48 @@ function localApiPlugin(): Plugin {
             body,
           });
           res.statusCode = result.status;
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
           res.end(JSON.stringify(result.payload));
         } catch (err) {
           const msg = err instanceof Error ? err.message : '';
           res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : msg === 'INVALID_JSON' || err instanceof SyntaxError ? 400 : 500;
           res.end(
             JSON.stringify({
+              ok: false,
               error:
                 'Request could not be processed automatically. Please email ante.katic@veltorweb.com directly.',
             })
           );
+        }
+      });
+
+      server.middlewares.use('/api/webhook-status', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed.' }));
+          return;
+        }
+        try {
+          const rawBody = await readRawBody(req, 8_192);
+          const mod = await server.ssrLoadModule('/api/webhook-status.ts');
+          const result = await mod.handleWebhookStatus({
+            headers: req.headers,
+            rawBody,
+          });
+          res.statusCode = result.status;
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
+          res.end(JSON.stringify(result.payload));
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : 500;
+          res.end(JSON.stringify({ ok: false, error: 'Webhook processing failed.' }));
         }
       });
     },
