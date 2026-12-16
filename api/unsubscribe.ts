@@ -4,16 +4,18 @@
 // - Persists marketing_opt_in = false in Supabase Postgres with Upstash Redis opt-out set fallback
 
 import {
+  buildSupabaseServerHeaders,
   checkSharedRateLimit,
   createRequestId,
   extractTrustedClientIp,
   isSafeOutboundHttpsUrl,
   readStrongEnvSecret,
+  readSupabaseServerKey,
   safeServerFetch,
   sanitizeInternalError,
   verifyUnsubscribeToken,
   type ApiHeaderMap,
-} from './_lib/security.ts';
+} from './_lib/security.js';
 
 interface UnsubscribeInput {
   method: string;
@@ -95,7 +97,7 @@ export async function handleUnsubscribe({
   }
 
   const supabaseUrl = process.env.SUPABASE_URL?.trim();
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const supabaseKey = readSupabaseServerKey();
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
@@ -107,12 +109,10 @@ export async function handleUnsubscribe({
         )}`,
         {
           method: 'PATCH',
-          headers: {
+          headers: buildSupabaseServerHeaders(supabaseKey, {
             'Content-Type': 'application/json',
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
             Prefer: 'return=minimal',
-          },
+          }),
           body: JSON.stringify({ marketing_opt_in: false }),
         }
       );

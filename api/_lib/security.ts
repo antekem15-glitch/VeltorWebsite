@@ -288,6 +288,32 @@ export function hasConfiguredEnvValue(envVarName: string): boolean {
   return typeof raw === 'string' && raw.trim().length > 0;
 }
 
+/**
+ * Supports both modern Supabase Secret Keys (`sb_secret_...`, non-JWT) and legacy `service_role` JWTs (`eyJ...`).
+ * Modern `sb_secret_...` keys must ONLY be sent in the `apikey` header (never as `Authorization: Bearer`).
+ */
+export function readSupabaseServerKey(): string {
+  return (
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    ''
+  );
+}
+
+export function buildSupabaseServerHeaders(
+  supabaseKey: string,
+  extra: Record<string, string> = {}
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: supabaseKey,
+    ...extra,
+  };
+  if (!supabaseKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${supabaseKey}`;
+  }
+  return headers;
+}
+
 function isPrivateOrReservedIpv4(ip: string): boolean {
   const parts = ip.split('.').map((p) => Number(p));
   if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {

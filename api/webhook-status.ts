@@ -23,7 +23,7 @@ import {
   sha256Hex,
   verifyWebhookSignature,
   type ApiHeaderMap,
-} from './_lib/security.ts';
+} from './_lib/security.js';
 
 export const config = {
   api: {

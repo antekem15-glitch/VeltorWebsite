@@ -15,7 +15,7 @@ import {
   readStrongEnvSecret,
   resolveAllowedCorsOrigin,
   type ApiHeaderMap,
-} from './_lib/security.ts';
+} from './_lib/security.js';
 
 export type ConsentHeaderMap = ApiHeaderMap;
 

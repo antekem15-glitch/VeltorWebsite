@@ -6,6 +6,7 @@
 
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import {
+  buildSupabaseServerHeaders,
   checkSharedRateLimit,
   createRequestId,
   extractTrustedClientIp,
@@ -17,6 +18,7 @@ import {
   isSafeOutboundHttpsUrl,
   isTrustedSameOrigin,
   readStrongEnvSecret,
+  readSupabaseServerKey,
   resolveAllowedCorsOrigin,
   safeServerFetch,
   sanitizeHeaderValue,
@@ -25,8 +27,8 @@ import {
   signUnsubscribeToken,
   signWebhookPayload,
   type ApiHeaderMap,
-} from './_lib/security.ts';
-import { parseServerConsentCookie } from './consent-state.ts';
+} from './_lib/security.js';
+import { parseServerConsentCookie } from './consent-state.js';
 
 interface LeadRequestInput {
   headers: ApiHeaderMap;
@@ -492,7 +494,7 @@ async function persistAndForward(
   requestId: string
 ): Promise<{ duplicateConflict: boolean; existingReferenceId?: string; existingRoutingQueue?: string }> {
   const supabaseUrl = process.env.SUPABASE_URL?.trim();
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const supabaseKey = readSupabaseServerKey();
   const makeWebhook = process.env.MAKE_WEBHOOK_URL?.trim();
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const serverConversionWebhook = process.env.SERVER_CONVERSION_WEBHOOK_URL?.trim();
@@ -504,12 +506,10 @@ async function persistAndForward(
     try {
       const dbRes = await safeServerFetch(`${supabaseUrl}/rest/v1/veltor_leads`, {
         method: 'POST',
-        headers: {
+        headers: buildSupabaseServerHeaders(supabaseKey, {
           'Content-Type': 'application/json',
-          apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
           Prefer: 'return=minimal',
-        },
+        }),
         body: JSON.stringify({
           reference_id: record.referenceId,
           idempotency_key: record.idempotencyKey,
@@ -550,10 +550,7 @@ async function persistAndForward(
             )}&select=reference_id,routing_queue&limit=1`,
             {
               method: 'GET',
-              headers: {
-                apikey: supabaseKey,
-                Authorization: `Bearer ${supabaseKey}`,
-              },
+              headers: buildSupabaseServerHeaders(supabaseKey),
             }
           );
           if (lookupRes.ok) {
