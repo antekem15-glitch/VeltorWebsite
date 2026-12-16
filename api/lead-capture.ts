@@ -1,7 +1,7 @@
 // VELTOR Fail-Safe Backend Trio (/api/lead-capture)
 // 1. Listener: Strict Same-Origin + Exact JSON Content-Type, Honeypot, Atomic Upstash Rate-Limiting, Fingerprint-Bound Idempotency + In-Flight Lock
 // 2. Translator: Strict Allowlist Schema Validation, Sanitization, SSRF/DNS-Safe Outbound Fetch, Email Header Hardening, Server Consent Gate
-// 3. Brain: Durable Persistence (Supabase Postgres RLS -> Upstash Queue Fallback) BEFORE Fail-Closed HMAC-Signed Webhooks & Resend
+// 3. Brain: Durable Persistence (Supabase Postgres RLS -> Upstash Queue Fallback) + Instant Telegram Bot Alert + Optional HMAC Webhooks & Resend
 // 4. Deliverability: Reply-To founder inbox + Signed RFC-8058 One-Click Unsubscribe (/api/unsubscribe)
 
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -494,6 +494,115 @@ async function postSignedOutboundWebhook(options: {
   }
 }
 
+const TELEGRAM_BOT_TOKEN_PATTERN = /^\d{6,15}:[A-Za-z0-9_-]{20,80}$/;
+const TELEGRAM_CHAT_ID_PATTERN = /^-?\d{5,20}$/;
+
+function readTelegramConfig(): { token: string; chatId: string } | null {
+  const token = (process.env.TELEGRAM_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_CHAT_ID || process.env.ALLOWED_USER_ID || '').trim();
+  if (!token || !chatId) {
+    return null;
+  }
+  if (!TELEGRAM_BOT_TOKEN_PATTERN.test(token) || !TELEGRAM_CHAT_ID_PATTERN.test(chatId)) {
+    return null;
+  }
+  return { token, chatId };
+}
+
+function formatTelegramLeadMessage(
+  record: Record<string, unknown>,
+  storedInDatabase: boolean
+): string {
+  const routingQueue = String(record.routingQueue || 'STANDARD');
+  const headerIcon = routingQueue === 'PRIORITY' ? '🔥' : '📩';
+  const attr = isPlainObject(record.attribution) ? record.attribution : {};
+  const sourceParts = [
+    String(attr.channel || 'direct'),
+    attr.utm_source ? `utm_source=${String(attr.utm_source)}` : '',
+    attr.utm_campaign ? `utm_campaign=${String(attr.utm_campaign)}` : '',
+    attr.audit_slug ? `audit=${String(attr.audit_slug)}` : '',
+  ].filter(Boolean);
+
+  const lines = [
+    `${headerIcon} NEUER VELTOR WEBSITE-LEAD (${routingQueue})`,
+    `Ref: ${String(record.referenceId || '-')} | Score: ${String(record.leadScore ?? '-')} | Region: ${String(record.jurisdiction || '-').toUpperCase()}`,
+    '',
+    `Name: ${String(record.fullName || '-')}`,
+    `Firma: ${String(record.company || '-')}`,
+    `E-Mail: ${String(record.workEmail || '-')}`,
+    `Telefon: ${String(record.phone || '-')}`,
+    `Website: ${String(record.domainUrl || '-')}`,
+    '',
+    `Branche: ${String(record.industry || '-')}`,
+    `Auftragswert: ${String(record.ticketSize || '-')}`,
+    `Timeline: ${String(record.timeline || '-')}`,
+    `Paket / Budget: ${String(record.budgetFit || '-')}`,
+    `Wartung: ${String(record.maintenanceOption || '-')}`,
+    `Quelle: ${sourceParts.join(' · ')}`,
+    `SLA: ${String(record.responseSla || '-')}`,
+  ];
+
+  if (!storedInDatabase) {
+    lines.push('', 'Hinweis: Direkt via Telegram zugestellt (kein Supabase/Upstash aktiv).');
+  }
+
+  return lines.join('\n').slice(0, 3900);
+}
+
+async function sendTelegramLeadAlert(
+  record: Record<string, unknown>,
+  storedInDatabase: boolean,
+  requestId: string
+): Promise<boolean> {
+  const tg = readTelegramConfig();
+  if (!tg) {
+    return false;
+  }
+
+  try {
+    const res = await safeServerFetch(`https://api.telegram.org/bot${tg.token}/sendMessage`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        chat_id: tg.chatId,
+        text: formatTelegramLeadMessage(record, storedInDatabase),
+        disable_web_page_preview: true,
+      }),
+    });
+
+    if (!res.ok) {
+      await triggerAdminAlert(
+        'telegram-lead-dispatch',
+        new Error(`Telegram API returned HTTP ${res.status}`),
+        requestId
+      );
+      return false;
+    }
+
+    const body = (await res.json().catch(() => null)) as { ok?: unknown } | null;
+    if (body && body.ok === false) {
+      await triggerAdminAlert(
+        'telegram-lead-dispatch',
+        new Error('Telegram API rejected message payload.'),
+        requestId
+      );
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    const errName = err instanceof Error ? err.name : 'UnknownError';
+    await triggerAdminAlert(
+      'telegram-lead-dispatch',
+      new Error(`Telegram dispatch failed (${errName})`),
+      requestId
+    );
+    return false;
+  }
+}
+
 async function persistAndForward(
   record: Record<string, unknown>,
   serverConsentVerifiedMarketing: boolean,
@@ -594,6 +703,13 @@ async function persistAndForward(
     }
   }
 
+  // Step 3B: Instant Telegram Bot push notification (works with or without Resend/Supabase)
+  const storedInDatabase = persisted;
+  const telegramDelivered = await sendTelegramLeadAlert(record, storedInDatabase, requestId);
+  if (!persisted && telegramDelivered) {
+    persisted = true;
+  }
+
   if (!persisted) {
     if (isProductionRuntime()) {
       throw new Error('No durable lead storage backend accepted the submission.');
@@ -607,7 +723,7 @@ async function persistAndForward(
     });
   }
 
-  // Step 3B: Downstream automation webhook (Make.com) with fail-closed HMAC-SHA256 signature
+  // Step 3C: Downstream automation webhook (Make.com) with fail-closed HMAC-SHA256 signature
   if (isSafeOutboundHttpsUrl(makeWebhook)) {
     await postSignedOutboundWebhook({
       url: makeWebhook,
@@ -618,7 +734,7 @@ async function persistAndForward(
     });
   }
 
-  // Step 3C: Internal notification + Deliverability-compliant Resend confirmation
+  // Step 3D: Optional internal notification + Deliverability-compliant Resend confirmation
   const sanitizedFrom = sanitizeHeaderValue(process.env.LEAD_FROM_EMAIL, 200);
   if (resendKey && sanitizedFrom) {
     const replyToAddress = sanitizeHeaderValue(
@@ -745,7 +861,7 @@ async function persistAndForward(
     }
   }
 
-  // Step 3D: Signed server-side conversion ping ONLY when HttpOnly consent cookie verified marketing=true
+  // Step 3E: Signed server-side conversion ping ONLY when HttpOnly consent cookie verified marketing=true
   if (isSafeOutboundHttpsUrl(serverConversionWebhook) && serverConsentVerifiedMarketing) {
     await postSignedOutboundWebhook({
       url: serverConversionWebhook,
