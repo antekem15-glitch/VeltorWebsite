@@ -273,14 +273,27 @@ export interface ContentBundle {
   };
   thankYou: {
     heading: string;
+    fallbackHeading: string;
+    pageTitle: string;
+    backToSite: string;
     referenceLabel: string;
     queueLabel: string;
     slaLabel: string;
+    queueLabels: {
+      priority: string;
+      standard: string;
+    };
+    slaLabels: {
+      priority: string;
+      standard: string;
+    };
     channelMessages: Record<'cold-paid' | 'warm-outreach' | 'high-intent-search' | 'direct', string>;
     checklistHeading: string;
     checklistItems: string[];
     calendarHeading: string;
+    calendarSubline: string;
     calendarCta: string;
+    directContactNote: string;
     resetButton: string;
   };
   cookie: {

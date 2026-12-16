@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -16,9 +16,7 @@ import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from '.
 import { getAttribution } from '../utils/attribution';
 import { pushFunnelEvent } from '../utils/consentManager';
 import type { EstimatorSelection } from './SystemEstimator';
-import type { LeadSubmissionResult } from './ThankYouView';
-
-const ThankYouView = lazy(() => import('./ThankYouView'));
+import { saveLastSubmission, type LeadSubmissionResult } from '../utils/submissionStore';
 
 interface MultiStepFunnelProps {
   jurisdiction: JurisdictionId;
@@ -28,6 +26,7 @@ interface MultiStepFunnelProps {
   estimatorSelection: EstimatorSelection | null;
   preselectedSectorId?: SectorId | null;
   preselectedTierId?: TierId | null;
+  onSubmissionComplete: (result: LeadSubmissionResult) => void;
 }
 
 interface FieldErrors {
@@ -139,6 +138,7 @@ export default function MultiStepFunnel({
   estimatorSelection,
   preselectedSectorId = null,
   preselectedTierId = null,
+  onSubmissionComplete,
 }: MultiStepFunnelProps) {
   const formIdPrefix = useId();
   const f = t.funnel;
@@ -177,13 +177,12 @@ export default function MultiStepFunnel({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<LeadSubmissionResult | null>(null);
 
   const emailTypo = detectEmailTypo(workEmail);
 
   // Persist non-PII funnel progress only (never store personal contact details in Web Storage)
   useEffect(() => {
-    if (typeof window === 'undefined' || result) return;
+    if (typeof window === 'undefined') return;
     try {
       const draft: SavedDraft = {
         step,
@@ -193,7 +192,7 @@ export default function MultiStepFunnel({
     } catch {
       // Ignore storage error
     }
-  }, [step, industryId, result]);
+  }, [step, industryId]);
 
   useEffect(() => {
     const incomingSector = preselectedSectorId || estimatorSelection?.sectorId;
@@ -523,13 +522,18 @@ export default function MultiStepFunnel({
         has_estimator: Boolean(estimatorSelection),
       });
 
-      setResult({
+      const submissionResult: LeadSubmissionResult = {
         referenceId: data.referenceId || 'VL-CONFIRMED',
         routingQueue: data.routingQueue || 'VELTOR_STANDARD_DISCOVERY',
-        responseSla: data.responseSla || 'Within 1 working day',
+        responseSla: data.responseSla || t.thankYou.slaLabels.standard,
         fullName: data.fullName || fullName.trim(),
         channel: attribution.channel,
-      });
+        jurisdiction,
+      };
+
+      saveLastSubmission(submissionResult);
+      setIdempotencyKey(createIdempotencyKey());
+      onSubmissionComplete(submissionResult);
     } catch {
       setSubmitError(f.fallbackError);
     } finally {
@@ -537,37 +541,9 @@ export default function MultiStepFunnel({
     }
   };
 
-  const handleReset = () => {
-    setResult(null);
-    setStep(1);
-    setFieldErrors({});
-    setSubmitError(null);
-    setTouchedFields({});
-    completedFieldsRef.current.clear();
-    setIdempotencyKey(createIdempotencyKey());
-  };
-
   const isEmailValid = Boolean(touchedFields.workEmail && !fieldErrors.workEmail && workEmail.trim() && !validateSingleField('workEmail'));
   const isNameValid = Boolean(touchedFields.fullName && !fieldErrors.fullName && fullName.trim().length >= 2);
   const isCompanyValid = Boolean(touchedFields.company && !fieldErrors.company && company.trim().length >= 2);
-
-  if (result) {
-    return (
-      <section id="funnel" className="bg-ivory py-16 sm:py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <Suspense
-            fallback={
-              <div className="border border-stone-rule bg-ivory-paper p-8 text-sm text-body">
-                {f.statusChecking}
-              </div>
-            }
-          >
-            <ThankYouView result={result} t={t} onReset={handleReset} />
-          </Suspense>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id="funnel" className="bg-ivory pt-10 pb-16 sm:py-20 lg:py-24">

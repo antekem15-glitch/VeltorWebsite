@@ -338,7 +338,11 @@ async function saveIdempotencyRecord(
   }
 }
 
-function scoreAndRouteLead(budgetFit: string, ticketSize: string): {
+function scoreAndRouteLead(
+  budgetFit: string,
+  ticketSize: string,
+  jurisdiction: string
+): {
   leadScore: number;
   routingQueue: string;
   responseSla: string;
@@ -358,17 +362,19 @@ function scoreAndRouteLead(budgetFit: string, ticketSize: string): {
     ticketSize.includes('8.000') ||
     ticketSize.includes('8,000');
 
+  const isGerman = jurisdiction === 'dach';
+
   if (highBudget) {
     return {
       leadScore: 90,
       routingQueue: 'VELTOR_PRIORITY_CLOSER',
-      responseSla: 'Within 4 working hours',
+      responseSla: isGerman ? 'Innerhalb von 4 Werktagsstunden' : 'Within 4 working hours',
     };
   }
   return {
     leadScore: 65,
     routingQueue: 'VELTOR_STANDARD_DISCOVERY',
-    responseSla: 'Within 1 working day',
+    responseSla: isGerman ? 'Innerhalb von 1 Werktag' : 'Within 1 working day',
   };
 }
 
@@ -629,8 +635,11 @@ async function persistAndForward(
       `[${String(record.routingQueue)}] ${String(record.referenceId)} (${safeSubjectCompany})`,
       200
     );
+    const isGermanLead = String(record.jurisdiction) === 'dach';
     const prospectSubject = sanitizeHeaderValue(
-      `VELTOR Audit Confirmation (${String(record.referenceId)})`,
+      isGermanLead
+        ? `VELTOR System-Audit Bestätigung (${String(record.referenceId)})`
+        : `VELTOR Audit Confirmation (${String(record.referenceId)})`,
       200
     );
 
@@ -700,16 +709,28 @@ async function persistAndForward(
           reply_to: replyToAddress,
           headers: prospectHeaders,
           subject: prospectSubject,
-          text: [
-            `Hello ${String(record.fullName)},`,
-            '',
-            `We received your system audit request (${String(record.referenceId)}) for ${String(record.company)}.`,
-            `Target response SLA: ${String(record.responseSla)}.`,
-            'Direct calendar link (15 min): https://cal.com/veltorcore/15min',
-            '',
-            'Reply directly to this email if you want to share your domain or current ad funnel beforehand.',
-            'Ante Katic, VELTOR (Vienna)',
-          ].join('\n'),
+          text: (isGermanLead
+            ? [
+                `Hallo ${String(record.fullName)},`,
+                '',
+                `wir haben Ihre System-Audit-Anfrage (${String(record.referenceId)}) für ${String(record.company)} erhalten.`,
+                `Ziel-Rückmeldung: ${String(record.responseSla)}.`,
+                'Direkter Kalender-Link (15 Min.): https://cal.com/veltorcore/15min',
+                '',
+                'Antworten Sie einfach direkt auf diese E-Mail, falls Sie vorab Ihre Domain oder aktuelle Kampagnen-URL teilen möchten.',
+                'Ante Katic, VELTOR (Wien)',
+              ]
+            : [
+                `Hello ${String(record.fullName)},`,
+                '',
+                `We received your system audit request (${String(record.referenceId)}) for ${String(record.company)}.`,
+                `Target response SLA: ${String(record.responseSla)}.`,
+                'Direct calendar link (15 min): https://cal.com/veltorcore/15min',
+                '',
+                'Reply directly to this email if you want to share your domain or current ad funnel beforehand.',
+                'Ante Katic, VELTOR (Vienna)',
+              ]
+          ).join('\n'),
         }),
       });
       if (!prospectRes.ok) {
@@ -814,6 +835,8 @@ export async function handleLeadCapture({
 
     // 4. Listener: Honeypot indistinguishable 201 acceptance
     if (typeof body.website_url === 'string' && body.website_url.trim().length > 0) {
+      const honeypotGerman =
+        typeof body.jurisdiction !== 'string' || body.jurisdiction.trim().toLowerCase() === 'dach';
       return {
         status: 201,
         corsOrigin,
@@ -821,7 +844,7 @@ export async function handleLeadCapture({
           ok: true,
           referenceId: generateReferenceId(),
           routingQueue: 'VELTOR_STANDARD_DISCOVERY',
-          responseSla: 'Within 1 working day',
+          responseSla: honeypotGerman ? 'Innerhalb von 1 Werktag' : 'Within 1 working day',
           fullName: 'Client',
         },
       };
@@ -1000,7 +1023,7 @@ export async function handleLeadCapture({
     // 8. Server-side HttpOnly consent verification
     const serverConsent = parseServerConsentCookie(headers);
 
-    const routing = scoreAndRouteLead(budgetFit, ticketSize);
+    const routing = scoreAndRouteLead(budgetFit, ticketSize, jurisdiction);
     const referenceId = generateReferenceId();
 
     const rawChannel = sanitizeText(rawAttr.channel ?? 'direct', 40);

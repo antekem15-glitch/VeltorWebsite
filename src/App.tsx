@@ -13,6 +13,11 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import type { EstimatorSelection } from './components/SystemEstimator';
 import type { LegalPageType } from './components/LegalPages';
+import {
+  clearLastSubmission,
+  readLastSubmission,
+  type LeadSubmissionResult,
+} from './utils/submissionStore';
 
 const loadBelowFoldSections = () => import('./components/BelowFoldSections');
 
@@ -24,6 +29,7 @@ const BelowFoldChrome = lazy(() =>
 );
 const LegalPages = lazy(() => import('./components/LegalPages'));
 const AuditPage = lazy(() => import('./components/AuditPage'));
+const ThankYouView = lazy(() => import('./components/ThankYouView'));
 
 const REGION_STORAGE_KEY = 'veltor_jurisdiction_v1';
 
@@ -53,7 +59,7 @@ function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
     return 'ie';
   }
-  if (pathname === '/legal-notice' || pathname === '/privacy-policy') {
+  if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
     try {
       const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
       if (saved === 'uk' || saved === 'ie') return saved;
@@ -61,6 +67,9 @@ function resolveInitialJurisdiction(pathname: string): JurisdictionId {
       // Ignore storage failure
     }
     return 'uk';
+  }
+  if (pathname === '/danke') {
+    return 'dach';
   }
   try {
     const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
@@ -78,18 +87,31 @@ function getLegalPageType(pathname: string): LegalPageType | null {
   return null;
 }
 
+function getCurrentPathname(): string {
+  if (typeof window === 'undefined') return '/';
+  return window.location.pathname.replace(/\/+$/, '') || '/';
+}
+
 export default function App() {
-  const pathname =
-    typeof window !== 'undefined'
-      ? window.location.pathname.replace(/\/+$/, '') || '/'
-      : '/';
+  const [pathname, setPathname] = useState<string>(() => getCurrentPathname());
+  const [submissionResult, setSubmissionResult] = useState<LeadSubmissionResult | null>(() =>
+    readLastSubmission()
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPathname(getCurrentPathname());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const landingMode = resolveLandingMode(pathname);
   const [jurisdiction, setJurisdiction] = useState<JurisdictionId>(() =>
-    resolveInitialJurisdiction(pathname)
+    resolveInitialJurisdiction(getCurrentPathname())
   );
   const [contentBundle, setContentBundle] = useState<ContentBundle>(() =>
-    getCachedContent(resolveInitialJurisdiction(pathname))
+    getCachedContent(resolveInitialJurisdiction(getCurrentPathname()))
   );
   const [variantId] = useState<VariantId>(() => resolveActiveVariant());
   const [estimatorSelection, setEstimatorSelection] = useState<EstimatorSelection | null>(null);
@@ -139,22 +161,55 @@ export default function App() {
   };
 
   const legalPageType = getLegalPageType(pathname);
+  const isThankYouPage = pathname === '/danke' || pathname === '/thank-you';
 
   useEffect(() => {
-    if (legalPageType || pathname.startsWith('/audit/')) return;
+    if (legalPageType || isThankYouPage || pathname.startsWith('/audit/')) return;
     document.documentElement.lang = activeJur.lang;
     document.title = t.metaTitle;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute('content', t.metaDescription);
     }
-  }, [activeJur.lang, t.metaTitle, t.metaDescription, legalPageType, pathname]);
+  }, [activeJur.lang, t.metaTitle, t.metaDescription, legalPageType, isThankYouPage, pathname]);
 
   if (pathname.startsWith('/audit/')) {
     const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');
     return (
       <Suspense fallback={<div className="min-h-screen bg-obsidian" />}>
         <AuditPage slug={slug} />
+      </Suspense>
+    );
+  }
+
+  if (isThankYouPage) {
+    const handleReturnHome = () => {
+      clearLastSubmission();
+      setSubmissionResult(null);
+      const homePath = '/';
+      window.history.pushState(null, '', homePath);
+      setPathname(homePath);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    const handleThankYouJurisdiction = (next: JurisdictionId) => {
+      handleSelectJurisdiction(next);
+      const targetPath = next === 'dach' ? '/danke' : '/thank-you';
+      if (pathname !== targetPath) {
+        window.history.replaceState(null, '', targetPath);
+        setPathname(targetPath);
+      }
+    };
+
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+        <ThankYouView
+          result={submissionResult}
+          jurisdiction={jurisdiction}
+          t={t}
+          onChangeJurisdiction={handleThankYouJurisdiction}
+          onReturnHome={handleReturnHome}
+        />
       </Suspense>
     );
   }
@@ -171,6 +226,14 @@ export default function App() {
       </Suspense>
     );
   }
+
+  const handleSubmissionComplete = (result: LeadSubmissionResult) => {
+    setSubmissionResult(result);
+    const targetPath = jurisdiction === 'dach' ? '/danke' : '/thank-you';
+    window.history.pushState(null, '', targetPath);
+    setPathname(targetPath);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   const scrollToFunnel = () => {
     void loadBelowFoldSections();
@@ -246,6 +309,7 @@ export default function App() {
             preselectedTierId={preselectedTierId}
             onSelectSector={handleSelectSector}
             onStartFunnel={handleSelectTier}
+            onSubmissionComplete={handleSubmissionComplete}
           />
         </Suspense>
       </main>

@@ -464,18 +464,29 @@ export const DACH_CONTENT: ContentBundle = {
   },
   thankYou: {
     heading: 'Ihre System-Audit-Anfrage ist eingegangen',
+    fallbackHeading: 'Vielen Dank für Ihre Anfrage bei VELTOR',
+    pageTitle: 'VELTOR | System-Audit bestätigt',
+    backToSite: 'Zurück zu VELTOR',
     referenceLabel: 'Referenz-ID',
     queueLabel: 'Routing-Status',
     slaLabel: 'Ziel-Rückmeldung',
+    queueLabels: {
+      priority: 'Priorisierte Erstprüfung',
+      standard: 'Standard-Erstprüfung',
+    },
+    slaLabels: {
+      priority: 'Innerhalb von 4 Werktagsstunden',
+      standard: 'Innerhalb von 1 Werktag',
+    },
     channelMessages: {
       'cold-paid':
-        'Ihre Anfrage aus unserer Kampagne ist priorisiert eingegangen. Sichern Sie sich direkt unten Ihren 15-Minuten-Slot oder warten Sie auf unsere persönliche Rückmeldung innerhalb des angegebenen Zeitfensters.',
+        'Ihre Anfrage aus unserer Kampagne ist priorisiert eingegangen. Sichern Sie sich direkt rechts Ihren 15-Minuten-Slot oder warten Sie auf unsere persönliche Rückmeldung innerhalb des angegebenen Zeitfensters.',
       'warm-outreach':
         'Vielen Dank für Ihre Rückmeldung auf unseren direkten Kontakt bzw. Video-Audit. Wählen Sie direkt den passenden 15-Minuten-Termin im Kalender.',
       'high-intent-search':
         'Ihre Anfrage wurde strukturiert erfasst. Wir prüfen vor dem Gespräch Ihre Domain und Ihre aktuelle Anfrage-Strecke.',
       direct:
-        'Ihre Anfrage wurde erfolgreich gespeichert. Sie können direkt unten einen kurzen 15-Minuten-Termin reservieren.',
+        'Ihre Anfrage wurde erfolgreich gespeichert. Reservieren Sie direkt im Kalender einen 15-Minuten-Slot für die technische Ersteinschätzung.',
     },
     checklistHeading: 'Kurze Vorbereitung für das 15-Minuten-Gespräch',
     checklistItems: [
@@ -484,8 +495,10 @@ export const DACH_CONTENT: ContentBundle = {
       'Entscheiden, wer eingehende qualifizierte Leads im Team übernimmt.',
     ],
     calendarHeading: 'Direkt 15-Minuten-Erstgespräch reservieren',
-    calendarCta: 'Termin auf Cal.com auswählen',
-    resetButton: 'Neue Anfrage starten',
+    calendarSubline: 'Ohne Wartezeit direkt mit Ante Katic · Keine Verkaufspräsentation, nur technische Systemprüfung.',
+    calendarCta: 'Kalender in neuem Tab öffnen',
+    directContactNote: 'Fragen vorab oder möchten Sie Ihre URL direkt senden?',
+    resetButton: 'Zurück zur Startseite',
   },
   cookie: {
     title: 'Datenschutz & Cookie-Einstellungen',

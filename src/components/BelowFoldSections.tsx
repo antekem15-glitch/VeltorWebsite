@@ -9,6 +9,7 @@ import LegalFooter from './LegalFooter';
 import MobileStickyBar from './MobileStickyBar';
 import CookieBanner from './CookieBanner';
 import type { EstimatorSelection } from './SystemEstimator';
+import type { LeadSubmissionResult } from '../utils/submissionStore';
 
 export interface BelowFoldMainProps {
   landingMode: LandingMode;
@@ -21,6 +22,7 @@ export interface BelowFoldMainProps {
   preselectedTierId: TierId | null;
   onSelectSector: (sectorId: SectorId, tierId: TierId) => void;
   onStartFunnel: (tierId?: TierId) => void;
+  onSubmissionComplete: (result: LeadSubmissionResult) => void;
 }
 
 export function BelowFoldMain({
@@ -34,6 +36,7 @@ export function BelowFoldMain({
   preselectedTierId,
   onSelectSector,
   onStartFunnel,
+  onSubmissionComplete,
 }: BelowFoldMainProps) {
   return (
     <>
@@ -53,6 +56,7 @@ export function BelowFoldMain({
           estimatorSelection={estimatorSelection}
           preselectedSectorId={preselectedSectorId}
           preselectedTierId={preselectedTierId}
+          onSubmissionComplete={onSubmissionComplete}
         />
       </FunnelErrorBoundary>
     </>

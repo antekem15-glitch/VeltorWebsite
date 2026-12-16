@@ -464,18 +464,29 @@ export const IE_CONTENT: ContentBundle = {
   },
   thankYou: {
     heading: 'Your system audit request is confirmed',
+    fallbackHeading: 'Thank you for contacting VELTOR',
+    pageTitle: 'VELTOR | System Audit Confirmed',
+    backToSite: 'Back to VELTOR',
     referenceLabel: 'Reference ID',
     queueLabel: 'Routing Queue',
     slaLabel: 'Target Response',
+    queueLabels: {
+      priority: 'Priority Review',
+      standard: 'Standard Discovery',
+    },
+    slaLabels: {
+      priority: 'Within 4 working hours',
+      standard: 'Within 1 working day',
+    },
     channelMessages: {
       'cold-paid':
-        'Your campaign inquiry has been prioritized. Book a 15-minute review slot below or wait for our direct response within the target SLA.',
+        'Your campaign inquiry has been prioritized. Book your 15-minute review slot directly in the calendar or wait for our personal reply within the target window.',
       'warm-outreach':
-        'Thank you for following up from our outreach or video audit. Pick your preferred 15-minute slot in the calendar below.',
+        'Thank you for following up from our outreach or video audit. Pick your preferred 15-minute slot in the calendar.',
       'high-intent-search':
         'Your inquiry has been logged cleanly. We will review your domain and current intake flow ahead of the call.',
       direct:
-        'Your inquiry has been recorded securely. You can reserve a 15-minute discovery slot directly below.',
+        'Your inquiry has been recorded securely. Reserve a 15-minute technical discovery slot directly in the calendar.',
     },
     checklistHeading: 'Quick preparation for the 15-minute call',
     checklistItems: [
@@ -484,8 +495,10 @@ export const IE_CONTENT: ContentBundle = {
       'Confirm who handles incoming qualified leads internally.',
     ],
     calendarHeading: 'Book your 15-minute discovery call directly',
-    calendarCta: 'Select a slot on Cal.com',
-    resetButton: 'Start another inquiry',
+    calendarSubline: 'Direct slot with Ante Katic · Focused technical architecture review, no sales pitch.',
+    calendarCta: 'Open calendar in a new tab',
+    directContactNote: 'Want to share your domain or campaign URL ahead of time?',
+    resetButton: 'Return to homepage',
   },
   cookie: {
     title: 'Privacy & Cookie Preferences (EU GDPR & Irish ePrivacy)',
