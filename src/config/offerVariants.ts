@@ -18,7 +18,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     A: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Schnelle B2B-Websites & automatische Anfrage-Prüfung | DACH, UK & Irland',
+      authoritySubline: 'Schnelle B2B-Websites & Anfrage-Prüfung | DACH, UK & IE',
       heroTitle: 'Passende B2B-Anfragen in unter 60 Sekunden vorprüfen und direkt in Ihren Kalender leiten.',
       heroSubtitle:
         'VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in DACH, UK und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
@@ -46,7 +46,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     A: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Fast B2B Websites & Automated Enquiry Filtering | England & Wales',
+      authoritySubline: 'Fast B2B Websites & Enquiry Filtering | England & Wales',
       heroTitle: 'Turn website visitors into qualified booked calls in under 60 seconds.',
       heroSubtitle:
         'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated enquiry filtering for UK B2B and local service firms. One-time fixed build from £4,500 with full code ownership.',
@@ -74,7 +74,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     A: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Fast B2B Websites & Automated Enquiry Filtering | Republic of Ireland',
+      authoritySubline: 'Fast B2B Websites & Enquiry Filtering | Republic of Ireland',
       heroTitle: 'Turn website visitors into qualified booked calls in under 60 seconds.',
       heroSubtitle:
         'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated enquiry filtering for Irish B2B and local service firms. One-time fixed build from €4,900 with full code ownership.',

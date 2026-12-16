@@ -95,7 +95,7 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
-      <div className="mx-auto flex min-h-[60px] max-w-7xl flex-nowrap items-center justify-between gap-3 px-4 py-1.5 sm:min-h-[70px] sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[60px] max-w-7xl flex-nowrap items-center justify-between gap-3 px-4 py-1.5 sm:h-[70px] sm:px-6 lg:px-8">
         <a
           href="/"
           className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-chalk no-underline sm:gap-3"
@@ -112,7 +112,7 @@ export default function Header({
             <span className="block font-display text-[15px] font-extrabold leading-snug tracking-[0.22em] text-chalk">
               {OPERATOR.brand}
             </span>
-            <span className="mt-0.5 hidden text-[11px] leading-snug text-chalk-dim xl:block">
+            <span className="mt-0.5 hidden max-w-[340px] truncate text-[11px] leading-snug text-chalk-dim xl:block">
               {variant.authoritySubline}
             </span>
           </div>
@@ -165,7 +165,7 @@ export default function Header({
 
       <nav
         aria-label="Mobile section navigation"
-        className="flex items-center justify-between gap-2 border-t border-basalt-rule bg-basalt-plaque px-3 sm:px-4 md:hidden"
+        className="flex h-[45px] items-center justify-between gap-2 border-t border-basalt-rule bg-basalt-plaque px-3 sm:px-4 md:hidden"
       >
         <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
           <a

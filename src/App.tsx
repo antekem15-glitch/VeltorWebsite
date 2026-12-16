@@ -8,7 +8,7 @@ import {
 import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from './i18n/shared';
 import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
-import { detectBrowserJurisdiction } from './utils/detectJurisdiction';
+import { REGION_STORAGE_KEY, resolveInitialJurisdiction } from './utils/detectJurisdiction';
 import { scrollToSection } from './utils/scrollToSection';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -32,8 +32,6 @@ const LegalPages = lazy(() => import('./components/LegalPages'));
 const AuditPage = lazy(() => import('./components/AuditPage'));
 const ThankYouView = lazy(() => import('./components/ThankYouView'));
 
-const REGION_STORAGE_KEY = 'veltor_jurisdiction_v1';
-
 function resolveLandingMode(pathname: string): LandingMode {
   if (pathname === '/apply' || pathname === '/funnel') {
     return 'CAMPAIGN_LANDING_PAGE';
@@ -45,40 +43,6 @@ function resolveLandingMode(pathname: string): LandingMode {
     }
   }
   return 'CORPORATE_SITE';
-}
-
-function resolveInitialJurisdiction(pathname: string): JurisdictionId {
-  if (typeof window === 'undefined') return 'dach';
-  const params = new URLSearchParams(window.location.search);
-  const qRegion = (params.get('region') || params.get('lang'))?.toLowerCase();
-  if (qRegion === 'dach' || qRegion === 'de' || qRegion === 'at' || qRegion === 'ch') {
-    return 'dach';
-  }
-  if (qRegion === 'uk' || qRegion === 'gb' || qRegion === 'en-gb') {
-    return 'uk';
-  }
-  if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
-    return 'ie';
-  }
-  if (pathname === '/impressum' || pathname === '/datenschutz' || pathname === '/danke') {
-    return 'dach';
-  }
-  if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
-    try {
-      const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-      if (saved === 'uk' || saved === 'ie') return saved;
-    } catch {
-      // Ignore storage failure
-    }
-    return detectBrowserJurisdiction() === 'ie' ? 'ie' : 'uk';
-  }
-  try {
-    const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-    if (saved === 'dach' || saved === 'uk' || saved === 'ie') return saved;
-  } catch {
-    // Ignore storage failure
-  }
-  return detectBrowserJurisdiction();
 }
 
 function getLegalPageType(pathname: string): LegalPageType | null {

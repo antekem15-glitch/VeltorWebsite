@@ -1,5 +1,7 @@
 import type { JurisdictionId } from '../config/offerVariants';
 
+export const REGION_STORAGE_KEY = 'veltor_jurisdiction_v1';
+
 const DACH_TIMEZONES = new Set([
   'europe/vienna',
   'europe/berlin',
@@ -57,4 +59,38 @@ export function detectBrowserJurisdiction(
   if (DACH_TIMEZONES.has(tz)) return 'dach';
 
   return 'dach';
+}
+
+export function resolveInitialJurisdiction(pathname: string): JurisdictionId {
+  if (typeof window === 'undefined') return 'dach';
+  const params = new URLSearchParams(window.location.search);
+  const qRegion = (params.get('region') || params.get('lang'))?.toLowerCase();
+  if (qRegion === 'dach' || qRegion === 'de' || qRegion === 'at' || qRegion === 'ch') {
+    return 'dach';
+  }
+  if (qRegion === 'uk' || qRegion === 'gb' || qRegion === 'en-gb') {
+    return 'uk';
+  }
+  if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
+    return 'ie';
+  }
+  if (pathname === '/impressum' || pathname === '/datenschutz' || pathname === '/danke') {
+    return 'dach';
+  }
+  if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
+    try {
+      const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
+      if (saved === 'uk' || saved === 'ie') return saved;
+    } catch {
+      // Ignore storage failure
+    }
+    return detectBrowserJurisdiction() === 'ie' ? 'ie' : 'uk';
+  }
+  try {
+    const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
+    if (saved === 'dach' || saved === 'uk' || saved === 'ie') return saved;
+  } catch {
+    // Ignore storage failure
+  }
+  return detectBrowserJurisdiction();
 }

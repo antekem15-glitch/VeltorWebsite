@@ -169,7 +169,7 @@ function localApiPlugin(): Plugin {
             JSON.stringify({
               ok: false,
               error:
-                'Request could not be processed automatically. Please email ante.katic@veltorweb.com directly.',
+                'Request could not be processed automatically. Please email info@veltorweb.com directly.',
             })
           );
         }

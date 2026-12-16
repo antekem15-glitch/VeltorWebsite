@@ -10,6 +10,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="ard" href="/.well-known/ard.json">
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
     <meta property="og:type" content="website">
     <meta property="og:title" content="VELTOR | Schnelle B2B-Websites &amp; automatische Anfrage-Prüfung">
     <meta property="og:description" content="Schnelle Websites (unter 1,5 s), eigene Google- und Meta-Ads-Seiten und automatische Vorprüfung in unter 60 Sekunden für DACH, UK und Irland.">
@@ -40,12 +42,12 @@
     <div id="root">
       <div class="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
         <header class="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
-          <div class="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-            <a href="/" class="flex shrink-0 items-center gap-3 whitespace-nowrap text-chalk no-underline">
-              <img src="/favicon.svg" alt="" width="34" height="34" class="h-[34px] w-[34px] shrink-0 border border-brass/75">
+          <div class="mx-auto flex h-[60px] max-w-7xl flex-nowrap items-center justify-between gap-3 px-4 py-1.5 sm:h-[70px] sm:px-6 lg:px-8">
+            <a href="/" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-chalk no-underline sm:gap-3">
+              <img src="/favicon.svg" alt="" width="32" height="32" class="h-8 w-8 shrink-0 border border-brass/75 sm:h-[34px] sm:w-[34px]">
               <div>
                 <span class="block font-display text-[15px] font-extrabold leading-snug tracking-[0.22em] text-chalk">VELTOR</span>
-                <span class="mt-0.5 hidden text-[11px] leading-snug text-chalk-dim xl:block">Schnelle B2B-Websites &amp; automatische Anfrage-Prüfung | DACH, UK &amp; Irland</span>
+                <span class="mt-0.5 hidden max-w-[340px] truncate text-[11px] leading-snug text-chalk-dim xl:block">Schnelle B2B-Websites &amp; Anfrage-Prüfung | DACH, UK &amp; IE</span>
               </div>
             </a>
             <nav aria-label="Main navigation" class="hidden items-center gap-8 md:flex">
@@ -54,14 +56,24 @@
               <a href="#packages" class="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted">Pakete &amp; Preise</a>
             </nav>
             <div class="flex shrink-0 items-center gap-2.5">
-              <div class="inline-flex items-center border border-basalt-rule bg-basalt p-0.5">
-                <span class="inline-flex min-h-[44px] items-center bg-brass px-2.5 font-mono-num text-[11px] font-semibold text-basalt">DE · DACH</span>
-                <span class="inline-flex min-h-[44px] items-center px-2.5 font-mono-num text-[11px] font-semibold text-chalk-muted">EN · UK</span>
-                <span class="inline-flex min-h-[44px] items-center px-2.5 font-mono-num text-[11px] font-semibold text-chalk-muted">EN · IE</span>
+              <div class="hidden sm:block">
+                <div class="inline-flex items-center border border-basalt-rule bg-basalt p-0.5">
+                  <span class="inline-flex min-h-[44px] items-center bg-brass px-2.5 font-mono-num text-[11px] font-semibold text-basalt">DE · DACH</span>
+                  <span class="inline-flex min-h-[44px] items-center px-2.5 font-mono-num text-[11px] font-semibold text-chalk-muted">EN · UK</span>
+                  <span class="inline-flex min-h-[44px] items-center px-2.5 font-mono-num text-[11px] font-semibold text-chalk-muted">EN · IE</span>
+                </div>
               </div>
-              <a href="#funnel" class="inline-flex min-h-[44px] shrink-0 items-center justify-center bg-ivory px-4 text-xs font-bold text-basalt sm:px-5 sm:text-[13px]">Website-Check starten</a>
+              <a href="#funnel" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-ivory px-3.5 text-xs font-bold text-basalt sm:px-5 sm:text-[13px]">Website-Check starten</a>
             </div>
           </div>
+          <nav aria-label="Mobile section navigation" class="flex h-[45px] items-center justify-between gap-2 border-t border-basalt-rule bg-basalt-plaque px-3 sm:px-4 md:hidden">
+            <div class="flex min-w-0 items-center gap-3.5 sm:gap-5">
+              <a href="#proof" class="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted">Nachweis</a>
+              <a href="#sectors" class="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted">Branchen</a>
+              <a href="#packages" class="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted">Pakete &amp; Preise</a>
+            </div>
+            <span class="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden">DACH &darr;</span>
+          </nav>
         </header>
 
         <main id="main-content">

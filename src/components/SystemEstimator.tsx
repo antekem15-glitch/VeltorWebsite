@@ -198,7 +198,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
               <dd className="mt-0.5 text-sm font-extrabold leading-snug text-ink tabular-nums sm:text-base">
                 {result.tierLabel}
               </dd>
-              <p className="mt-0.5 text-xs font-medium text-body">{result.architectureName}</p>
+              <dd className="mt-0.5 text-xs font-medium text-body">{result.architectureName}</dd>
             </div>
             <div className="border-t border-stone-rule/80 pt-2">
               <dt className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-muted">
