@@ -192,8 +192,8 @@ export default function AuditPage({ slug }: AuditPageProps) {
                 </h1>
                 <p className="font-editorial mt-3 max-w-[66ch] text-base leading-relaxed text-chalk-muted sm:text-lg">
                   {isGerman
-                    ? 'Ich habe mir Ihre aktuelle Website und Anfrage-Strecke angesehen und die konkreten Hebel für schnellere Ladezeiten und sofortige Lead-Vorqualifizierung kurz zusammengefasst.'
-                    : 'I reviewed your current site and inquiry path and recorded the concrete levers for sub-second load speed and automated lead pre-qualification.'}
+                    ? 'Ich habe mir Ihre aktuelle Website und Anfrage-Strecke angesehen und die konkreten Punkte für schnellere Ladezeiten am Handy und sofortige Anfrage-Vorprüfung zusammengefasst.'
+                    : 'I reviewed your current website and enquiry flow and recorded the exact fixes for faster mobile load times and automated enquiry screening.'}
                 </p>
               </div>
 

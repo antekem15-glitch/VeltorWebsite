@@ -72,7 +72,7 @@ export const OPERATOR = {
   cityZip: '1130 Wien',
   countryDe: 'Österreich',
   countryEn: 'Austria',
-  email: 'ante.katic@veltorweb.com',
+  email: 'info@veltorweb.com',
   chamberDe: 'Wirtschaftskammer Wien (WKO, Fachgruppe UBIT)',
   chamberEn: 'Vienna Chamber of Commerce (WKO, UBIT)',
   authorityDe: 'Magistratisches Bezirksamt des 16. Bezirkes',

@@ -151,7 +151,6 @@ export default function MultiStepFunnel({
   const [step, setStep] = useState<1 | 2 | 3 | 4>(() =>
     initialDraft.step && initialDraft.step >= 1 && initialDraft.step <= 4 ? initialDraft.step : 1
   );
-  const [checkingStatus, setCheckingStatus] = useState(false);
 
   const [industryId, setIndustryId] = useState<string>(
     estimatorSelection?.sectorId || initialDraft.industryId || ''
@@ -275,11 +274,7 @@ export default function MultiStepFunnel({
       budget_fit: budgetFit,
       maintenance_option: maintenanceOption,
     });
-    setCheckingStatus(true);
-    window.setTimeout(() => {
-      setCheckingStatus(false);
-      setStep(4);
-    }, 280);
+    setStep(4);
   };
 
   const validateSingleField = (field: keyof FieldErrors): string | undefined => {
@@ -648,17 +643,7 @@ export default function MultiStepFunnel({
                   </div>
                 </div>
 
-                {checkingStatus ? (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="flex min-h-[220px] flex-col items-center justify-center gap-3 border border-stone-rule bg-ivory p-8 text-center"
-                  >
-                    <Loader2 className="h-6 w-6 animate-spin text-brass-ink" aria-hidden="true" />
-                    <p className="text-sm font-bold text-ink">{f.statusChecking}</p>
-                  </div>
-                ) : (
-                  <>
+                <>
                     {step === 1 && (
                       <div>
                         <h3 className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
@@ -1272,8 +1257,7 @@ export default function MultiStepFunnel({
                         </div>
                       </form>
                     )}
-                  </>
-                )}
+                </>
               </div>
             </div>
           </div>

@@ -61,7 +61,7 @@ const MAX_DEV_QUEUE_ENTRIES = 100;
 const IDEMPOTENCY_TTL_SECONDS = 3600;
 const IDEMPOTENCY_TTL_MS = IDEMPOTENCY_TTL_SECONDS * 1000;
 const IN_FLIGHT_LOCK_SECONDS = 30;
-const FOUNDER_REPLY_TO = 'ante.katic@veltorweb.com';
+const FOUNDER_REPLY_TO = 'info@veltorweb.com';
 
 const ALLOWED_JURISDICTIONS = new Set(['dach', 'uk', 'ie']);
 const ALLOWED_VARIANTS = new Set(['A', 'B']);
@@ -809,7 +809,7 @@ export async function handleLeadCapture({
         payload: {
           ok: false,
           error:
-            'Too many submissions from this connection. Please wait a few minutes or email ante.katic@veltorweb.com directly.',
+            'Too many submissions from this connection. Please wait a few minutes or email info@veltorweb.com directly.',
           requestId,
         },
       };
@@ -1112,7 +1112,7 @@ export async function handleLeadCapture({
       payload: {
         ok: false,
         error:
-          'We could not process your request automatically. Please email ante.katic@veltorweb.com directly.',
+          'We could not process your request automatically. Please email info@veltorweb.com directly.',
         requestId,
       },
     };

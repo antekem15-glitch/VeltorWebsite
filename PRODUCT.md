@@ -49,7 +49,7 @@ A single fixed-price system combining sub-second websites and conversion landing
 ## Brand Commitments
 
 - **Brand name & operator:** VELTOR, operated by Ante Katic, Speisinger Straße 18/1/9, 1130 Wien, Österreich (Wirtschaftskammer Wien / WKO, Fachgruppe UBIT; Magistratisches Bezirksamt des 16. Bezirkes).
-- **Contact & booking endpoints:** `ante.katic@veltorweb.com` and `https://cal.com/veltorcore/15min`.
+- **Contact & booking endpoints:** `info@veltorweb.com` and `https://cal.com/veltorcore/15min`.
 - **Voice:** Direct, factual, zero-fluff B2B tone in German (DACH) and English (UK/IE). No hype adjectives, no em dashes, and no unverified percentage claims.
 
 ## Evidence on Hand
