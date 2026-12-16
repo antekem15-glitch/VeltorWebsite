@@ -8,6 +8,7 @@ import {
 import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from './i18n/shared';
 import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
+import { detectBrowserJurisdiction } from './utils/detectJurisdiction';
 import { scrollToSection } from './utils/scrollToSection';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -59,6 +60,9 @@ function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
     return 'ie';
   }
+  if (pathname === '/impressum' || pathname === '/datenschutz' || pathname === '/danke') {
+    return 'dach';
+  }
   if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
     try {
       const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
@@ -66,10 +70,7 @@ function resolveInitialJurisdiction(pathname: string): JurisdictionId {
     } catch {
       // Ignore storage failure
     }
-    return 'uk';
-  }
-  if (pathname === '/danke') {
-    return 'dach';
+    return detectBrowserJurisdiction() === 'ie' ? 'ie' : 'uk';
   }
   try {
     const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
@@ -77,7 +78,7 @@ function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   } catch {
     // Ignore storage failure
   }
-  return 'dach';
+  return detectBrowserJurisdiction();
 }
 
 function getLegalPageType(pathname: string): LegalPageType | null {
