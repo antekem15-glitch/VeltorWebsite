@@ -519,63 +519,123 @@ export const DACH_CONTENT: ContentBundle = {
   },
   legal: {
     backToSite: 'Zurück zu VELTOR',
-    imprintTitle: 'Impressum (§ 5 ECG, § 14 UGB, § 5 DDG)',
-    privacyTitle: 'Datenschutzerklärung (DSGVO Art. 13)',
+    imprintTitle: 'Impressum (§ 5 ECG, § 25 MedienG, § 63 GewO, § 14 UGB, § 5 DDG)',
+    privacyTitle: 'Datenschutzerklärung (DSGVO Art. 13 & 14)',
     accessibilityTitle: 'Erklärung zur Barrierefreiheit (EAA / BaFG / BFSG)',
     imprintBlocks: [
       {
-        heading: 'Anbieter & verantwortliche Person',
+        heading: 'Informationen und Offenlegung gemäß § 5 (1) ECG, § 25 MedienG, § 63 GewO und § 14 UGB',
         lines: [
-          'VELTOR | Inhaber: Ante Katic (Einzelunternehmen)',
-          `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
-          `E-Mail: ${OPERATOR.email}`,
+          `Webseitenbetreiber: ${OPERATOR.owner} (${OPERATOR.brand})`,
+          `Anschrift: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
+          `Telefon: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
+          `E-Mail: ${OPERATOR.legalEmail} (Geschäftliche Projektanfragen: ${OPERATOR.email})`,
         ],
       },
       {
-        heading: 'Kammerzugehörigkeit & Aufsichtsbehörde',
+        heading: 'Behörde, Mitgliedschaften & anwendbare Rechtsvorschrift',
         lines: [
-          `Kammer: ${OPERATOR.chamberDe}`,
-          `Gewerbebehörde: ${OPERATOR.authorityDe}`,
-          'Anwendbare berufsrechtliche Vorschriften: Gewerbeordnung (GewO), abrufbar unter https://www.ris.bka.gv.at.',
+          `Gewerbeaufsichtsbehörde: ${OPERATOR.authorityDe}`,
+          `Mitgliedschaften: ${OPERATOR.chamberDe}`,
+          'Anwendbare Rechtsvorschrift: Gewerbeordnung (GewO), abrufbar unter https://www.ris.bka.gv.at.',
         ],
       },
       {
-        heading: 'Unternehmensgegenstand',
+        heading: 'Berufsbezeichnung / Unternehmensgegenstand',
         lines: [
           'Konzeption, Entwicklung und technische Umsetzung von B2B-Websites, Kampagnen-Landingpages und automatisierten Lead-Qualifizierungs-Systemen.',
+        ],
+      },
+      {
+        heading: 'Online-Streitbeilegung & B2B-Hinweis',
+        lines: [
+          'Unser Leistungsangebot richtet sich ausschließlich an Unternehmerinnen und Unternehmer (B2B).',
+          'Die frühere Online-Streitbeilegungsplattform (OS-Plattform) der Europäischen Kommission wurde gemäß Verordnung (EU) 2024/3228 mit 20. Juli 2025 eingestellt. Wir sind weder verpflichtet noch bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle (AStG / VSBG) teilzunehmen.',
+        ],
+      },
+      {
+        heading: 'Urheberrecht',
+        lines: [
+          'Die Inhalte dieser Webseite unterliegen, soweit dies rechtlich möglich ist, diversen Schutzrechten (z. B. dem Urheberrecht). Jegliche Verwendung oder Verbreitung von bereitgestelltem Material, welche urheberrechtlich untersagt ist, bedarf schriftlicher Zustimmung des Webseitenbetreibers.',
+        ],
+      },
+      {
+        heading: 'Haftungsausschluss',
+        lines: [
+          'Trotz sorgfältiger inhaltlicher Kontrolle übernimmt der Webseitenbetreiber dieser Webseite keine Haftung für die Inhalte externer Links. Für den Inhalt der verlinkten Seiten sind ausschließlich deren Betreiber verantwortlich. Sollten Sie dennoch auf ausgehende Links aufmerksam werden, welche auf eine Webseite mit rechtswidriger Tätigkeit oder Information verweisen, ersuchen wir um entsprechenden Hinweis, um diese nach § 17 Abs. 2 ECG umgehend zu entfernen.',
+          'Die Urheberrechte Dritter werden vom Betreiber dieser Webseite mit größter Sorgfalt beachtet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden derartiger Rechtsverletzungen werden wir den betroffenen Inhalt umgehend entfernen.',
         ],
       },
     ],
     privacyBlocks: [
       {
-        heading: '1. Verantwortlicher (Art. 4 Abs. 7 DSGVO)',
+        heading: '1. Bezeichnung der Verarbeitungstätigkeit & Verantwortlicher',
         lines: [
-          `Ante Katic (VELTOR), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
-          `Kontakt Datenschutz: ${OPERATOR.email}`,
+          'Im Rahmen unserer unternehmerischen Tätigkeit verarbeiten wir personenbezogene Daten. Nachfolgend informieren wir Sie gemäß Art. 13 und 14 DSGVO, welche Daten wir zu welchen Zwecken und auf welcher Rechtsgrundlage verarbeiten.',
+          'Verarbeitungstätigkeit: Betrieb dieser Website und der Kampagnen-Route (/apply), technische Absicherung und Missbrauchsschutz, Bearbeitung von Website-Check- und Projektanfragen, Terminbuchung über Cal.com, freiwillige E-Mail-Follow-ups sowie optionales Cookie-/Consent-Management.',
+          `Verantwortlicher: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
+          `Telefon: ${OPERATOR.phoneDisplay} · E-Mail (Datenschutz & Rechtliches): ${OPERATOR.legalEmail} · Geschäftsanfragen: ${OPERATOR.email}`,
+          'Datenschutzbeauftragter: Es ist kein Datenschutzbeauftragter bestellt, da die gesetzlichen Voraussetzungen gemäß Art. 37 DSGVO nicht vorliegen.',
         ],
       },
       {
-        heading: '2. Zwecke & Rechtsgrundlagen (Art. 6 DSGVO)',
+        heading: '2. Zuständige Aufsichtsbehörde',
         lines: [
-          'Qualifizierungs- & Audit-Anfragen: Verarbeitung von Kontakt-, Unternehmens-, Estimator- und Attributionsdaten zur Bearbeitung Ihrer vorvertraglichen Anfrage gemäß Art. 6 Abs. 1 lit. b DSGVO.',
-          'Optionale Audit-Follow-ups per E-Mail: Ausschließlich auf Basis Ihrer separaten, freiwilligen Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO inkl. 1-Klick-Abmeldung (RFC 8058).',
-          'Optionale Analyse- & Marketing-Tags (z. B. Microsoft Clarity, Conversion-Events): Standardmäßig blockiert (Consent Mode v2 Default Denied); Aktivierung erst nach explizitem Opt-in und serverseitiger Validierung über das HttpOnly-Cookie veltor_consent_v2 (Art. 6 Abs. 1 lit. a DSGVO, § 165 TKG 2021, § 25 TDDDG).',
+          'Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at.',
+          'Für Betroffene in Deutschland ist ergänzend die jeweilige Landesdatenschutzbehörde, in der Schweiz der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB, www.edoeb.admin.ch) zuständig.',
         ],
       },
       {
-        heading: '3. Empfänger, Auftragsverarbeiter & Drittlandtransfers (Art. 28, 44 ff. DSGVO)',
+        heading: '3. Verarbeitete Datenkategorien',
         lines: [
-          'Hosting & Serverless-Ausführung: Vercel Inc. (EU-US Data Privacy Framework / SCCs, AVV gemäß Art. 28 DSGVO).',
-          'Persistente Lead-Datenbank & Queue: Supabase / Upstash (AVV gemäß Art. 28 DSGVO).',
-          'Transaktionaler E-Mail-Versand & Terminbuchung: Resend / Cal.com (bei aktiver Buchung).',
+          'Kontakt-, Unternehmens- & Anfragedaten: Vor- und Nachname, Unternehmen, geschäftliche E-Mail-Adresse, optionale Telefonnummer, optionale Website-URL, Branche, Auftragswert, Zeitplan, Paket-/Budgetwahl sowie Estimator-Angaben.',
+          'Terminbuchungsdaten (bei aktiver Buchung über Cal.com): Name, E-Mail-Adresse, Terminzeitfenster, Zeitzone, optionale Telefonnummer und Notizen.',
+          'Vertrags- & Verrechnungsdaten (bei Auftragserteilung): Firmenwortlaut, Rechnungsanschrift, UID-Nummer, Leistungs- und Zahlungsdaten.',
+          'Technische Zugriffs-, Sicherheits-, Attributions- & Einwilligungsdaten: IP-Adresse (für Rate-Limiting gehasht), Zeitstempel, Browser-/Gerätedaten, UTM-/Klick-Parameter sofern vorhanden sowie serverseitig signierter Consent-Status (__Host-veltor_consent_v2).',
         ],
       },
       {
-        heading: '4. Speicherdauer & Betroffenenrechte (Art. 15–21, 77 DSGVO)',
+        heading: '4. Rechtsgrundlagen & Zwecke der Verarbeitung (Art. 6 DSGVO)',
         lines: [
-          'Anfragedaten werden spätestens 12 Monate nach Abschluss der Kommunikation gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten (§ 132 BAO / § 257 HGB) entgegenstehen.',
-          `Sie haben das Recht auf Auskunft, Berichtigung, Löschung (Art. 17 DSGVO), Einschränkung, Datenübertragbarkeit und Widerruf per E-Mail an ${OPERATOR.email}.`,
-          'Beschwerderecht: Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, dsb@dsb.gv.at.',
+          'Vertragserfüllung & vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO / Art. 31 Abs. 2 lit. a revDSG): Die im Anfrage-Funnel als Pflichtfelder markierten Angaben sind zur Bearbeitung Ihres Website-Checks, zur Angebotserstellung und zur Vertragserfüllung erforderlich. Ohne diese Daten können wir Ihre Anfrage nicht bearbeiten und keinen Vertrag abschließen. Die Pflicht-Checkbox im Formular bestätigt ausschließlich die Kenntnisnahme dieser Datenschutzerklärung.',
+          'Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 & § 174 TKG 2021, § 25 TDDDG): (1) Optionale Audit-Follow-ups und technische Hinweise per E-Mail ausschließlich bei aktivem Opt-in (inkl. 1-Klick-Abmeldung nach RFC 8058); (2) optionale Analyse- und Marketing-Tags (z. B. Microsoft Clarity, Conversion-Messung), die standardmäßig blockiert sind (Consent Mode v2 Default Denied) und erst nach explizitem Opt-in und serverseitiger Verifizierung über das HttpOnly-Cookie __Host-veltor_consent_v2 aktiviert werden.',
+          `Widerruf von Einwilligungen: Alle Einwilligungen können unabhängig voneinander jederzeit mit Wirkung für die Zukunft widerrufen werden, ohne dass die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung berührt wird. Wenden Sie sich hierzu an ${OPERATOR.owner} (${OPERATOR.legalEmail}) oder nutzen Sie den 1-Klick-Abmeldelink bzw. „Cookie-Einstellungen widerrufen / ändern“ im Footer.`,
+          'Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO): Bei Vertragsabschluss Verarbeitung von Vertrags- und Buchhaltungsdaten zur Erfüllung gesetzlicher Aufbewahrungspflichten (§ 132 BAO, § 212 UGB in Österreich; analog HGB/AO DE / OR CH) sowie datenschutzrechtlicher Nachweispflichten (Art. 7 Abs. 1 DSGVO).',
+          'Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO): Sicherer, stabiler Betrieb der Website sowie Schutz vor Spam, Bots, Missbrauch und Doppelübermittlungen (Rate-Limiting, Idempotenz-Prüfung, Honeypot, Sicherheits-Logs ohne Klartext-PII).',
+        ],
+      },
+      {
+        heading: '5. Empfänger, Auftragsverarbeiter & Drittlandübermittlung (Art. 28, 44 ff. DSGVO)',
+        lines: [
+          'Hosting & Serverless-Ausführung: Vercel Inc. (USA) – Übermittlung auf Basis des EU-US Data Privacy Framework (Art. 45 DSGVO) und EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).',
+          'Persistente Lead-Datenbank, Queue & Rate-Limiting (sofern aktiv): Supabase Inc. / Upstash Inc. (AVV gemäß Art. 28 DSGVO, EU-Region bzw. EU-Standardvertragsklauseln).',
+          'Interne Echtzeit-Benachrichtigung an den Betreiber: Telegram Messenger / Telegram FZ-LLC (Benachrichtigung bei neuen Website-Anfragen und Cal.com-Terminbuchungen zur raschen persönlichen Bearbeitung).',
+          'Terminbuchung (nur bei aktiver Nutzung): Cal.com, Inc. (USA – EU-US DPF / EU-Standardvertragsklauseln).',
+          'Optionaler transaktionaler E-Mail-Versand / CRM-Automatisierung (nur sofern aktiviert): Resend, Inc. / Make (AVV gemäß Art. 28 DSGVO / EU-Standardvertragsklauseln). Keine Weitergabe oder Verkauf von Daten an Dritte zu Werbezwecken.',
+        ],
+      },
+      {
+        heading: '6. Speicherdauer',
+        lines: [
+          'Technische Sicherheits- & Rate-Limit-Daten: Kurzfristig für das jeweilige Sicherheitsfenster (10 Minuten bis max. 30 Tage).',
+          'Consent-Status-Cookie (__Host-veltor_consent_v2): Maximal 180 Tage oder bis zum vorherigen Widerruf.',
+          'Audit- & Projektanfragen ohne Vertragsabschluss: Löschung nach Abschluss der Kommunikation, spätestens nach 12 Monaten.',
+          'Vertrags- & Rechnungsdaten: 7 Jahre gemäß § 132 BAO / § 212 UGB (bzw. 6–10 Jahre nach HGB/AO DE / 10 Jahre OR CH), im Streitfall bis zur rechtskräftigen Erledigung. Opt-out- und Einwilligungsnachweise werden im gesetzlich erforderlichen Umfang (Art. 7 Abs. 1 DSGVO / Sperrliste) gespeichert.',
+        ],
+      },
+      {
+        heading: '7. Automatisierte Entscheidungsfindung (Art. 22 DSGVO) & EU AI Act (Art. 50)',
+        lines: [
+          'Es findet keine ausschließlich automatisierte Entscheidungsfindung einschließlich Profiling mit rechtlicher oder ähnlich erheblicher Wirkung im Sinne des Art. 22 DSGVO statt.',
+          'Auf dieser Website ist kein KI-Chatbot aktiv. Die interne Prioritäts-Einordnung eingehender Anfragen erfolgt streng regelbasiert nach Ihren Angaben; jede Anfrage wird persönlich von Ante Katic geprüft und beantwortet.',
+        ],
+      },
+      {
+        heading: '8. Rechtsbehelfsbelehrung (Betroffenenrechte Art. 15–21, 77 DSGVO)',
+        lines: [
+          'Ihnen stehen die Rechte auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerruf erteilter Einwilligungen (Art. 7 Abs. 3) sowie Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO) zu.',
+          `Zur Ausübung Ihrer Rechte genügt eine formlose E-Mail an ${OPERATOR.legalEmail}.`,
+          'Beschwerderecht: Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at.',
         ],
       },
     ],
@@ -590,7 +650,7 @@ export const DACH_CONTENT: ContentBundle = {
       {
         heading: 'Feedback & Durchsetzungsstelle',
         lines: [
-          `Barrieren melden: ${OPERATOR.email}`,
+          `Barrieren melden: ${OPERATOR.legalEmail} oder telefonisch unter ${OPERATOR.phoneDisplay}`,
           'Durchsetzungsstelle (AT): Sozialministeriumservice / Marktüberwachungsbehörde nach dem Barrierefreiheitsgesetz (BaFG).',
         ],
       },

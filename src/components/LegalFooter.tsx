@@ -1,4 +1,4 @@
-import { ExternalLink, Mail, MapPin } from 'lucide-react';
+import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
 import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
@@ -108,6 +108,15 @@ export default function LegalFooter({
                   className="font-mono-num text-chalk underline hover:text-brass"
                 >
                   {OPERATOR.email}
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+                <a
+                  href={OPERATOR.phoneHref}
+                  className="font-mono-num text-chalk underline hover:text-brass"
+                >
+                  {OPERATOR.phoneDisplay}
                 </a>
               </li>
             </ul>

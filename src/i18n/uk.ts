@@ -519,48 +519,79 @@ export const UK_CONTENT: ContentBundle = {
   },
   legal: {
     backToSite: 'Back to VELTOR',
-    imprintTitle: 'Legal Notice & Company Information (UK / Companies Act 2006)',
-    privacyTitle: 'Privacy Policy (UK GDPR & Data Protection Act 2018)',
+    imprintTitle: 'Legal Notice & Company Information (UK / Austrian ECG & UGB)',
+    privacyTitle: 'Privacy Policy (UK GDPR, DPA 2018 & EU GDPR)',
     accessibilityTitle: 'Accessibility Statement (WCAG 2.2 AA)',
     imprintBlocks: [
       {
-        heading: 'Operator & Registered Office',
+        heading: 'Website Operator & Statutory Disclosures (§ 5 ECG, § 25 MedienG, § 63 GewO, § 14 UGB)',
         lines: [
-          'Legal Operator: VELTOR (Sole Trader Ante Katic, Austria, serving UK B2B clients cross-border)',
+          `Website Operator: ${OPERATOR.owner} (${OPERATOR.brand}, EU Cross-Border Sole Trader serving UK B2B clients)`,
           `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
-          `Chamber Membership: ${OPERATOR.chamberEn}`,
-          `Contact Email: ${OPERATOR.email}`,
+          `Telephone: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
+          `Legal & Privacy Email: ${OPERATOR.legalEmail} (Business Inquiries: ${OPERATOR.email})`,
         ],
       },
       {
-        heading: 'Governing Law & B2B Contracting',
+        heading: 'Regulatory Authority, Chamber Membership & Business Scope',
         lines: [
-          'Services are offered to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work.',
+          `Trade Supervisory Authority: ${OPERATOR.authorityEn}`,
+          `Chamber Membership: ${OPERATOR.chamberEn}`,
+          'Applicable Trade Regulations: Austrian Trade Regulation Act (Gewerbeordnung, GewO), available at https://www.ris.bka.gv.at.',
+          'Business Scope: Conception, development, and technical implementation of B2B websites, campaign landing pages, and automated lead qualification systems.',
+        ],
+      },
+      {
+        heading: 'B2B Scope, Dispute Resolution, Copyright & External Links',
+        lines: [
+          'Services are offered exclusively to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work. The former EU Online Dispute Resolution (ODR) platform was discontinued on 20 July 2025 under Regulation (EU) 2024/3228.',
+          'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
+          'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of any unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
         ],
       },
     ],
     privacyBlocks: [
       {
-        heading: '1. Data Controller',
+        heading: '1. Data Controller & Scope of Processing',
         lines: [
-          `Ante Katic (VELTOR), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
-          `Privacy Contact: ${OPERATOR.email}`,
+          'This notice explains which personal data we process when you visit this website, submit a website audit inquiry, book a 15-minute call via Cal.com, or manage cookie preferences.',
+          `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+          `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
+          'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 UK GDPR / EU GDPR do not apply.',
         ],
       },
       {
-        heading: '2. Lawful Bases (UK GDPR & DPA 2018)',
+        heading: '2. Data Categories Processed',
         lines: [
-          'Audit & consultation requests: Processed under Art. 6(1)(b) UK GDPR (steps prior to entering a B2B contract).',
-          'Optional follow-up emails: Only sent with explicit opt-in consent under Art. 6(1)(a) UK GDPR and PECR Reg. 22, with RFC-8058 one-click unsubscribe headers.',
-          'Cookies & server-side conversion tracking: Strict prior opt-in under PECR. Client Consent Mode v2 defaults to denied and server-side events are gated by the HttpOnly veltor_consent_v2 cookie.',
+          'Contact, Company & Inquiry Data: Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
+          'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
+          'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
+          'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
         ],
       },
       {
-        heading: '3. Processors, Retention & ICO Right to Complain',
+        heading: '3. Lawful Bases & Purposes (UK GDPR Art. 6, DPA 2018 & PECR)',
         lines: [
-          'Sub-processors: Vercel (hosting), Supabase / Upstash (durable lead storage), Resend (transactional email), Cal.com (optional scheduling).',
-          'Inquiry records are deleted within 12 months of concluding communication unless statutory retention applies.',
-          'Supervisory Authority: Information Commissioner’s Office (ICO), Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF (https://ico.org.uk).',
+          'Contract & Pre-Contractual Steps (Art. 6(1)(b)): Mandatory audit form fields are necessary to review your inquiry and prepare a fixed-price B2B proposal. Without these details we cannot process your request. The form privacy checkbox records acknowledgement of this notice only.',
+          'Consent (Art. 6(1)(a) & PECR): (1) Optional follow-up emails only where you actively opt in (with RFC-8058 one-click unsubscribe); (2) optional analytics/marketing scripts (e.g. Microsoft Clarity, conversion tracking) remain blocked by default (Consent Mode v2 default denied) until explicit opt-in verified via the signed HttpOnly cookie __Host-veltor_consent_v2.',
+          `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, clicking unsubscribe, or using "Change or withdraw cookie consent" in the footer.`,
+          'Legal Obligation (Art. 6(1)(c)): Statutory commercial and tax retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof duties (Art. 7(1)).',
+          'Legitimate Interests (Art. 6(1)(f)): Secure, reliable operation of this site, abuse/bot prevention, rate limiting, and duplicate-submission protection.',
+        ],
+      },
+      {
+        heading: '4. Processors, International Transfers & Retention',
+        lines: [
+          'Processors: Vercel Inc. (hosting & serverless API, USA — UK Extension / EU-US DPF & SCCs), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — DPA & SCCs), Telegram FZ-LLC (internal real-time operator alerts for submitted leads and Cal.com bookings), Cal.com Inc. (optional scheduling — SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). We never sell your data.',
+          'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB).',
+        ],
+      },
+      {
+        heading: '5. Automated Decision-Making, Data Subject Rights & Supervisory Authorities',
+        lines: [
+          'No automated decision-making or profiling producing legal or similarly significant effects (Art. 22 UK GDPR) takes place, and no AI chatbot operates on this site. Every inquiry is reviewed personally by Ante Katic.',
+          `Your Rights: Access, rectification, erasure, restriction, data portability, consent withdrawal, and the right to object to legitimate-interest processing (Art. 15–21). Contact ${OPERATOR.legalEmail} to exercise any right.`,
+          'Supervisory Authorities: UK Information Commissioner’s Office (ICO), Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF (https://ico.org.uk); Lead EU Authority: Austrian Data Protection Authority (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
         ],
       },
     ],
@@ -573,7 +604,9 @@ export const UK_CONTENT: ContentBundle = {
       },
       {
         heading: 'Feedback',
-        lines: [`Report accessibility issues to ${OPERATOR.email}. We aim to respond within 2 working days.`],
+        lines: [
+          `Report accessibility issues to ${OPERATOR.legalEmail} or by telephone on ${OPERATOR.phoneDisplay}. We aim to respond within 2 working days.`,
+        ],
       },
     ],
   },

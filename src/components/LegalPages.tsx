@@ -77,9 +77,27 @@ export default function LegalPages({
             ))}
           </div>
 
-          <div className="mt-8 border-t border-stone-rule pt-6 text-sm text-body">
+          <div className="mt-8 space-y-1.5 border-t border-stone-rule pt-6 text-sm text-body">
             <p>
-              {jurisdiction === 'dach' ? 'Direkte E-Mail: ' : 'Direct Email: '}
+              {jurisdiction === 'dach'
+                ? 'Kontakt (Impressum & Datenschutz): '
+                : 'Legal & Privacy Contact: '}
+              <a
+                href={`mailto:${OPERATOR.legalEmail}`}
+                className="font-bold text-brass-ink underline hover:text-ink"
+              >
+                {OPERATOR.legalEmail}
+              </a>
+              {' · '}
+              <a
+                href={OPERATOR.phoneHref}
+                className="font-bold text-brass-ink underline hover:text-ink"
+              >
+                {OPERATOR.phoneDisplay}
+              </a>
+            </p>
+            <p>
+              {jurisdiction === 'dach' ? 'Geschäftliche Projektanfragen: ' : 'Business Inquiries: '}
               <a
                 href={`mailto:${OPERATOR.email}`}
                 className="font-bold text-brass-ink underline hover:text-ink"
