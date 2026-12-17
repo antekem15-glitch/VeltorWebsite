@@ -551,50 +551,51 @@ export const IE_CONTENT: ContentBundle = {
       },
     ],
     privacyBlocks: [
-      {
-        heading: '1. Data Controller & Scope of Processing',
-        lines: [
-          'This notice provides information under Articles 13 and 14 EU GDPR on how we process personal data when you visit this website, submit an audit inquiry, schedule a 15-minute call via Cal.com, or manage cookie preferences.',
-          `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
-          `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
-          'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 EU GDPR do not apply.',
-        ],
-      },
-      {
-        heading: '2. Data Categories Processed',
-        lines: [
-          'Contact, Company & Inquiry Data: Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
-          'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
-          'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
-          'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
-        ],
-      },
-      {
-        heading: '3. Lawful Bases & Purposes (EU GDPR Art. 6, Irish DPA 2018 & S.I. No. 336/2011)',
-        lines: [
-          'Contract & Pre-Contractual Steps (Art. 6(1)(b) GDPR): Mandatory audit form fields are required to review your inquiry and prepare a fixed-price B2B proposal. Without these details we cannot handle your inquiry. The form privacy checkbox confirms acknowledgement of this notice only.',
-          'Consent (Art. 6(1)(a) GDPR & Irish ePrivacy Regulations S.I. No. 336/2011): (1) Optional follow-up emails only on explicit opt-in (with RFC-8058 one-click unsubscribe); (2) optional analytics/marketing tags (e.g. Microsoft Clarity, conversion tracking) remain blocked by default (Consent Mode v2 default denied) until explicit opt-in verified via the signed HttpOnly cookie __Host-veltor_consent_v2.',
-          `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, using the unsubscribe link, or via "Change or withdraw cookie consent" in the footer.`,
-          'Legal Obligation (Art. 6(1)(c) GDPR): Statutory tax and accounting retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof obligations (Art. 7(1) GDPR).',
-          'Legitimate Interests (Art. 6(1)(f) GDPR): Secure, reliable operation of this website, spam/bot mitigation, rate limiting, and duplicate-submission protection.',
-        ],
-      },
-      {
-        heading: '4. Processors, International Transfers & Retention',
-        lines: [
-          'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — Art. 28 DPA & SCCs), Telegram FZ-LLC (internal real-time operator alerts for submitted leads and Cal.com bookings), Cal.com Inc. (optional scheduling — EU-US DPF / SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). We never sell your data.',
-          'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB).',
-        ],
-      },
-      {
-        heading: '5. Automated Decision-Making, EU AI Act Art. 50, Rights & Supervisory Authorities',
-        lines: [
-          'No automated decision-making or profiling producing legal or similarly significant effects (Art. 22 EU GDPR) takes place, and no AI chatbot is active on this website. Every inquiry is reviewed personally by Ante Katic.',
-          `Your Rights: Access, rectification, erasure, restriction, data portability, consent withdrawal, and objection to legitimate-interest processing (Art. 15–21 EU GDPR). Contact ${OPERATOR.legalEmail} to exercise any right.`,
-          'Supervisory Authorities: Irish Data Protection Commission (DPC), 21 Fitzwilliam Square South, Dublin 2, D02 RD28, Ireland (https://www.dataprotection.ie); Lead EU Supervisory Authority (Austria): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
-        ],
-      },
+  {
+    heading: '1. Data Controller & Scope of Processing',
+    lines: [
+      'This notice provides information under Articles 13 and 14 EU GDPR on how we process personal data when you visit this website, submit an audit inquiry, schedule a 15-minute call via Cal.com, receive direct B2B outreach, or manage cookie preferences.',
+      `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+      `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
+      'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 EU GDPR do not apply.',
     ],
+  },
+  {
+    heading: '2. Data Categories & Sources Processed',
+    lines: [
+      'Contact, Company & Inquiry Data: Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
+      'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
+      'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
+      'B2B Outreach Sources (Art. 14 EU GDPR): Where we contact you directly by email regarding relevant B2B services, we obtain your business contact details (name, role, work email, company website) from publicly accessible sources such as your company website or business directories.',
+      'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
+    ],
+  },
+  {
+    heading: '3. Lawful Bases & Purposes (EU GDPR Art. 6, Irish DPA 2018 & S.I. No. 336/2011)',
+    lines: [
+      'Contract & Pre-Contractual Steps (Art. 6(1)(b) GDPR): Mandatory audit form fields are required to review your inquiry and prepare a fixed-price B2B proposal. Without these details we cannot handle your inquiry. The form privacy checkbox confirms acknowledgement of this notice only.',
+      'Consent (Art. 6(1)(a) GDPR & Irish ePrivacy Regulations S.I. No. 336/2011): (1) Optional follow-up emails only on explicit opt-in (with RFC-8058 one-click unsubscribe); (2) optional analytics/marketing tags (e.g. Microsoft Clarity, conversion tracking) remain blocked by default (Consent Mode v2 default denied) until explicit opt-in verified via the signed HttpOnly cookie __Host-veltor_consent_v2.',
+      `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, using the unsubscribe link, or via "Change or withdraw cookie consent" in the footer.`,
+      'Legal Obligation (Art. 6(1)(c) GDPR): Statutory tax and accounting retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof obligations (Art. 7(1) GDPR).',
+      'Legitimate Interests (Art. 6(1)(f) GDPR): Secure, reliable operation of this website, spam/bot mitigation, rate limiting, duplicate-submission protection, and relevant B2B direct communication with corporate entities (with immediate opt-out).',
+    ],
+  },
+  {
+    heading: '4. Processors, International Transfers & Retention',
+    lines: [
+      'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — Art. 28 DPA & SCCs), Cal.com Inc. (optional scheduling — EU-US DPF / SCCs), Microsoft Corporation (Microsoft Clarity, only after explicit opt-in — EU-US DPF / SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). Internal real-time operator alerts via Telegram FZ-LLC (if enabled) are limited to non-personal reference IDs or secured under Art. 46 SCCs. We never sell your data.',
+      'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB).',
+    ],
+  },
+  {
+    heading: '5. Automated Decision-Making, EU AI Act Art. 50, Rights & Supervisory Authorities',
+    lines: [
+      'No automated decision-making or profiling producing legal or similarly significant effects (Art. 22 EU GDPR) takes place, and no AI chatbot is active on this website. Every inquiry is reviewed personally by Ante Katic.',
+      `Your Rights: Access, rectification, erasure, restriction, data portability, consent withdrawal, and objection to legitimate-interest processing including B2B direct marketing (Art. 15–21 EU GDPR). Contact ${OPERATOR.legalEmail} or reply "no" / "opt out" to any email to exercise any right.`,
+      'Supervisory Authorities: Irish Data Protection Commission (DPC), 21 Fitzwilliam Square South, Dublin 2, D02 RD28, Ireland (https://www.dataprotection.ie); Lead EU Supervisory Authority (Austria): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
+    ],
+  },
+],
     accessibilityBlocks: [
       {
         heading: 'Conformance Standard',

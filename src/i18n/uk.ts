@@ -551,50 +551,62 @@ export const UK_CONTENT: ContentBundle = {
       },
     ],
     privacyBlocks: [
-      {
-        heading: '1. Data Controller & Scope of Processing',
-        lines: [
-          'This notice explains which personal data we process when you visit this website, submit a website audit inquiry, book a 15-minute call via Cal.com, or manage cookie preferences.',
-          `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
-          `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
-          'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 UK GDPR / EU GDPR do not apply.',
-        ],
-      },
-      {
-        heading: '2. Data Categories Processed',
-        lines: [
-          'Contact, Company & Inquiry Data: Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
-          'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
-          'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
-          'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
-        ],
-      },
-      {
-        heading: '3. Lawful Bases & Purposes (UK GDPR Art. 6, DPA 2018 & PECR)',
-        lines: [
-          'Contract & Pre-Contractual Steps (Art. 6(1)(b)): Mandatory audit form fields are necessary to review your inquiry and prepare a fixed-price B2B proposal. Without these details we cannot process your request. The form privacy checkbox records acknowledgement of this notice only.',
-          'Consent (Art. 6(1)(a) & PECR): (1) Optional follow-up emails only where you actively opt in (with RFC-8058 one-click unsubscribe); (2) optional analytics/marketing scripts (e.g. Microsoft Clarity, conversion tracking) remain blocked by default (Consent Mode v2 default denied) until explicit opt-in verified via the signed HttpOnly cookie __Host-veltor_consent_v2.',
-          `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, clicking unsubscribe, or using "Change or withdraw cookie consent" in the footer.`,
-          'Legal Obligation (Art. 6(1)(c)): Statutory commercial and tax retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof duties (Art. 7(1)).',
-          'Legitimate Interests (Art. 6(1)(f)): Secure, reliable operation of this site, abuse/bot prevention, rate limiting, and duplicate-submission protection.',
-        ],
-      },
-      {
-        heading: '4. Processors, International Transfers & Retention',
-        lines: [
-          'Processors: Vercel Inc. (hosting & serverless API, USA — UK Extension / EU-US DPF & SCCs), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — DPA & SCCs), Telegram FZ-LLC (internal real-time operator alerts for submitted leads and Cal.com bookings), Cal.com Inc. (optional scheduling — SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). We never sell your data.',
-          'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB).',
-        ],
-      },
-      {
-        heading: '5. Automated Decision-Making, Data Subject Rights & Supervisory Authorities',
-        lines: [
-          'No automated decision-making or profiling producing legal or similarly significant effects (Art. 22 UK GDPR) takes place, and no AI chatbot operates on this site. Every inquiry is reviewed personally by Ante Katic.',
-          `Your Rights: Access, rectification, erasure, restriction, data portability, consent withdrawal, and the right to object to legitimate-interest processing (Art. 15–21). Contact ${OPERATOR.legalEmail} to exercise any right.`,
-          'Supervisory Authorities: UK Information Commissioner’s Office (ICO), Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF (https://ico.org.uk); Lead EU Authority: Austrian Data Protection Authority (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
-        ],
-      },
+  {
+    heading: '1. Data Controller, Role & Scope of This Notice',
+    lines: [
+      'This privacy notice is provided free of charge under Articles 12, 13 and 14 of the UK GDPR and the Data Protection Act 2018. It explains how we collect, use, store and protect personal data when you visit this website, submit a website audit inquiry, book a 15-minute call via Cal.com, receive direct B2B outreach from us, or manage cookie preferences.',
+      `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}. There are no joint controllers for this website.`,
+      `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
+      'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 UK GDPR / EU GDPR do not apply to our processing activities.',
+      'Timing & Delivery: Where data is collected directly from you, this notice is linked directly at the point of collection (forms, booking flow and footer). Where business contact details are sourced from public websites for B2B outreach, this notice is provided in our first communication.',
     ],
+  },
+  {
+    heading: '2. Categories & Sources of Personal Data',
+    lines: [
+      'Inquiry & Business Contact Data (collected directly from you): Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
+      'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
+      'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
+      'B2B Outreach Data (from public secondary sources — Art. 14 UK GDPR): Where we contact corporate entities directly about relevant B2B services, we obtain business contact details (company name, website, public role/name and work email) from your company’s public website or official business directories.',
+      'Technical Security, Attribution & Consent Data: Hashed IP address (used for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
+      'Special Category & Children’s Data: We do not knowingly collect special category personal data (Art. 9 UK GDPR, such as health, biometric or ethnic data), criminal offence data, or data relating to children.',
+    ],
+  },
+  {
+    heading: '3. Purposes, How Data Is Used & Lawful Bases (UK GDPR Art. 6 & PECR)',
+    lines: [
+      'Contract & Pre-Contractual Steps (Art. 6(1)(b) UK GDPR): We use the mandatory fields in the audit form solely to review your website, assess project fit, and prepare a fixed-price B2B proposal. Without these details we cannot process your inquiry. The form privacy checkbox confirms acknowledgement of this notice only.',
+      'Consent (Art. 6(1)(a) UK GDPR & PECR): (1) Optional follow-up emails are sent only where you actively opt in (with one-click unsubscribe); (2) optional analytics and conversion scripts (such as Microsoft Clarity) remain blocked by default until you actively opt in via the cookie banner, recorded in the signed HttpOnly cookie __Host-veltor_consent_v2.',
+      `Right to Withdraw Consent: You may withdraw any consent at any time with future effect, without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, clicking unsubscribe, or selecting "Change or withdraw cookie consent" in the footer.`,
+      'Legal Obligation (Art. 6(1)(c) UK GDPR): Where a commercial contract is concluded, we retain statutory invoicing and tax records under Austrian commercial and tax law (§ 132 BAO / § 212 UGB) and maintain proof of consent under Art. 7(1).',
+      'Legitimate Interests (Art. 6(1)(f) UK GDPR): We process technical security data to keep this website secure, prevent spam/bots, enforce rate limits, and avoid duplicate submissions. We also rely on legitimate interests for strictly relevant, low-volume B2B outreach to corporate subscribers (Ltd, LLP, PLC). We maintain an internal Legitimate Interests Assessment (LIA) documenting our purpose, necessity and balancing tests.',
+    ],
+  },
+  {
+    heading: '4. Data Sharing, Processors, Storage, Security & Retention',
+    lines: [
+      'Processors & What They Do With Your Data (we never sell your data, rent it, or share it with third parties for their own marketing purposes. We only disclose data where required by law, such as by court order or to prevent fraud):',
+      '• Vercel Inc. (USA — UK Extension / EU-US DPF & SCCs): Hosts this website and executes serverless API routes to deliver pages and process form submissions.',
+      '• Supabase Inc. / Upstash Inc. (EU/USA — DPA & SCCs, where enabled): Stores submitted inquiry records in an encrypted database with row-level security and provides rate-limiting queues.',
+      '• Cal.com Inc. (USA — SCCs, if you book a call): Processes scheduling selections, time zones and meeting notes to confirm your 15-minute call.',
+      '• Resend Inc. / Make (USA/EU — DPA & SCCs, where enabled): Delivers transactional emails (such as inquiry confirmations) or routes inquiry data to our internal CRM.',
+      '• Microsoft Corporation (Microsoft Clarity — USA — UK Extension / EU-US DPF & SCCs, only after explicit opt-in): Provides aggregated usability analytics to help us improve site performance.',
+      '• Telegram FZ-LLC (internal real-time alerts, if enabled): Receives non-personal reference IDs only (or, if contact details are included, is governed by Art. 46 SCCs).',
+      'Storage & Security Measures: All data is transmitted over encrypted HTTPS/TLS connections. Access to backend dashboards and databases is restricted via authentication and two-factor authentication, IP addresses for rate limiting are hashed, and consent preferences are stored in a signed HttpOnly cookie. Data is securely deleted or anonymised once the retention period expires.',
+      'Retention Periods: Security and rate-limit logs are kept for 10 minutes up to 30 days; consent cookies for up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB).',
+    ],
+  },
+  {
+    heading: '5. Automated Decision-Making, Your Rights & How to Complain',
+    lines: [
+      'No Automated Decision-Making: No automated decision-making or profiling producing legal or similarly significant effects (Art. 22 UK GDPR) takes place, and no AI chatbot operates on this website. Every inquiry is reviewed personally by Ante Katic.',
+      `Your Rights (Art. 15–21 UK GDPR): You have the right to request access to your personal data, rectification of inaccurate data, erasure, restriction of processing, data portability, withdrawal of consent, and to object to processing based on legitimate interests (including B2B direct marketing). To exercise any right, email ${OPERATOR.legalEmail} or reply "no" / "opt out" to any outreach email. We respond to valid requests within one month.`,
+      'Supervisory Authorities: UK Information Commissioner’s Office (ICO), Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF, United Kingdom, Tel. 0303 123 1113, icocasework@ico.org.uk (https://ico.org.uk); Lead EU Authority: Austrian Data Protection Authority (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
+      'Links to Other Websites: This privacy notice applies only to this website. If you follow a link to an external website or third-party service (such as Cal.com), please read that service’s own privacy notice.',
+      'Review & Updates: This notice is reviewed annually and whenever there is a significant change to our purposes, data sources or processors. Material changes will be highlighted by updating the "Last updated" date at the top of this page. Last updated: December 2026.',
+    ],
+  },
+],
     accessibilityBlocks: [
       {
         heading: 'Conformance Standard',
