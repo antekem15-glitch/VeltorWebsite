@@ -89,7 +89,10 @@ export function getSavedConsent(): ConsentState | null {
       marketing: parsed.marketing,
       timestamp: typeof parsed.timestamp === 'string' ? parsed.timestamp : new Date().toISOString(),
       jurisdiction:
-        parsed.jurisdiction === 'uk' || parsed.jurisdiction === 'ie' || parsed.jurisdiction === 'dach'
+        parsed.jurisdiction === 'uk' ||
+        parsed.jurisdiction === 'ie' ||
+        parsed.jurisdiction === 'us' ||
+        parsed.jurisdiction === 'dach'
           ? parsed.jurisdiction
           : 'dach',
     };

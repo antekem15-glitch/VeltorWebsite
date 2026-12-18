@@ -66,7 +66,7 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
   code: 'EN · US',
   label: 'United States',
   lang: 'en-US',
-  currency: 'EUR', // oder 'USD' und symbol: '$' (falls currency typ erweitert wird)
+  currency: 'USD', 
   symbol: '$',
   legalNoticePath: '/legal-notice',
   privacyPath: '/privacy-policy',
@@ -93,7 +93,7 @@ export const OPERATOR = {
   phoneHref: 'tel:+436606455188',
   chamberDe: 'Wirtschaftskammer Wien (WKO, Fachgruppe UBIT)',
   chamberEn: 'Vienna Chamber of Commerce (WKO, UBIT)',
-  authorityDe: 'Magistratisches Bezirksamt des 13.und 14. Bezirkes',
+  authorityDe: 'Magistratisches Bezirksamt des 13. und 14. Bezirkes',
   authorityEn: 'Municipal District Office of the 13th and 14th District, Vienna (Magistratisches Bezirksamt des 13. und 14. Bezirkes)',
   tradeLawUrl: 'https://www.ris.bka.gv.at',
   calLink: 'https://cal.com/veltorcore/15min',

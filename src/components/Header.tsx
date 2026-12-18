@@ -194,13 +194,14 @@ export default function Header({
           type="button"
           onClick={() =>
             onSelectJurisdiction(
-              jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : 'dach'
+              jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : jurisdiction === 'ie' ? 'us' : 'dach'
             )
           }
           aria-label={t.footer.jurisdictionSwitchLabel}
           className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden"
         >
-          {jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : 'IE'} &darr;
+          {jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : jurisdiction === 'ie' ? 'IE' : 'US'}{' '} 
+          &darr;
         </button>
       </nav>
     </header>

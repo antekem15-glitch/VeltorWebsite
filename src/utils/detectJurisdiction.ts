@@ -48,12 +48,12 @@ export function detectBrowserJurisdiction(
     if (lang === 'en-gb') {
       return 'uk';
     }
+    if (lang === 'en-us') {
+      return 'us';
+    }
     if (lang === 'en' || lang.startsWith('en-')) {
       if (tz === 'europe/dublin') return 'ie';
       return 'uk';
-    }
-    if (lang === 'en-us') {
-    return 'us';
     }
   }
 
@@ -102,3 +102,4 @@ export function resolveInitialJurisdiction(pathname: string): JurisdictionId {
     // Ignore storage failure
   }
   return detectBrowserJurisdiction();
+}

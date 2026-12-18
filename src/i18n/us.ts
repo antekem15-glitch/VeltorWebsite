@@ -1,3 +1,4 @@
+import { IE_CONTENT } from './ie';
 import { OPERATOR, type ContentBundle } from './shared';
 
 // Hinweis: Kopiere für hero/estimator/proofMatrix/offerStack/funnel/thankYou/cookie/footer
@@ -93,4 +94,12 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       lines: [`Report accessibility barriers to ${OPERATOR.email} or call ${OPERATOR.phoneDisplay}.`],
     },
   ],
+};
+
+export const US_CONTENT: ContentBundle = {
+  ...IE_CONTENT,
+  metaTitle: 'VELTOR | Fast B2B Websites, Landing Pages & Automated Inquiry Filtering (USA)',
+  metaDescription:
+    'Fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated inquiry filtering in under 60 seconds from $4,900 one-time build for US firms.',
+  legal: US_LEGAL_BLOCKS,
 };

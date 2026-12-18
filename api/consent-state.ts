@@ -219,7 +219,8 @@ function inspectServerConsentCookie(
     if (
       parsed.jurisdiction !== 'dach' &&
       parsed.jurisdiction !== 'uk' &&
-      parsed.jurisdiction !== 'ie'
+      parsed.jurisdiction !== 'ie' &&
+      parsed.jurisdiction !== 'us'
     ) {
       return {
         record: deniedDefault,
@@ -490,7 +491,7 @@ export async function handleConsentState({
   }
 
   const rawJur = typeof body.jurisdiction === 'string' ? body.jurisdiction.trim().toLowerCase() : '';
-  if (rawJur !== 'dach' && rawJur !== 'uk' && rawJur !== 'ie') {
+  if (rawJur !== 'dach' && rawJur !== 'uk' && rawJur !== 'ie' && rawJur !== 'us') {
     return {
       status: 400,
       corsOrigin,
