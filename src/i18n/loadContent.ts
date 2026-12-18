@@ -28,5 +28,11 @@ export async function loadJurisdictionContent(
     return mod.IE_CONTENT;
   }
 
+  if (jurisdiction === 'us') {
+    const mod = await import('./us');
+    contentCache.us = mod.US_CONTENT;
+    return mod.US_CONTENT;
+  }
+
   return DACH_CONTENT;
 }

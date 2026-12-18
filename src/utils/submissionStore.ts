@@ -44,7 +44,10 @@ export function readLastSubmission(): LeadSubmissionResult | null {
       fullName: parsed.fullName,
       channel,
       jurisdiction:
-        parsed.jurisdiction === 'dach' || parsed.jurisdiction === 'uk' || parsed.jurisdiction === 'ie'
+        parsed.jurisdiction === 'dach' ||
+        parsed.jurisdiction === 'uk' ||
+        parsed.jurisdiction === 'ie' ||
+        parsed.jurisdiction === 'us'
           ? parsed.jurisdiction
           : undefined,
     };

@@ -1,4 +1,4 @@
-export type JurisdictionId = 'dach' | 'uk' | 'ie';
+export type JurisdictionId = 'dach' | 'uk' | 'ie'| 'us';
 export type VariantId = 'A' | 'B';
 
 export interface OfferVariantCopy {
@@ -96,6 +96,34 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       secondaryCta: 'See Packages & Prices',
       damagingAdmission:
         'Honest scope fit: designed for Irish firms with an established offer and team capacity to handle qualified calls.',
+    },
+  },
+us: {
+    A: {
+      offerId: 'veltor_high_ticket_setup',
+      variantId: 'A',
+      authoritySubline: 'Fast B2B Websites & Inquiry Filtering | United States',
+      heroTitle: 'Turn website visitors into qualified booked calls in under 60 seconds.',
+      heroSubtitle:
+        'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated inquiry filtering for US B2B and local service firms. One-time fixed build from $4,900 with full code ownership.',
+      primaryCta: 'Get My Free Website Audit',
+      primaryCtaBridge: '4 quick clicks (45 sec) · Direct review from Ante Katic within 1 business day',
+      secondaryCta: 'See Packages & Pricing',
+      damagingAdmission:
+        'Honest scope fit: built for established US firms with active search, paid ads, or outreach inquiries. If you only need a simple brochure website, VELTOR is more than you need.',
+    },
+    B: {
+      offerId: 'veltor_high_ticket_setup',
+      variantId: 'B',
+      authoritySubline: 'Sub-1.5 s Landing Pages & Inquiry Filtering | USA',
+      heroTitle: 'Stop losing paid inquiries to a slow mobile site or a blank contact box.',
+      heroSubtitle:
+        'We replace slow pages and unstructured contact forms with a sub-1.5 s website that checks scope, ZIP code, and timing in under 60 seconds. Fixed one-time build from $4,900 aligned with CAN-SPAM & US B2B standards.',
+      primaryCta: 'Request Website Audit & Call',
+      primaryCtaBridge: '4 clicks for tier and build window · Reply within 1 business day',
+      secondaryCta: 'See Packages & Pricing',
+      damagingAdmission:
+        'Honest scope fit: designed for US firms with an established offer and team capacity to handle qualified calls.',
     },
   },
 };

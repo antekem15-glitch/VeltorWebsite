@@ -24,7 +24,7 @@ export { extractTrustedClientIp, hasJsonContentType, isTrustedSameOrigin };
 export interface ServerConsentRecord {
   analytics: boolean;
   marketing: boolean;
-  jurisdiction: 'dach' | 'uk' | 'ie';
+  jurisdiction: 'dach' | 'uk' | 'ie'| 'us';
   updatedAt: string;
   verified: boolean;
   keyVersion?: 'current' | 'previous';
@@ -306,7 +306,7 @@ function buildConsentCookies(
   record: {
     analytics: boolean;
     marketing: boolean;
-    jurisdiction: 'dach' | 'uk' | 'ie';
+    jurisdiction: 'dach' | 'uk' | 'ie'| 'us';
     updatedAt: string;
   },
   host: string,
@@ -514,7 +514,7 @@ export async function handleConsentState({
   const record = {
     analytics: body.analytics,
     marketing: body.marketing,
-    jurisdiction: rawJur as 'dach' | 'uk' | 'ie',
+    jurisdiction: rawJur as 'dach' | 'uk' | 'ie'| 'us',
     updatedAt: new Date(nowMs).toISOString(),
   };
 

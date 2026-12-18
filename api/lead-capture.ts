@@ -63,7 +63,7 @@ const IDEMPOTENCY_TTL_MS = IDEMPOTENCY_TTL_SECONDS * 1000;
 const IN_FLIGHT_LOCK_SECONDS = 30;
 const FOUNDER_REPLY_TO = 'info@veltorweb.com';
 
-const ALLOWED_JURISDICTIONS = new Set(['dach', 'uk', 'ie']);
+const ALLOWED_JURISDICTIONS = new Set(['dach', 'uk', 'ie', 'us']);
 const ALLOWED_VARIANTS = new Set(['A', 'B']);
 const ALLOWED_OFFER_IDS = new Set(['veltor_high_ticket_setup']);
 const ALLOWED_CHANNELS = new Set(['cold-paid', 'warm-outreach', 'high-intent-search', 'direct']);

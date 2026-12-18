@@ -52,11 +52,15 @@ export function detectBrowserJurisdiction(
       if (tz === 'europe/dublin') return 'ie';
       return 'uk';
     }
+    if (lang === 'en-us') {
+    return 'us';
+    }
   }
 
   if (tz === 'europe/dublin') return 'ie';
   if (tz === 'europe/london') return 'uk';
   if (DACH_TIMEZONES.has(tz)) return 'dach';
+  if (tz.startsWith('america/')) return 'us';
 
   return 'dach';
 }
@@ -74,23 +78,27 @@ export function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
     return 'ie';
   }
+  if (qRegion === 'us' || qRegion === 'usa' || qRegion === 'en-us') {
+  return 'us';
+}
   if (pathname === '/impressum' || pathname === '/datenschutz' || pathname === '/danke') {
     return 'dach';
   }
-  if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
+ if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
     try {
       const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-      if (saved === 'uk' || saved === 'ie') return saved;
+      if (saved === 'uk' || saved === 'ie' || saved === 'us') return saved;
     } catch {
       // Ignore storage failure
     }
-    return detectBrowserJurisdiction() === 'ie' ? 'ie' : 'uk';
+    const detected = detectBrowserJurisdiction();
+    if (detected === 'ie' || detected === 'us') return detected;
+    return 'uk';
   }
   try {
     const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-    if (saved === 'dach' || saved === 'uk' || saved === 'ie') return saved;
+    if (saved === 'dach' || saved === 'uk' || saved === 'ie' || saved === 'us') return saved;
   } catch {
     // Ignore storage failure
   }
   return detectBrowserJurisdiction();
-}

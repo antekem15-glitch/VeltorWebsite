@@ -8,8 +8,8 @@ export interface JurisdictionMeta {
   code: string;
   label: string;
   lang: string;
-  currency: 'EUR' | 'GBP';
-  symbol: '€' | '£';
+  currency: 'EUR' | 'GBP'| 'USD';
+  symbol: '€' | '£'| '$';
   legalNoticePath: '/impressum' | '/legal-notice';
   privacyPath: '/datenschutz' | '/privacy-policy';
   legalNoticeLabel: string;
@@ -61,6 +61,20 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
     accessibilityLabel: 'Accessibility',
     authorityName: 'Data Protection Commission (DPC)',
   },
+  {
+  id: 'us',
+  code: 'EN · US',
+  label: 'United States',
+  lang: 'en-US',
+  currency: 'EUR', // oder 'USD' und symbol: '$' (falls currency typ erweitert wird)
+  symbol: '$',
+  legalNoticePath: '/legal-notice',
+  privacyPath: '/privacy-policy',
+  legalNoticeLabel: 'Legal Notice',
+  privacyLabel: 'Privacy Policy',
+  accessibilityLabel: 'Accessibility',
+  authorityName: 'FTC (CAN-SPAM) / DSB (EU)',
+},
 ];
 
 export const OPERATOR = {
