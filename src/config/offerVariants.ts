@@ -115,7 +115,7 @@ us: {
     B: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Sub-1.5 s Landing Pages & Inquiry Filtering | USA',
+      authoritySubline: 'Sub-1.5 s Landing Pages & Inquiry Filtering | United States',
       heroTitle: 'Stop losing paid inquiries to a slow mobile site or a blank contact box.',
       heroSubtitle:
         'We replace slow pages and unstructured contact forms with a sub-1.5 s website that checks scope, ZIP code, and timing in under 60 seconds. Fixed one-time build from $4,900 aligned with CAN-SPAM & US B2B standards.',
