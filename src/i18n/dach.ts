@@ -524,26 +524,35 @@ export const DACH_CONTENT: ContentBundle = {
     accessibilityTitle: 'Erklärung zur Barrierefreiheit (EAA / BaFG / BFSG)',
     imprintBlocks: [
       {
-        heading: 'Informationen und Offenlegung gemäß § 5 (1) ECG, § 25 MedienG, § 63 GewO und § 14 UGB',
+        heading: 'Medieninhaber, Herausgeber und Diensteanbieter (§ 5 Abs. 1 ECG, § 25 MedienG, § 63 GewO, § 14 UGB, § 5 DDG)',
         lines: [
-          `Webseitenbetreiber: ${OPERATOR.owner} (${OPERATOR.brand})`,
+          `Medieninhaber / Webseitenbetreiber: ${OPERATOR.owner} (${OPERATOR.brand}, Einzelunternehmen)`,
           `Anschrift: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
           `Telefon: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
           `E-Mail: ${OPERATOR.legalEmail} (Geschäftliche Projektanfragen: ${OPERATOR.email})`,
         ],
       },
       {
-        heading: 'Behörde, Mitgliedschaften & anwendbare Rechtsvorschrift',
+        heading: 'Unternehmensgegenstand & grundlegende Richtung (Blattlinie gemäß § 25 Abs. 4 MedienG)',
         lines: [
-          `Gewerbeaufsichtsbehörde: ${OPERATOR.authorityDe}`,
-          `Mitgliedschaften: ${OPERATOR.chamberDe}`,
-          'Anwendbare Rechtsvorschrift: Gewerbeordnung (GewO), abrufbar unter https://www.ris.bka.gv.at.',
+          'Unternehmensgegenstand: Konzeption, Entwicklung und technische Umsetzung von B2B-Websites, Kampagnen-Landingpages und automatisierten Lead-Qualifizierungs-Systemen.',
+          'Blattlinie: Information über Dienstleistungen, Leistungsangebote und Fachthemen von VELTOR (B2B-Webinfrastruktur, Conversion-Systeme und Lead-Automatisierung) sowie Förderung des Absatzes derselben.',
         ],
       },
       {
-        heading: 'Berufsbezeichnung / Unternehmensgegenstand',
+        heading: 'Beteiligungsverhältnisse & Vertretung (§ 25 Abs. 2 MedienG)',
         lines: [
-          'Konzeption, Entwicklung und technische Umsetzung von B2B-Websites, Kampagnen-Landingpages und automatisierten Lead-Qualifizierungs-Systemen.',
+          `Inhaber und vertretungsbefugt: ${OPERATOR.owner} (100 %).`,
+          'Es bestehen keine gesellschaftsrechtlichen Beteiligungen oder stillen Beteiligungen anderer Personen oder Gesellschaften an diesem Einzelunternehmen, die nach § 25 MedienG offenzulegen wären.',
+        ],
+      },
+      {
+        heading: 'Aufsichtsbehörde, Mitgliedschaft & anwendbare Rechtsvorschriften',
+        lines: [
+          `Gewerbeaufsichtsbehörde: ${OPERATOR.authorityDe}`,
+          `Mitgliedschaften: ${OPERATOR.chamberDe}`,
+          'Anwendbare Rechtsvorschriften: Gewerbeordnung (GewO) und E-Commerce-Gesetz (ECG), abrufbar unter https://www.ris.bka.gv.at.',
+          'Angaben zu Umsatzsteuer-Identifikationsnummer/Firmenbuch werden, sofern einschlägig, im individuellen Vertrags- bzw. Angebotsdokument ausgewiesen.',
         ],
       },
       {
@@ -560,11 +569,15 @@ export const DACH_CONTENT: ContentBundle = {
         ],
       },
       {
-        heading: 'Haftungsausschluss',
+        heading: 'Haftungsausschluss für Links und Inhalte',
         lines: [
           'Trotz sorgfältiger inhaltlicher Kontrolle übernimmt der Webseitenbetreiber dieser Webseite keine Haftung für die Inhalte externer Links. Für den Inhalt der verlinkten Seiten sind ausschließlich deren Betreiber verantwortlich. Sollten Sie dennoch auf ausgehende Links aufmerksam werden, welche auf eine Webseite mit rechtswidriger Tätigkeit oder Information verweisen, ersuchen wir um entsprechenden Hinweis, um diese nach § 17 Abs. 2 ECG umgehend zu entfernen.',
           'Die Urheberrechte Dritter werden vom Betreiber dieser Webseite mit größter Sorgfalt beachtet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden derartiger Rechtsverletzungen werden wir den betroffenen Inhalt umgehend entfernen.',
         ],
+      },
+      {
+        heading: 'Stand',
+        lines: ['Zuletzt aktualisiert: Dezember 2026.'],
       },
     ],
     privacyBlocks: [

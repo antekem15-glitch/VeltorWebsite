@@ -9,8 +9,8 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
     {
       heading: 'Operator & Business Details',
       lines: [
-        `Operator: ${OPERATOR.owner} (${OPERATOR.brand})`,
-        `Principal Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+        `Operator / Service Provider: ${OPERATOR.owner} (${OPERATOR.brand}, EU sole trader, Vienna, Austria)`,
+        `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
         `Telephone: ${OPERATOR.phoneDisplay}`,
         `Business & Legal Contact: ${OPERATOR.email}`,
       ],
@@ -18,8 +18,18 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
     {
       heading: 'Services & Commercial Scope',
       lines: [
-        'VELTOR provides custom B2B web infrastructure, high-speed campaign landing pages, and automated lead pre-qualification systems strictly to businesses and corporate entities.',
-        'All custom builds are scoped as one-time fixed-fee projects; ongoing maintenance is offered separately under an optional agreement.',
+        'VELTOR provides custom B2B web infrastructure, high-speed campaign landing pages, and automated lead pre-qualification systems exclusively to businesses and commercial entities (no consumer/B2C offers).',
+        'All custom builds are scoped as one-time fixed-fee projects; ongoing maintenance is offered separately under an optional agreement. Governing terms, scope, and jurisdiction are defined in the individual written proposal/statement of work.',
+      ],
+    },
+    {
+      heading: 'Regulatory & Copyright Notice',
+      lines: [
+        'Supervisory/Trade Authority (place of establishment): Magistratisches Bezirksamt des 13. und 14. Bezirkes, Vienna, Austria. Chamber: Vienna Chamber of Commerce (WKO, UBIT). Applicable trade regulation: Austrian Gewerbeordnung (GewO), https://www.ris.bka.gv.at.',
+        'Company/VAT registration: Austrian sole trader; no US entity registration. VAT/company-register details, where applicable, are provided in contractual/offer documents.',
+        'Copyright: Website content, design, and code are protected by applicable copyright and intellectual property laws. Reproduction or reuse beyond statutory limits requires prior written consent.',
+        'External links: Linked third-party sites are operated by their respective owners; we are not responsible for their content. Report unlawful links to info@veltorweb.com for prompt review/removal.',
+        'Last updated: December 2026.',
       ],
     },
   ],

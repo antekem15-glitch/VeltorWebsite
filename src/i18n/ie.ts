@@ -526,7 +526,7 @@ export const IE_CONTENT: ContentBundle = {
       {
         heading: 'Website Operator & Statutory Disclosures (§ 5 ECG, § 25 MedienG, § 63 GewO, § 14 UGB)',
         lines: [
-          `Website Operator: ${OPERATOR.owner} (${OPERATOR.brand}, EU Sole Trader, Vienna, Austria, serving Irish B2B clients)`,
+          `Website Operator: ${OPERATOR.owner} (${OPERATOR.brand}, EU sole trader, Vienna, Austria, serving Irish B2B clients)`,
           `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
           `Telephone: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
           `Legal & Privacy Email: ${OPERATOR.legalEmail} (Business Inquiries: ${OPERATOR.email})`,
@@ -539,14 +539,16 @@ export const IE_CONTENT: ContentBundle = {
           `Chamber Membership: ${OPERATOR.chamberEn}`,
           'Applicable Trade Regulations: Austrian Trade Regulation Act (Gewerbeordnung, GewO), available at https://www.ris.bka.gv.at.',
           'Business Scope: Conception, development, and technical implementation of B2B websites, campaign landing pages, and automated lead qualification systems.',
+          'Company/VAT registration: no Irish company registration. Austrian sole trader; VAT/company-register details, where applicable, are provided in contractual/offer documents.',
         ],
       },
       {
         heading: 'Regulatory Framework, Copyright & External Links',
         lines: [
-          'Disclosures follow the Irish Companies Act 2014, the European Communities (Directive 2000/31/EC) Regulations 2003 (E-Commerce Regulations), and Austrian ECG/UGB law. Services are offered exclusively to commercial B2B entities. The former EU Online Dispute Resolution (ODR) platform was discontinued on 20 July 2025 under Regulation (EU) 2024/3228.',
+          'Disclosures follow the Irish Companies Act 2014, the European Communities (Directive 2000/31/EC) Regulations 2003 (E-Commerce Regulations), and applicable Austrian ECG/UGB disclosure law. Services are offered exclusively to commercial B2B entities. The former EU Online Dispute Resolution (ODR) platform was discontinued on 20 July 2025 under Regulation (EU) 2024/3228.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
+          'Last updated: December 2026.',
         ],
       },
     ],

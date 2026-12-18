@@ -526,7 +526,7 @@ export const UK_CONTENT: ContentBundle = {
       {
         heading: 'Website Operator & Statutory Disclosures (§ 5 ECG, § 25 MedienG, § 63 GewO, § 14 UGB)',
         lines: [
-          `Website Operator: ${OPERATOR.owner} (${OPERATOR.brand}, EU Cross-Border Sole Trader serving UK B2B clients)`,
+          `Website Operator: ${OPERATOR.owner} (${OPERATOR.brand}, EU sole trader based in Vienna, Austria, serving UK B2B clients)`,
           `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
           `Telephone: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
           `Legal & Privacy Email: ${OPERATOR.legalEmail} (Business Inquiries: ${OPERATOR.email})`,
@@ -539,6 +539,7 @@ export const UK_CONTENT: ContentBundle = {
           `Chamber Membership: ${OPERATOR.chamberEn}`,
           'Applicable Trade Regulations: Austrian Trade Regulation Act (Gewerbeordnung, GewO), available at https://www.ris.bka.gv.at.',
           'Business Scope: Conception, development, and technical implementation of B2B websites, campaign landing pages, and automated lead qualification systems.',
+          'Company/VAT registration: no UK company registration. Austrian sole trader; VAT/company-register details, where applicable, are provided in contractual/offer documents.',
         ],
       },
       {
@@ -547,6 +548,7 @@ export const UK_CONTENT: ContentBundle = {
           'Services are offered exclusively to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work. The former EU Online Dispute Resolution (ODR) platform was discontinued on 20 July 2025 under Regulation (EU) 2024/3228.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of any unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
+          'Last updated: December 2026.',
         ],
       },
     ],
