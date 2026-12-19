@@ -113,6 +113,10 @@ for hdr in \
   fi
 done
 
+# 9. Cron reminder endpoint must reject requests without the Bearer CRON_SECRET (401 when configured, 503 if unconfigured)
+STATUS=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/api/lead-reminders")
+assert_status "Unauthorized /api/lead-reminders rejected fail-closed" "401|503" "$STATUS"
+
 if [ "$FAILURES" -gt 0 ]; then
   echo "FAILED: $FAILURES security gate check(s) failed." >&2
   exit 1

@@ -44,3 +44,13 @@ CREATE POLICY "veltor_service_role_update"
   TO service_role
   USING (TRUE)
   WITH CHECK (TRUE);
+
+-- Speed-to-Lead tracking: booking state + rule-based reminder bookkeeping.
+ALTER TABLE public.veltor_leads
+  ADD COLUMN IF NOT EXISTS booked_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS reminder_count INTEGER NOT NULL DEFAULT 0 CHECK (reminder_count BETWEEN 0 AND 5),
+  ADD COLUMN IF NOT EXISTS last_reminder_at TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS veltor_leads_reminder_idx
+  ON public.veltor_leads (created_at)
+  WHERE booked_at IS NULL AND reminder_count < 2;

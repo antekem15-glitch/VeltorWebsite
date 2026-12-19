@@ -128,5 +128,11 @@
       "source": "/audit/:slug",
       "destination": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/lead-reminders",
+      "schedule": "0 8 * * *"
+    }
   ]
 }

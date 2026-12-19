@@ -7,12 +7,15 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
+  buildSupabaseServerHeaders,
   checkSharedRateLimit,
   createRequestId,
   extractTrustedClientIp,
   getHeader,
   hasJsonContentType,
   isPlainObject,
+  isSafeOutboundHttpsUrl,
+  readSupabaseServerKey,
   safeServerFetch,
   sanitizeInternalError,
   type ApiHeaderMap,
@@ -146,6 +149,60 @@ function extractResponseValue(responses: Record<string, unknown>, key: string): 
     return cleanText(entry.value, 400);
   }
   return '';
+}
+
+const BOOKED_EVENTS = new Set(['BOOKING_CREATED', 'BOOKING_RESCHEDULED']);
+const CANCELLED_EVENTS = new Set(['BOOKING_CANCELLED']);
+
+async function syncBookingStateToSupabase(
+  triggerEvent: string,
+  body: Record<string, unknown>,
+  requestId: string
+): Promise<void> {
+  if (!BOOKED_EVENTS.has(triggerEvent) && !CANCELLED_EVENTS.has(triggerEvent)) return;
+
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const supabaseKey = readSupabaseServerKey();
+  if (!isSafeOutboundHttpsUrl(supabaseUrl) || !supabaseKey) return;
+
+  const payload = isPlainObject(body.payload) ? body.payload : {};
+  const attendees = Array.isArray(payload.attendees) ? payload.attendees : [];
+  const firstAttendee = isPlainObject(attendees[0]) ? attendees[0] : {};
+  const responses = isPlainObject(payload.responses) ? payload.responses : {};
+  const attendeeEmail = (
+    cleanText(firstAttendee.email, 160) || extractResponseValue(responses, 'email')
+  )
+    .trim()
+    .toLowerCase();
+
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(attendeeEmail)) return;
+
+  const patch = CANCELLED_EVENTS.has(triggerEvent)
+    ? { booked_at: null }
+    : { booked_at: new Date().toISOString() };
+
+  try {
+    const res = await safeServerFetch(
+      `${supabaseUrl}/rest/v1/veltor_leads?work_email=eq.${encodeURIComponent(attendeeEmail)}`,
+      {
+        method: 'PATCH',
+        headers: buildSupabaseServerHeaders(supabaseKey, {
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
+        }),
+        body: JSON.stringify(patch),
+      }
+    );
+    if (!res.ok) {
+      console.error('[veltor-cal-booking-sync-error]', { requestId, status: res.status });
+    }
+  } catch (err) {
+    const safeErr = sanitizeInternalError(err);
+    console.error('[veltor-cal-booking-sync-error]', {
+      requestId,
+      errorClass: safeErr.errorClass,
+    });
+  }
 }
 
 function formatCalTelegramMessage(triggerEvent: string, body: Record<string, unknown>): string {
@@ -296,6 +353,9 @@ export async function handleCalWebhook({
         payload: { ok: true, ignored: true, triggerEvent: triggerEvent || 'unknown', requestId },
       };
     }
+
+    // Persist the booking state before notifying, so reminder emails stop even if Telegram fails.
+    await syncBookingStateToSupabase(triggerEvent, parsed, requestId);
 
     const tg = readTelegramConfig();
     if (!tg) {
