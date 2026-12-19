@@ -67,6 +67,16 @@ export function detectBrowserJurisdiction(
 
 export function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (typeof window === 'undefined') return 'dach';
+  const pathRegion = pathname
+    .match(/^\/(?:datenschutz|privacy-policy|privacy)\/(dach|uk|ie|us|at|de|ch|gb)$/)?.[1];
+  if (pathRegion) {
+    if (pathRegion === 'dach' || pathRegion === 'at' || pathRegion === 'de' || pathRegion === 'ch') {
+      return 'dach';
+    }
+    if (pathRegion === 'uk' || pathRegion === 'gb') return 'uk';
+    if (pathRegion === 'ie') return 'ie';
+    if (pathRegion === 'us') return 'us';
+  }
   const params = new URLSearchParams(window.location.search);
   const qRegion = (params.get('region') || params.get('lang'))?.toLowerCase();
   if (qRegion === 'dach' || qRegion === 'de' || qRegion === 'at' || qRegion === 'ch') {

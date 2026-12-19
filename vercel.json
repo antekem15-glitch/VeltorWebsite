@@ -121,6 +121,22 @@
       "destination": "/index.html"
     },
     {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy/:region",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy-policy/:region",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/datenschutz/:region",
+      "destination": "/index.html"
+    },
+    {
       "source": "/accessibility",
       "destination": "/index.html"
     },

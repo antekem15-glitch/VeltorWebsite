@@ -31,6 +31,31 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://veltorweb.com/privacy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://veltorweb.com/privacy/dach</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://veltorweb.com/privacy/uk</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://veltorweb.com/privacy/ie</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://veltorweb.com/privacy/us</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://veltorweb.com/accessibility</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>

@@ -55,7 +55,7 @@ export default function LegalFooter({
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
               <a
-                href={activeJur.privacyPath}
+                href={`/privacy/${jurisdiction}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-chalk underline hover:text-brass"
@@ -166,7 +166,7 @@ export default function LegalFooter({
               </li>
               <li>
                 <a
-                  href={activeJur.privacyPath}
+                  href={`/privacy/${jurisdiction}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] items-center gap-1.5 text-chalk underline hover:text-brass"

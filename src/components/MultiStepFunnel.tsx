@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { JurisdictionId, VariantId } from '../config/offerVariants';
-import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from '../i18n/shared';
+import { type ContentBundle, type SectorId, type TierId } from '../i18n/shared';
 import { getAttribution } from '../utils/attribution';
 import { pushFunnelEvent } from '../utils/consentManager';
 import type { EstimatorSelection } from './SystemEstimator';
@@ -143,7 +143,6 @@ export default function MultiStepFunnel({
   const formIdPrefix = useId();
   const f = t.funnel;
   const rr = t.riskReversal;
-  const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
   const initialDraft = useRef<SavedDraft>(readDraft()).current;
   const firstFieldFocused = useRef(false);
   const completedFieldsRef = useRef<Set<string>>(new Set());
@@ -1198,7 +1197,7 @@ export default function MultiStepFunnel({
                               <span>
                                 {f.privacyTextBeforeLink}
                                 <a
-                                  href={activeJur.privacyPath}
+                                  href={`/privacy/${jurisdiction}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="font-bold text-brass-ink underline hover:text-ink"
