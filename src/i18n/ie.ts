@@ -556,7 +556,7 @@ export const IE_CONTENT: ContentBundle = {
   {
     heading: '1. Data Controller & Scope of Processing',
     lines: [
-      'This notice provides information under Articles 13 and 14 EU GDPR on how we process personal data when you visit this website, submit an audit inquiry, schedule a 15-minute call via Cal.com, receive direct B2B outreach, or manage cookie preferences.',
+      'This notice provides information under Articles 12, 13 and 14 of the EU GDPR (primary legal basis, as VELTOR is established in Vienna, Austria), the Irish Data Protection Act 2018 and, where applicable to UK data subjects, the UK GDPR. It explains how we process personal data when you visit this website, submit an audit inquiry, schedule a 15-minute call via Cal.com, receive direct B2B outreach, or manage cookie preferences.',
       `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
       `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
       'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 EU GDPR do not apply.',
@@ -580,13 +580,15 @@ export const IE_CONTENT: ContentBundle = {
       `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, using the unsubscribe link, or via "Change or withdraw cookie consent" in the footer.`,
       'Legal Obligation (Art. 6(1)(c) GDPR): Statutory tax and accounting retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof obligations (Art. 7(1) GDPR).',
       'Legitimate Interests (Art. 6(1)(f) GDPR): Secure, reliable operation of this website, spam/bot mitigation, rate limiting, duplicate-submission protection, and relevant B2B direct communication with corporate entities (with immediate opt-out).',
+      'Suppression List (Art. 6(1)(c) and (f) EU GDPR and UK GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance.',
+      '[OWNER DECISION: B2B outreach channel and consent/exemption basis under Irish ePrivacy Regulations S.I. No. 336/2011 and § 174 TKG 2021 (Austria) to be confirmed before launch.]',
     ],
   },
   {
     heading: '4. Processors, International Transfers & Retention',
     lines: [
-      'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — Art. 28 DPA & SCCs), Cal.com Inc. (optional scheduling — EU-US DPF / SCCs), Microsoft Corporation (Microsoft Clarity, only after explicit opt-in — EU-US DPF / SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). Internal real-time operator alerts via Telegram FZ-LLC (if enabled) are limited to non-personal reference IDs or secured under Art. 46 SCCs. We never sell your data.',
-      'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB).',
+      'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — Art. 28 DPA & SCCs), Cal.com Inc. (optional scheduling — EU-US DPF / SCCs), Microsoft Corporation (Microsoft Clarity, only after explicit opt-in — EU-US DPF / SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). Internal real-time operator alerts via Telegram FZ-LLC (if enabled) transmit only non-personal status IDs (e.g. "New inquiry #1042"); no name, email, phone, IP address or message content is sent, and no customer-to-Telegram SCCs are claimed. We never sell your data.',
+      'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR). [PLACEHOLDER: document and test the automated 6-month deletion and suppression-list routine in the CRM/lead database.]',
     ],
   },
   {

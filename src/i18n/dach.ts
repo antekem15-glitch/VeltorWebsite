@@ -584,18 +584,21 @@ export const DACH_CONTENT: ContentBundle = {
       {
         heading: '1. Bezeichnung der Verarbeitungstätigkeit & Verantwortlicher',
         lines: [
-          'Im Rahmen unserer unternehmerischen Tätigkeit verarbeiten wir personenbezogene Daten. Nachfolgend informieren wir Sie gemäß Art. 13 und 14 DSGVO, welche Daten wir zu welchen Zwecken und auf welcher Rechtsgrundlage verarbeiten.',
+          'Im Rahmen unserer unternehmerischen Tätigkeit verarbeiten wir personenbezogene Daten. Nachfolgend informieren wir Sie gemäß Art. 12, 13 und 14 der EU-Datenschutz-Grundverordnung (EU-DSGVO) – als primärer Rechtsgrundlage, da unser Unternehmenssitz in Wien liegt – sowie ergänzend nach UK GDPR und Data Protection Act 2018, soweit Sie sich im Vereinigten Königreich befinden, darüber, welche Daten wir zu welchen Zwecken und auf welcher Rechtsgrundlage verarbeiten.',
           'Verarbeitungstätigkeit: Betrieb dieser Website und der Kampagnen-Route (/apply), technische Absicherung und Missbrauchsschutz, Bearbeitung von Website-Check- und Projektanfragen, Terminbuchung über Cal.com, freiwillige E-Mail-Follow-ups sowie optionales Cookie-/Consent-Management.',
           `Verantwortlicher: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
           `Telefon: ${OPERATOR.phoneDisplay} · E-Mail (Datenschutz & Rechtliches): ${OPERATOR.legalEmail} · Geschäftsanfragen: ${OPERATOR.email}`,
           'Datenschutzbeauftragter: Es ist kein Datenschutzbeauftragter bestellt, da die gesetzlichen Voraussetzungen gemäß Art. 37 DSGVO nicht vorliegen.',
+          '[PLACEHOLDER: Vertreter in der Schweiz nach Art. 14 revDSG (Name, Adresse), falls erforderlich.]',
         ],
       },
       {
         heading: '2. Zuständige Aufsichtsbehörde',
         lines: [
-          'Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at.',
-          'Für Betroffene in Deutschland ist ergänzend die jeweilige Landesdatenschutzbehörde, in der Schweiz der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB, www.edoeb.admin.ch) zuständig.',
+          'Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at (federführende Aufsichtsbehörde unseres EU-Hauptsitzes).',
+          'Deutschland: Für Betroffene ist ergänzend die jeweils örtlich zuständige Landesdatenschutzbehörde zuständig.',
+          'Schweiz: Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB), www.edoeb.admin.ch.',
+          'Vereinigtes Königreich: Information Commissioner’s Office (ICO), www.ico.org.uk. Irland: Data Protection Commission (DPC), www.dataprotection.ie.',
         ],
       },
       {
@@ -605,6 +608,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Terminbuchungsdaten (bei aktiver Buchung über Cal.com): Name, E-Mail-Adresse, Terminzeitfenster, Zeitzone, optionale Telefonnummer und Notizen.',
           'Vertrags- & Verrechnungsdaten (bei Auftragserteilung): Firmenwortlaut, Rechnungsanschrift, UID-Nummer, Leistungs- und Zahlungsdaten.',
           'Technische Zugriffs-, Sicherheits-, Attributions- & Einwilligungsdaten: IP-Adresse (für Rate-Limiting gehasht), Zeitstempel, Browser-/Gerätedaten, UTM-/Klick-Parameter sofern vorhanden sowie serverseitig signierter Consent-Status (__Host-veltor_consent_v2).',
+          'B2B-Outreach-Daten (Art. 14 EU-DSGVO): Firmenname, öffentlich zugängliche Rolle/Name, geschäftliche E-Mail-Adresse und Website, sofern wir Ihr Unternehmen direkt kontaktieren.',
         ],
       },
       {
@@ -615,6 +619,8 @@ export const DACH_CONTENT: ContentBundle = {
           `Widerruf von Einwilligungen: Alle Einwilligungen können unabhängig voneinander jederzeit mit Wirkung für die Zukunft widerrufen werden, ohne dass die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung berührt wird. Wenden Sie sich hierzu an ${OPERATOR.owner} (${OPERATOR.legalEmail}) oder nutzen Sie den 1-Klick-Abmeldelink bzw. „Cookie-Einstellungen widerrufen / ändern“ im Footer.`,
           'Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO): Bei Vertragsabschluss Verarbeitung von Vertrags- und Buchhaltungsdaten zur Erfüllung gesetzlicher Aufbewahrungspflichten (§ 132 BAO, § 212 UGB in Österreich; analog HGB/AO DE / OR CH) sowie datenschutzrechtlicher Nachweispflichten (Art. 7 Abs. 1 DSGVO).',
           'Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO): Sicherer, stabiler Betrieb der Website sowie Schutz vor Spam, Bots, Missbrauch und Doppelübermittlungen (Rate-Limiting, Idempotenz-Prüfung, Honeypot, Sicherheits-Logs ohne Klartext-PII).',
+          'Sperrliste / Opt-out-Nachweis (Art. 6 Abs. 1 lit. c und lit. f EU-DSGVO; UK GDPR): Opt-out-Adressen bzw. deren Hash, Domain und Zeitstempel bewahren wir auf einer internen Sperrliste auf, um eine erneute Kontaktaufnahme zu verhindern und unsere Nachweispflichten zu erfüllen.',
+          '[OWNER DECISION: DACH-Outreach-Kanal (E-Mail/Telefon) und Einwilligungs- bzw. Ausnahmegrundlage nach § 174 TKG 2021 vor Launch rechtlich bestätigen.]',
         ],
       },
       {
@@ -622,7 +628,7 @@ export const DACH_CONTENT: ContentBundle = {
         lines: [
           'Hosting & Serverless-Ausführung: Vercel Inc. (USA) – Übermittlung auf Basis des EU-US Data Privacy Framework (Art. 45 DSGVO) und EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).',
           'Persistente Lead-Datenbank, Queue & Rate-Limiting (sofern aktiv): Supabase Inc. / Upstash Inc. (AVV gemäß Art. 28 DSGVO, EU-Region bzw. EU-Standardvertragsklauseln).',
-          'Interne Echtzeit-Benachrichtigung an den Betreiber: Telegram Messenger / Telegram FZ-LLC (Benachrichtigung bei neuen Website-Anfragen und Cal.com-Terminbuchungen zur raschen persönlichen Bearbeitung).',
+          'Interne Echtzeit-Benachrichtigung an den Betreiber (sofern aktiviert): Über Telegram (Telegram FZ-LLC) werden ausschließlich interne, nicht-personenbezogene Status-IDs (z. B. „New inquiry #1042“) übertragen – kein Name, keine E-Mail-Adresse, keine Telefonnummer, keine IP-Adresse und kein Nachrichteninhalt. Es werden keine Standardvertragsklauseln zwischen uns als Kunde und Telegram FZ-LLC zugesichert; etwaige personenbezogene Daten verbleiben in unseren eigenen Systemen.',
           'Terminbuchung (nur bei aktiver Nutzung): Cal.com, Inc. (USA – EU-US DPF / EU-Standardvertragsklauseln).',
           'Optionaler transaktionaler E-Mail-Versand / CRM-Automatisierung (nur sofern aktiviert): Resend, Inc. / Make (AVV gemäß Art. 28 DSGVO / EU-Standardvertragsklauseln). Keine Weitergabe oder Verkauf von Daten an Dritte zu Werbezwecken.',
         ],
@@ -633,6 +639,9 @@ export const DACH_CONTENT: ContentBundle = {
           'Technische Sicherheits- & Rate-Limit-Daten: Kurzfristig für das jeweilige Sicherheitsfenster (10 Minuten bis max. 30 Tage).',
           'Consent-Status-Cookie (__Host-veltor_consent_v2): Maximal 180 Tage oder bis zum vorherigen Widerruf.',
           'Audit- & Projektanfragen ohne Vertragsabschluss: Löschung nach Abschluss der Kommunikation, spätestens nach 12 Monaten.',
+          'B2B-Outreach-Kontakte ohne Antwort oder Engagement: Löschung spätestens 6 Monate nach der ersten Kontaktaufnahme.',
+          'Sperrliste (Opt-out): E-Mail-Adresse bzw. Hash, Domain und Zeitstempel des Opt-outs werden zur Verhinderung erneuter Kontaktaufnahme und zur Nachweisführung aufbewahrt (Art. 6 Abs. 1 lit. c und lit. f EU-DSGVO; UK GDPR), längstens bis zum Wegfall des Sperrinteresses bzw. der gesetzlichen Nachweisfristen.',
+          '[PLACEHOLDER: Technische Löschroutine für die 6-Monats-Frist und die Sperrliste im CRM/der Lead-Datenbank dokumentieren und testen.]',
           'Vertrags- & Rechnungsdaten: 7 Jahre gemäß § 132 BAO / § 212 UGB (bzw. 6–10 Jahre nach HGB/AO DE / 10 Jahre OR CH), im Streitfall bis zur rechtskräftigen Erledigung. Opt-out- und Einwilligungsnachweise werden im gesetzlich erforderlichen Umfang (Art. 7 Abs. 1 DSGVO / Sperrliste) gespeichert.',
         ],
       },
@@ -647,6 +656,7 @@ export const DACH_CONTENT: ContentBundle = {
         heading: '8. Rechtsbehelfsbelehrung (Betroffenenrechte Art. 15–21, 77 DSGVO)',
         lines: [
           'Ihnen stehen die Rechte auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerruf erteilter Einwilligungen (Art. 7 Abs. 3) sowie Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO) zu.',
+          'Für Betroffene im Vereinigten Königreich gelten diese Rechte entsprechend nach UK GDPR; in der Schweiz besteht ein Auskunftsrecht nach revDSG.',
           `Zur Ausübung Ihrer Rechte genügt eine formlose E-Mail an ${OPERATOR.legalEmail}.`,
           'Beschwerderecht: Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at.',
         ],
