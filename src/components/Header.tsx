@@ -22,6 +22,9 @@ export default function Header({
   variant,
   onJumpToFunnel,
 }: HeaderProps) {
+  const regionShort =
+    jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : jurisdiction === 'ie' ? 'IE' : 'US';
+
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
       <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
@@ -66,10 +69,10 @@ export default function Header({
                   jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : jurisdiction === 'ie' ? 'us' : 'dach'
                 )
               }
-              aria-label={t.footer.jurisdictionSwitchLabel}
-              className="inline-flex min-h-[44px] shrink-0 items-center border border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass sm:hidden"
+              aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass sm:hidden"
             >
-              {jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : jurisdiction === 'ie' ? 'IE' : 'US'}
+              {regionShort}
             </button>
 
             <button
@@ -197,11 +200,10 @@ export default function Header({
               jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : jurisdiction === 'ie' ? 'us' : 'dach'
             )
           }
-          aria-label={t.footer.jurisdictionSwitchLabel}
-          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden"
+          aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden"
         >
-          {jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : jurisdiction === 'ie' ? 'IE' : 'US'}{' '} 
-          &darr;
+          {regionShort} &darr;
         </button>
       </nav>
     </header>

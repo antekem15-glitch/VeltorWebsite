@@ -942,6 +942,10 @@ export default function MultiStepFunnel({
                               inputMode="email"
                               required
                               autoComplete="email"
+                              autoCapitalize="none"
+                              autoCorrect="off"
+                              spellCheck={false}
+                              enterKeyHint="next"
                               placeholder={f.emailPlaceholder}
                               value={workEmail}
                               onFocus={() => trackFirstFieldFocus('workEmail')}
@@ -1008,6 +1012,8 @@ export default function MultiStepFunnel({
                               type="text"
                               required
                               autoComplete="name"
+                              autoCapitalize="words"
+                              enterKeyHint="next"
                               placeholder={f.namePlaceholder}
                               value={fullName}
                               onFocus={() => trackFirstFieldFocus('fullName')}
@@ -1060,6 +1066,8 @@ export default function MultiStepFunnel({
                               type="text"
                               required
                               autoComplete="organization"
+                              autoCapitalize="words"
+                              enterKeyHint="next"
                               placeholder={f.companyPlaceholder}
                               value={company}
                               onBlur={() => handleBlurField('company')}
@@ -1128,6 +1136,7 @@ export default function MultiStepFunnel({
                               type="tel"
                               inputMode="tel"
                               autoComplete="tel"
+                              enterKeyHint="done"
                               placeholder={f.phonePlaceholder}
                               value={phone}
                               onBlur={() => handleBlurField('phone')}

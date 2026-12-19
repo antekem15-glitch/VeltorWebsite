@@ -156,6 +156,10 @@ A restrained architectural stone-and-metal palette: basalt dark surfaces and war
 **Editorial Prose Font:** `Source Serif 4` (variable self-hosted WOFF2, weights 400–600), providing calm executive legibility for lead paragraphs, sector outcomes, and contract summaries.
 **Telemetry & Legal Mono Font:** `Azeret Mono` (variable self-hosted WOFF2, weights 400–600), strictly reserved for live measurements, prices, legal provenance tags, and latency deltas—never used for display headlines.
 
+**Metric-Override Fallback Faces:** `Archivo Fallback`, `Source Serif 4 Fallback`, and `Azeret Mono Fallback` are intentional `@font-face` declarations with `size-adjust`/`ascent-override` metrics. They match the self-hosted fonts closely enough to keep CLS at 0 while the WOFF2 files load, and are not a separate brand typeface.
+
+**Micro UI Steps:** dense navigation, telemetry, and legal microcopy intentionally use literal `10px`, `11px`, `13px`, and `15px` steps below the main ramp. They are reserved for non-prose UI chrome, never for headlines or buyer-facing paragraphs.
+
 ### Hierarchy
 - **Display Hero (`h1`)** (800 weight, `clamp(1.85rem, 3.9vw, 3.3rem)`, line-height 1.05, tracking `-0.03em`): Single dominant thesis inside the hero plaque, `text-wrap: balance`.
 - **Section Headline (`h2`)** (800 weight, `1.875rem`–`2.25rem`, line-height 1.12, tracking `-0.025em`): Declarative claim opening each major band.
