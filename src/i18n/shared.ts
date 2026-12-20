@@ -1,4 +1,4 @@
-import type { JurisdictionId } from '../config/offerVariants';
+import { ENABLED_JURISDICTIONS, type JurisdictionId } from '../config/offerVariants';
 
 export type TierId = 'core' | 'engine' | 'command';
 export type SectorId = 'medical' | 'legal' | 'trades' | 'b2b';
@@ -76,6 +76,11 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
   authorityName: 'FTC (CAN-SPAM) / DSB (EU)',
 },
 ];
+
+/** Jurisdictions currently shown in switchers. Disabled markets stay in JURISDICTIONS for later. */
+export const ACTIVE_JURISDICTIONS: JurisdictionMeta[] = JURISDICTIONS.filter((j) =>
+  ENABLED_JURISDICTIONS.includes(j.id)
+);
 
 export const OPERATOR = {
   brand: 'VELTOR',

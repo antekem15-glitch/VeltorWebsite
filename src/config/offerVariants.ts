@@ -1,6 +1,24 @@
 export type JurisdictionId = 'dach' | 'uk' | 'ie'| 'us';
 export type VariantId = 'A' | 'B';
 
+/**
+ * Markets that are currently live. UK content is fully kept in the codebase but
+ * intentionally disabled (no switcher entry, no auto-detection, no offer) until
+ * it is re-enabled here. Re-enabling is a one-line change.
+ */
+export const ENABLED_JURISDICTIONS: readonly JurisdictionId[] = ['dach', 'ie', 'us'];
+
+export function isJurisdictionEnabled(id: JurisdictionId): boolean {
+  return ENABLED_JURISDICTIONS.includes(id);
+}
+
+/** Coerce a detected/requested market to a live one (UK falls back to IE). */
+export function clampJurisdiction(id: JurisdictionId): JurisdictionId {
+  if (isJurisdictionEnabled(id)) return id;
+  if (id === 'uk' && isJurisdictionEnabled('ie')) return 'ie';
+  return ENABLED_JURISDICTIONS[0] ?? 'dach';
+}
+
 export interface OfferVariantCopy {
   offerId: string;
   variantId: VariantId;

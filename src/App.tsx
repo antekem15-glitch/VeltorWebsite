@@ -8,7 +8,7 @@ import {
 import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from './i18n/shared';
 import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
-import { REGION_STORAGE_KEY, resolveInitialJurisdiction } from './utils/detectJurisdiction';
+import { normalizeJurisdictionPath, REGION_STORAGE_KEY, resolveInitialJurisdiction } from './utils/detectJurisdiction';
 import { scrollToSection } from './utils/scrollToSection';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -71,6 +71,16 @@ export default function App() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Disabled markets must not be reachable via a country privacy URL either.
+  useEffect(() => {
+    const current = getCurrentPathname();
+    const normalized = normalizeJurisdictionPath(current);
+    if (normalized !== current) {
+      window.history.replaceState(null, '', normalized);
+      setPathname(normalized);
+    }
   }, []);
 
   const landingMode = resolveLandingMode(pathname);

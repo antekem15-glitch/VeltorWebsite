@@ -1,5 +1,5 @@
 import type { JurisdictionId } from '../config/offerVariants';
-import { JURISDICTIONS } from '../i18n/shared';
+import { ACTIVE_JURISDICTIONS } from '../i18n/shared';
 
 interface JurisdictionSwitcherProps {
   jurisdiction: JurisdictionId;
@@ -21,7 +21,7 @@ export default function JurisdictionSwitcher({
         aria-label={ariaLabel}
         className="inline-flex items-center border border-basalt-rule bg-basalt p-0.5"
       >
-        {JURISDICTIONS.map((jur) => {
+        {ACTIVE_JURISDICTIONS.map((jur) => {
           const active = jur.id === jurisdiction;
           return (
             <button
@@ -49,7 +49,7 @@ export default function JurisdictionSwitcher({
       aria-label={ariaLabel}
       className="inline-flex items-center border border-stone-rule bg-ivory p-0.5"
     >
-      {JURISDICTIONS.map((jur) => {
+      {ACTIVE_JURISDICTIONS.map((jur) => {
         const active = jur.id === jurisdiction;
         return (
           <button
