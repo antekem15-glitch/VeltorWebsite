@@ -75,7 +75,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         '• Supabase Inc. / Upstash Inc. (EU/USA — optional encrypted lead database & rate-limiting queues).',
         '• Cal.com Inc. (USA — optional 15-minute call scheduling).',
         '• Resend Inc. / Make (USA/EU — optional transactional email or CRM routing).',
-        '• Microsoft Corporation (Microsoft Clarity — USA, only after explicit opt-in).',
+        '• Microsoft Corporation (Microsoft Clarity — USA, EU-US DPF / SCCs, only after explicit opt-in).',
         '• Telegram FZ-LLC (internal real-time operator alerts, if enabled): Only non-personal status IDs (e.g. "New inquiry #1042") are transmitted; no name, email address, phone number, IP address or message content. No customer-to-Telegram SCCs are claimed; any personal data remains in our own systems.',
         'Security Measures: Data is transmitted over encrypted HTTPS/TLS connections. Access to backend systems is protected by authentication and two-factor authentication, and rate-limit IP addresses are hashed.',
         'Retention: Security/rate-limit logs are kept for 10 minutes up to 30 days; consent cookies up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',

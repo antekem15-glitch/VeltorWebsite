@@ -633,6 +633,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Persistente Lead-Datenbank, Queue & Rate-Limiting (sofern aktiv): Supabase Inc. / Upstash Inc. (AVV gemäß Art. 28 DSGVO, EU-Region bzw. EU-Standardvertragsklauseln).',
           'Interne Echtzeit-Benachrichtigung an den Betreiber (sofern aktiviert): Über Telegram (Telegram FZ-LLC) werden ausschließlich interne, nicht-personenbezogene Status-IDs (z. B. „New inquiry #1042“) übertragen – kein Name, keine E-Mail-Adresse, keine Telefonnummer, keine IP-Adresse und kein Nachrichteninhalt. Es werden keine Standardvertragsklauseln zwischen uns als Kunde und Telegram FZ-LLC zugesichert; etwaige personenbezogene Daten verbleiben in unseren eigenen Systemen.',
           'Terminbuchung (nur bei aktiver Nutzung): Cal.com, Inc. (USA – EU-US DPF / EU-Standardvertragsklauseln).',
+          'Optionales Analyse-Tool (nur nach Einwilligung): Microsoft Clarity, Microsoft Corporation (One Microsoft Way, Redmond, WA 98052, USA) – Übermittlung auf Basis des EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Zweck: aggregierte Nutzungsanalyse, Heatmaps und Session-Aufzeichnungen zur Verbesserung unseres Angebots; die Einwilligung ist jederzeit über „Cookie-Einstellungen“ widerrufbar.',
           'Optionaler transaktionaler E-Mail-Versand / CRM-Automatisierung (nur sofern aktiviert): Resend, Inc. / Make (AVV gemäß Art. 28 DSGVO / EU-Standardvertragsklauseln). Keine Weitergabe oder Verkauf von Daten an Dritte zu Werbezwecken.',
         ],
       },
