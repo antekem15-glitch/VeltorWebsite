@@ -109,11 +109,8 @@ function localApiPlugin(): Plugin {
             remoteAddress: req.socket?.remoteAddress,
           });
           res.statusCode = result.status;
-          if (result.corsOrigin === 'https://veltorweb.com') {
-            res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
-            res.setHeader('Access-Control-Allow-Credentials', 'true');
-          } else if (result.corsOrigin === 'https://www.veltorweb.com') {
-            res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+          if (result.corsOrigin) {
+            res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
             res.setHeader('Access-Control-Allow-Credentials', 'true');
           }
           if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
@@ -151,11 +148,8 @@ function localApiPlugin(): Plugin {
             remoteAddress: req.socket?.remoteAddress,
           });
           res.statusCode = result.status;
-          if (result.corsOrigin === 'https://veltorweb.com') {
-            res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
-            res.setHeader('Access-Control-Allow-Credentials', 'true');
-          } else if (result.corsOrigin === 'https://www.veltorweb.com') {
-            res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+          if (result.corsOrigin) {
+            res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
             res.setHeader('Access-Control-Allow-Credentials', 'true');
           }
           if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {

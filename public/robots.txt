@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://veltorweb.com/sitemap.xml
+Sitemap: https://www.veltorcore.com/sitemap.xml

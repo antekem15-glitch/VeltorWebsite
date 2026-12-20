@@ -36,8 +36,7 @@ export default function Header({
           >
             <img
               src="/favicon.svg"
-              alt=""
-              aria-hidden="true"
+              alt="VELTOR Logo"
               width={32}
               height={32}
               className="h-8 w-8 shrink-0 border border-brass/70"
@@ -105,8 +104,7 @@ export default function Header({
         >
           <img
             src="/favicon.svg"
-            alt=""
-            aria-hidden="true"
+            alt="VELTOR Logo"
             width={32}
             height={32}
             className="h-8 w-8 shrink-0 border border-brass/75 sm:h-[34px] sm:w-[34px]"
@@ -176,21 +174,21 @@ export default function Header({
             onClick={(e) => handleSectionLink(e, 'proof')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
-            {t.nav.proof}
+            {t.nav.proofMobile}
           </a>
           <a
             href="#sectors"
             onClick={(e) => handleSectionLink(e, 'sectors')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
-            {t.nav.sectors}
+            {t.nav.sectorsMobile}
           </a>
           <a
             href="#packages"
             onClick={(e) => handleSectionLink(e, 'packages')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
-            {t.nav.solutions}
+            {t.nav.solutionsMobile}
           </a>
         </div>
         <button

@@ -590,11 +590,8 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     remoteAddress: req.socket?.remoteAddress,
   });
 
-  if (result.corsOrigin === 'https://veltorweb.com') {
-    res.setHeader('Access-Control-Allow-Origin', 'https://veltorweb.com');
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-  } else if (result.corsOrigin === 'https://www.veltorweb.com') {
-    res.setHeader('Access-Control-Allow-Origin', 'https://www.veltorweb.com');
+  if (result.corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
   }
   if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {

@@ -49,7 +49,7 @@ const FIRST_REMINDER_AFTER_MS = 24 * 60 * 60 * 1000;
 const SECOND_REMINDER_GAP_MS = 48 * 60 * 60 * 1000;
 const MIN_CRON_SECRET_LENGTH = 16;
 const DEFAULT_CAL_LINK = 'https://cal.com/veltorcore/15min';
-const DEFAULT_SITE_URL = 'https://veltorweb.com';
+const DEFAULT_SITE_URL = 'https://www.veltorcore.com';
 
 function constantTimeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8');

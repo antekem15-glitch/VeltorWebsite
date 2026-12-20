@@ -16,29 +16,40 @@ export default function MobileStickyBar({
   const [funnelVisible, setFunnelVisible] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
 
-    const onScroll = () => {
-      setPastHero(window.scrollY > 420);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const observers: IntersectionObserver[] = [];
+
+    // Use a layout sentinel instead of reading window.scrollY during the effect,
+    // which forced a synchronous layout right after React committed the DOM.
+    const sentinel = document.getElementById('mobile-sticky-sentinel');
+    if (sentinel) {
+      const sentinelObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setPastHero(entry.boundingClientRect.bottom <= 0);
+        }
+      });
+      sentinelObserver.observe(sentinel);
+      observers.push(sentinelObserver);
+    }
 
     const funnelEl = document.getElementById('funnel');
-    let observer: IntersectionObserver | null = null;
-    if (funnelEl && typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
+    if (funnelEl) {
+      const funnelObserver = new IntersectionObserver(
         (entries) => {
           setFunnelVisible(Boolean(entries[0]?.isIntersecting));
         },
         { threshold: 0.12 }
       );
-      observer.observe(funnelEl);
+      funnelObserver.observe(funnelEl);
+      observers.push(funnelObserver);
     }
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      observer?.disconnect();
+      for (const observer of observers) {
+        observer.disconnect();
+      }
     };
   }, []);
 

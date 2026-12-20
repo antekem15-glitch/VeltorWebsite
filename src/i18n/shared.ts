@@ -97,7 +97,7 @@ export const OPERATOR = {
   authorityEn: 'Municipal District Office of the 13th and 14th District, Vienna (Magistratisches Bezirksamt des 13. und 14. Bezirkes)',
   tradeLawUrl: 'https://www.ris.bka.gv.at',
   calLink: 'https://cal.com/veltorcore/15min',
-  domain: 'https://veltorweb.com',
+  domain: 'https://www.veltorcore.com',
 } as const;
 
 export interface EstimatorOption {
@@ -124,6 +124,9 @@ export interface ContentBundle {
     solutions: string;
     process: string;
     proof: string;
+    sectorsMobile: string;
+    solutionsMobile: string;
+    proofMobile: string;
     auditCta: string;
     auditCtaShort: string;
     campaignTopBarCta: string;

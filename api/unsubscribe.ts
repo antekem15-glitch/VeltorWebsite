@@ -36,7 +36,7 @@ const RATE_MAX_REQUESTS = 20;
 
 function extractToken(rawUrl: string, rawBody?: string): string {
   try {
-    const parsed = new URL(rawUrl, 'https://veltorweb.com');
+    const parsed = new URL(rawUrl, 'https://www.veltorcore.com');
     const queryToken = parsed.searchParams.get('token')?.trim();
     if (queryToken) return queryToken;
   } catch {

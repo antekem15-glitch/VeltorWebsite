@@ -85,8 +85,7 @@ export default function LegalFooter({
             <div className="flex items-center gap-3">
               <img
                 src="/favicon.svg"
-                alt=""
-                aria-hidden="true"
+                alt="VELTOR Logo"
                 width={30}
                 height={30}
                 className="h-[30px] w-[30px] shrink-0 border border-brass/70"
@@ -117,6 +116,17 @@ export default function LegalFooter({
                   className="font-mono-num text-chalk underline hover:text-brass"
                 >
                   {OPERATOR.phoneDisplay}
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
+                <a
+                  href={OPERATOR.calLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-chalk underline hover:text-brass"
+                >
+                  {t.founderSlot.directCallLabel}
                 </a>
               </li>
             </ul>

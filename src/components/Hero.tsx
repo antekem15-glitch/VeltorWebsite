@@ -226,6 +226,55 @@ export default function Hero({
           </div>
         </div>
       </section>
+
+      <section id="leistungen" className="border-t border-stone-rule bg-ivory px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-brass-ink">
+            Leistungen im Überblick
+          </p>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            B2B-Websites, Landingpages und Anfrage-Automatik aus einer Hand
+          </h2>
+          <p className="font-editorial mt-4 text-base leading-relaxed text-body">
+            VELTOR entwickelt schnelle B2B-Websites, die auf Smartphones in unter 1,5 Sekunden laden,
+            sowie eigene Landingpages für Google Ads und Meta Ads. Jede Seite ist darauf ausgelegt,
+            passende B2B-Anfragen in unter 60 Sekunden vorzuprüfen und direkt in Ihren Kalender zu
+            leiten.
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-body">
+            Die Anfrage-Automatik ersetzt leere Kontaktformulare durch einen kurzen, mehrstufigen
+            Website-Check: Interessenten wählen Branche, Projektumfang und Zeitrahmen. Ihre Angaben
+            werden sicher in einer Datenbank gespeichert, automatisch bestätigt und als strukturierte
+            Zusammenfassung an Ihr Team weitergeleitet. So erreichen qualifizierte Anfragen schneller
+            die richtige Person, während unpassende Kontakte vorab aussortiert werden.
+          </p>
+          <h3 className="mt-8 text-lg font-extrabold tracking-tight text-ink">
+            Feste Pakete für jede Ausgangslage
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-body">
+            Ob VELTOR Core für eine schnelle Unternehmenswebsite, Vector Engine mit eigener
+            Ads-Landingpage und Terminbuchung oder Command für mehrere Märkte in DACH, UK und Irland:
+            Alle Pakete werden als Einmal-Setup ab €4.900 mit vollem Code-Eigentum übergeben. Ein
+            monatliches Agentur-Abo ist nicht erforderlich; Wartung und Weiterentwicklung bleiben
+            optional.
+          </p>
+          <h3 className="mt-8 text-lg font-extrabold tracking-tight text-ink">
+            Häufige Fragen zu Website, Landingpage und Anfrage-Prüfung
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-body">
+            <strong>Wie schnell sollte eine B2B-Website laden?</strong> Gerade Besucher aus Google-
+            und Meta-Kampagnen springen bei langsamen Seiten sofort ab. Deshalb optimieren wir
+            Ladezeit, Bilder und Schriften für mobile Geräte auf unter 1,5 Sekunden und halten die
+            Seite auch bei langsamer Verbindung stabil.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-body">
+            <strong>Was passiert nach dem Absenden des Website-Checks?</strong> Jede Anfrage wird
+            zuerst sicher gespeichert und anschließend automatisch bestätigt. Passende Interessenten
+            erhalten direkt die Möglichkeit, einen 15-Minuten-Termin im Kalender zu buchen; Ihr Team
+            bekommt eine klare Übersicht über Branche, Umfang und Paketwunsch.
+          </p>
+        </div>
+      </section>
     </>
   );
 }

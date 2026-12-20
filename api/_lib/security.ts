@@ -19,8 +19,18 @@ export const WEBHOOK_SIGNATURE_HEADER = 'x-veltor-signature';
 export const WEBHOOK_TIMESTAMP_HEADER = 'x-veltor-timestamp';
 export const WEBHOOK_SIGNATURE_VERSION = 'v1';
 
-const ALLOWED_PROD_HOSTS = new Set(['veltorweb.com', 'www.veltorweb.com']);
-const ALLOWED_PROD_ORIGINS = new Set(['https://veltorweb.com', 'https://www.veltorweb.com']);
+const ALLOWED_PROD_HOSTS = new Set([
+  'veltorcore.com',
+  'www.veltorcore.com',
+  'veltorweb.com',
+  'www.veltorweb.com',
+]);
+const ALLOWED_PROD_ORIGINS = new Set([
+  'https://veltorcore.com',
+  'https://www.veltorcore.com',
+  'https://veltorweb.com',
+  'https://www.veltorweb.com',
+]);
 const MIN_SECRET_LENGTH = 32;
 const MIN_SECRET_UNIQUE_CHARS = 10;
 const DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300;

@@ -245,7 +245,12 @@ export default function App() {
   };
 
   return (
-      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+      <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+        <div
+          id="mobile-sticky-sentinel"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-[420px] h-px w-px"
+        />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-brass focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-basalt"

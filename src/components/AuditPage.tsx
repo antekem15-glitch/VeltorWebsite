@@ -122,8 +122,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
           >
             <img
               src="/favicon.svg"
-              alt=""
-              aria-hidden="true"
+              alt="VELTOR Logo"
               width={32}
               height={32}
               className="h-8 w-8 shrink-0 border border-brass/75"

@@ -3,13 +3,16 @@ import { OPERATOR, type ContentBundle } from './shared';
 export const DACH_CONTENT: ContentBundle = {
   metaTitle: 'VELTOR | Schnelle B2B-Websites, Landingpages & automatische Anfrage-Prüfung (DACH)',
   metaDescription:
-    'Schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Landingpages und automatische Anfrage-Prüfung in unter 60 Sekunden ab €4.900 Einmal-Setup.',
+    'Schnelle B2B-Websites (unter 1,5 s), Landingpages für Google & Meta Ads und Anfrage-Automatik in unter 60 Sek. ab €4.900.',
   skipToContent: 'Direkt zum Inhalt springen',
   nav: {
     sectors: 'Branchen',
     solutions: 'Pakete & Preise',
     process: 'Ablauf',
     proof: 'Nachweis',
+    proofMobile: 'Zum Nachweis',
+    sectorsMobile: 'Zu den Branchen',
+    solutionsMobile: 'Zu Paketen & Preisen',
     auditCta: 'Website-Check starten',
     auditCtaShort: 'Gratis-Check',
     campaignTopBarCta: 'Check starten',
