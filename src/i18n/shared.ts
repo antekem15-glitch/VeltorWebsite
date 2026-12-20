@@ -87,7 +87,7 @@ export const OPERATOR = {
   owner: 'Ante Katic',
   ownerRoleDe: 'Gründer & Lead Infrastructure Architect',
   ownerRoleEn: 'Founder & Lead Infrastructure Architect',
-  street: 'Speisinger Straße 18',
+  street: 'Speisinger Straße 18/1/9',
   cityZip: '1130 Wien',
   countryDe: 'Österreich',
   countryEn: 'Austria',
