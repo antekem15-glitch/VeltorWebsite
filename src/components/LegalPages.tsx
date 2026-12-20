@@ -1,8 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
 import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
+import type { LandingMode } from '../utils/attribution';
+import CookieBanner from './CookieBanner';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
+import LegalFooter from './LegalFooter';
 
 export type LegalPageType = 'imprint' | 'privacy' | 'accessibility';
 
@@ -11,6 +14,7 @@ interface LegalPagesProps {
   jurisdiction: JurisdictionId;
   t: ContentBundle;
   onChangeJurisdiction: (next: JurisdictionId) => void;
+  mode: LandingMode;
 }
 
 export default function LegalPages({
@@ -18,8 +22,10 @@ export default function LegalPages({
   jurisdiction,
   t,
   onChangeJurisdiction,
+  mode,
 }: LegalPagesProps) {
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
+  const [cookieOpenCount, setCookieOpenCount] = useState(0);
 
   const title =
     pageType === 'imprint'
@@ -108,6 +114,23 @@ export default function LegalPages({
           </div>
         </article>
       </main>
+
+      <LegalFooter
+        mode={mode}
+        jurisdiction={jurisdiction}
+        onSelectJurisdiction={onChangeJurisdiction}
+        t={t}
+        onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
+      />
+
+      {/* Same consent dialog as the main page, mounted only when the footer button opens it. */}
+      {cookieOpenCount > 0 && (
+        <CookieBanner
+          jurisdiction={jurisdiction}
+          t={t}
+          forceOpenCount={cookieOpenCount}
+        />
+      )}
     </div>
   );
 }

@@ -196,6 +196,7 @@ export default function App() {
           jurisdiction={jurisdiction}
           t={t}
           onChangeJurisdiction={handleSelectJurisdiction}
+          mode={landingMode}
         />
       </Suspense>
     );
