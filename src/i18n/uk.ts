@@ -551,7 +551,7 @@ export const UK_CONTENT: ContentBundle = {
           'Services are offered exclusively to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of any unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
-          'Last updated: December 2026.',
+          'Last updated: December 2026. Data categories and processing purposes: see the Privacy Policy (/privacy/uk).',
         ],
       },
     ],
@@ -570,6 +570,7 @@ export const UK_CONTENT: ContentBundle = {
   {
     heading: '2. Categories & Sources of Personal Data',
     lines: [
+      'Data categories we process:',
       'Inquiry & Business Contact Data (collected directly from you): Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
       'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
       'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',

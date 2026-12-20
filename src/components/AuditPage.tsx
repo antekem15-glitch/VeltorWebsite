@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AUDITS, type AuditEntry } from '../data/audits';
 import { OPERATOR } from '../i18n/shared';
+import SkipLink from './SkipLink';
 
 interface AuditPageProps {
   slug: string;
@@ -112,6 +113,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+      <SkipLink label={isGerman ? 'Direkt zum Inhalt springen' : 'Skip to main content'} />
       {/* Sticky Vienna Slate Basalt Header */}
       <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
         <div className="mx-auto flex min-h-[64px] max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
@@ -122,7 +124,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
           >
             <img
               src="/favicon.svg"
-              alt="VELTOR Logo"
+              alt=""
               width={32}
               height={32}
               className="h-8 w-8 shrink-0 border border-brass/75"
@@ -211,6 +213,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
                         allow="fullscreen; picture-in-picture"
                         allowFullScreen
                         referrerPolicy="no-referrer"
+                        aria-describedby="audit-video-note"
                         className="absolute inset-0 h-full w-full border-0"
                       />
                     </div>
@@ -223,6 +226,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
                       preload="metadata"
                       poster={audit.posterSrc || undefined}
                       src={safeDirectVideoSrc}
+                      aria-describedby="audit-video-note"
                       className="aspect-video w-full bg-black"
                     >
                       {audit.captionsSrc && (
@@ -251,6 +255,12 @@ export default function AuditPage({ slug }: AuditPageProps) {
                     </p>
                   </div>
                 )}
+
+                <p id="audit-video-note" className="mt-2 text-xs leading-relaxed text-body">
+                  {isGerman
+                    ? 'Hinweis zur Barrierefreiheit: Das Video enthält Ton. Untertitel sind derzeit nicht hinterlegt; eine schriftliche Zusammenfassung erhalten Sie auf Anfrage per E-Mail.'
+                    : 'Accessibility note: this video contains audio. Captions are currently not provided; a written summary is available on request by email.'}
+                </p>
 
                 {/* Optional Per-Client Audit Highlights Strip */}
                 {audit.highlights && audit.highlights.length > 0 && (

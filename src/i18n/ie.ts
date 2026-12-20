@@ -271,7 +271,7 @@ export const IE_CONTENT: ContentBundle = {
       'Every package lists its exact deliverables and price range up front. Your one-time website build and optional ongoing maintenance stay separate agreements.',
     tiersHeading: 'One-Time Build Packages (100% ownership, zero mandatory retainer)',
     tiersSubtitle:
-      'Delivered turnkey on your own hosting. Pick a package below to carry it directly into your free website audit.',
+      'Delivered turnkey on your own hosting. Pick a package below to carry it directly into your free website audit. All prices exclude VAT; B2B reverse charge may apply to cross-border services. Digital services – no shipping costs.',
     tiers: [
       {
         id: 'core',
@@ -311,7 +311,7 @@ export const IE_CONTENT: ContentBundle = {
         bestFor: 'B2B firms selling across Ireland, US, and DACH that need multi-market compliance and CRM routing.',
         deliverables: [
           'Everything in Vector Engine plus switchable Ireland, US, and DACH market versions',
-          'Separate currency (€/20 20 12 61 79 80 81 98 701 33 100 204 250 395 398 399 400, language, consent rules, and legal pages per region',
+          'Separate currency (€/$), language, consent rules, and legal pages per region',
           'Direct CRM and automated email routing with one-click opt-out handling',
           'Custom video audit pages (/audit/company) for high-ticket B2B outreach',
         ],
@@ -534,6 +534,7 @@ export const IE_CONTENT: ContentBundle = {
           `Telephone: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
           `Legal & Privacy Email: ${OPERATOR.legalEmail} (Business Inquiries: ${OPERATOR.email})`,
           `Commercial communication sender: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn} · ${OPERATOR.email} · Opt-out: reply "NO" or "OPT OUT".`,
+          'Price information: All prices are net and exclude VAT. For B2B services supplied to customers in another EU Member State or outside the EU, VAT may be reverse-charged to the recipient; Austrian VAT is generally invoiced to Austrian customers. Digital services – no shipping costs.',
         ],
       },
       {
@@ -552,7 +553,7 @@ export const IE_CONTENT: ContentBundle = {
           'Disclosures follow the Irish Companies Act 2014, the European Communities (Directive 2000/31/EC) Regulations 2003 (E-Commerce Regulations), and applicable Austrian ECG/UGB disclosure law. Services are offered exclusively to commercial B2B entities.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
-          'Last updated: December 2026.',
+          'Last updated: December 2026. Data categories and processing purposes: see the Privacy Policy (/privacy/ie).',
         ],
       },
     ],
@@ -569,6 +570,7 @@ export const IE_CONTENT: ContentBundle = {
   {
     heading: '2. Data Categories & Sources Processed',
     lines: [
+      'Data categories we process:',
       'Contact, Company & Inquiry Data: Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
       'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
       'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
@@ -611,13 +613,16 @@ export const IE_CONTENT: ContentBundle = {
       {
         heading: 'Conformance Standard',
         lines: [
-          'Target conformance: WCAG 2.2 Level AA aligned with the European Accessibility Act and S.I. No. 636/2023 (Ireland).',
+          'This website aims to meet WCAG 2.2 Level AA, aligned with the European Accessibility Act and S.I. No. 636/2023 (Ireland). A full external audit has not yet been completed.',
+          'Last updated: December 2026.',
+          'Known limitations: captions for the demo video are pending; third-party embeds (Cal.com, Loom) may have their own accessibility limitations; full screen-reader testing is pending. Alternative contact routes: email and telephone.',
         ],
       },
       {
         heading: 'Feedback & Enforcement',
         lines: [
-          `Report accessibility issues to ${OPERATOR.legalEmail} or by telephone on ${OPERATOR.phoneDisplay}. We aim to respond within 2 working days.`,
+          `Report accessibility issues to ${OPERATOR.legalEmail} or by telephone on ${OPERATOR.phoneDisplay}. We aim to acknowledge within 2 working days and to answer within 10 working days.`,
+          'Feedback privacy: your message (name, email address, content) is processed solely to handle your accessibility report under Art. 6(1)(f) GDPR and deleted 6 months after completion unless a statutory retention obligation applies.',
           'National enforcement context: Competition and Consumer Protection Commission (CCPC) / National Disability Authority (NDA) guidance under S.I. No. 636/2023.',
         ],
       },

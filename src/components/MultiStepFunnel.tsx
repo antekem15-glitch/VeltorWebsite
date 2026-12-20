@@ -146,6 +146,8 @@ export default function MultiStepFunnel({
   const initialDraft = useRef<SavedDraft>(readDraft()).current;
   const firstFieldFocused = useRef(false);
   const completedFieldsRef = useRef<Set<string>>(new Set());
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const prevStepRef = useRef<1 | 2 | 3 | 4 | null>(null);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(() =>
     initialDraft.step && initialDraft.step >= 1 && initialDraft.step <= 4 ? initialDraft.step : 1
@@ -218,6 +220,18 @@ export default function MultiStepFunnel({
     f.budgetOptions,
     f.maintenanceOptions,
   ]);
+
+  // Keep keyboard/screen-reader users oriented when the visible step changes.
+  useEffect(() => {
+    if (prevStepRef.current === null) {
+      prevStepRef.current = step;
+      return;
+    }
+    if (prevStepRef.current !== step) {
+      prevStepRef.current = step;
+      stepHeadingRef.current?.focus();
+    }
+  }, [step]);
 
   const progressPercent = step === 1 ? 25 : step === 2 ? 50 : step === 3 ? 75 : 95;
 
@@ -610,7 +624,8 @@ export default function MultiStepFunnel({
                         <button
                           key={label}
                           type="button"
-                          disabled={!isDone}
+                          disabled={!isDone && !isCurrent}
+                          aria-current={isCurrent ? 'step' : undefined}
                           onClick={() => isDone && setStep(stepNum)}
                           className={`flex min-h-[44px] items-center justify-center gap-1 border px-2 py-2 font-mono-num text-[11px] font-semibold transition-colors ${
                             isCurrent
@@ -645,7 +660,12 @@ export default function MultiStepFunnel({
                 <>
                     {step === 1 && (
                       <div>
-                        <h3 className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
+                        <h3
+                          ref={stepHeadingRef}
+                          id="funnel-step-heading"
+                          tabIndex={-1}
+                          className="text-base font-extrabold tracking-tight text-ink sm:text-lg"
+                        >
                           {f.step1Title}
                         </h3>
                         <div className="mt-3.5 grid grid-cols-1 gap-2 sm:mt-5 sm:gap-3 @md/funnel:grid-cols-2">
@@ -705,7 +725,14 @@ export default function MultiStepFunnel({
                           </div>
                         )}
 
-                        <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step2Title}</h3>
+                        <h3
+                          ref={stepHeadingRef}
+                          id="funnel-step-heading"
+                          tabIndex={-1}
+                          className="text-lg font-extrabold tracking-tight text-ink"
+                        >
+                          {f.step2Title}
+                        </h3>
 
                         <fieldset>
                           <legend className="text-sm font-bold text-ink">{f.ticketLabel}</legend>
@@ -781,7 +808,12 @@ export default function MultiStepFunnel({
                     {step === 3 && (
                       <div className="space-y-5">
                         <div>
-                          <h3 className="text-lg font-extrabold tracking-tight text-ink">
+                          <h3
+                            ref={stepHeadingRef}
+                            id="funnel-step-heading"
+                            tabIndex={-1}
+                            className="text-lg font-extrabold tracking-tight text-ink"
+                          >
                             {f.step3Title}
                           </h3>
                           <p className="mt-1.5 max-w-[64ch] text-sm leading-relaxed text-body">
@@ -882,7 +914,14 @@ export default function MultiStepFunnel({
 
                     {step === 4 && (
                       <form onSubmit={handleSubmit} noValidate className="relative space-y-4">
-                        <h3 className="text-lg font-extrabold tracking-tight text-ink">{f.step4Title}</h3>
+                        <h3
+                          ref={stepHeadingRef}
+                          id="funnel-step-heading"
+                          tabIndex={-1}
+                          className="text-lg font-extrabold tracking-tight text-ink"
+                        >
+                          {f.step4Title}
+                        </h3>
 
                         {estimatorSelection && (
                           <div className="flex items-start gap-2 border border-signal/35 bg-signal-soft p-3 text-xs text-ink">
@@ -902,7 +941,7 @@ export default function MultiStepFunnel({
 
                         <div
                           className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
-                          aria-hidden="true"
+                          inert
                         >
                           <label htmlFor={`${formIdPrefix}-website-url`}>Website</label>
                           <input
@@ -919,7 +958,6 @@ export default function MultiStepFunnel({
                         {(Object.keys(fieldErrors).length > 0 || submitError) && (
                           <div
                             role="alert"
-                            aria-live="assertive"
                             className="flex items-start gap-2.5 border border-loss bg-loss-soft p-4 text-sm font-medium text-loss"
                           >
                             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -959,12 +997,12 @@ export default function MultiStepFunnel({
                               aria-describedby={
                                 fieldErrors.workEmail ? `${formIdPrefix}-email-error` : undefined
                               }
-                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
+                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted sm:text-sm ${
                                 fieldErrors.workEmail
                                   ? 'border-loss'
                                   : isEmailValid
                                   ? 'border-signal'
-                                  : 'border-stone-rule'
+                                  : 'border-muted'
                               }`}
                             />
                             {isEmailValid && (
@@ -1027,12 +1065,12 @@ export default function MultiStepFunnel({
                               aria-describedby={
                                 fieldErrors.fullName ? `${formIdPrefix}-name-error` : undefined
                               }
-                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
+                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted sm:text-sm ${
                                 fieldErrors.fullName
                                   ? 'border-loss'
                                   : isNameValid
                                   ? 'border-signal'
-                                  : 'border-stone-rule'
+                                  : 'border-muted'
                               }`}
                             />
                             {isNameValid && (
@@ -1081,12 +1119,12 @@ export default function MultiStepFunnel({
                               aria-describedby={
                                 fieldErrors.company ? `${formIdPrefix}-company-error` : undefined
                               }
-                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
+                              className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted sm:text-sm ${
                                 fieldErrors.company
                                   ? 'border-loss'
                                   : isCompanyValid
                                   ? 'border-signal'
-                                  : 'border-stone-rule'
+                                  : 'border-muted'
                               }`}
                             />
                             {isCompanyValid && (
@@ -1151,8 +1189,8 @@ export default function MultiStepFunnel({
                                   ? `${formIdPrefix}-phone-error`
                                   : `${formIdPrefix}-phone-helper`
                               }
-                              className={`mt-1.5 min-h-[50px] w-full border bg-white px-3.5 text-base text-ink placeholder:text-muted/75 sm:text-sm ${
-                                fieldErrors.phone ? 'border-loss' : 'border-stone-rule'
+                              className={`mt-1.5 min-h-[50px] w-full border bg-white px-3.5 text-base text-ink placeholder:text-muted sm:text-sm ${
+                                fieldErrors.phone ? 'border-loss' : 'border-muted'
                               }`}
                             />
                             {fieldErrors.phone ? (
@@ -1172,7 +1210,7 @@ export default function MultiStepFunnel({
 
                         <div className="space-y-3 border border-stone-rule bg-ivory p-4">
                           <div>
-                            <label className="flex items-start gap-3 text-xs leading-relaxed text-ink">
+                            <div className="flex items-start gap-3 text-xs leading-relaxed text-ink">
                               <input
                                 id={`${formIdPrefix}-privacy`}
                                 type="checkbox"
@@ -1188,14 +1226,17 @@ export default function MultiStepFunnel({
                                 }}
                                 aria-invalid={Boolean(fieldErrors.privacyAccepted)}
                                 aria-describedby={
-                                  fieldErrors.privacyAccepted
-                                    ? `${formIdPrefix}-privacy-error`
-                                    : undefined
+                                  `${formIdPrefix}-privacy-text` +
+                                  (fieldErrors.privacyAccepted
+                                    ? ` ${formIdPrefix}-privacy-error`
+                                    : '')
                                 }
                                 className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
                               />
-                              <span>
-                                {f.privacyTextBeforeLink}
+                              <span id={`${formIdPrefix}-privacy-text`}>
+                                <label htmlFor={`${formIdPrefix}-privacy`}>
+                                  {f.privacyTextBeforeLink}
+                                </label>
                                 <a
                                   href={`/privacy/${jurisdiction}`}
                                   target="_blank"
@@ -1206,7 +1247,7 @@ export default function MultiStepFunnel({
                                 </a>
                                 {f.privacyTextAfterLink}
                               </span>
-                            </label>
+                            </div>
                             {fieldErrors.privacyAccepted && (
                               <p
                                 id={`${formIdPrefix}-privacy-error`}

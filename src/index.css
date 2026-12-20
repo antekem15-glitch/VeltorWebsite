@@ -267,9 +267,12 @@
     }
   }
 
+  /* Two-tone focus indicator: at least one ring keeps >= 3:1 on both the
+     light (basalt inner ring) and dark (brass outer ring) surfaces. */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 3px solid var(--focus-ring-color);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-basalt);
   }
 
   a[href],
@@ -286,6 +289,19 @@
   button:disabled,
   input:disabled {
     cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 3px solid Highlight;
+      box-shadow: none;
+    }
+
+    input,
+    select,
+    textarea {
+      border-color: ButtonText;
+    }
   }
 }
 

@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Shield } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
 import type { ContentBundle } from '../i18n/shared';
 import {
   applyConsentChoice,
-  getSavedConsent,
   hydrateSavedConsent,
 } from '../utils/consentManager';
 
@@ -22,6 +21,7 @@ export default function CookieBanner({
   onVisibilityChange,
 }: CookieBannerProps) {
   const [visible, setVisible] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     onVisibilityChange?.(visible);
@@ -55,13 +55,15 @@ export default function CookieBanner({
   useEffect(() => {
     if (forceOpenCount > 0) {
       setVisible(true);
+      // Only steal focus when the user explicitly opened cookie settings.
+      dialogRef.current?.focus();
     }
   }, [forceOpenCount]);
 
   useEffect(() => {
     if (!visible) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && getSavedConsent()) {
+      if (e.key === 'Escape') {
         setVisible(false);
       }
     };
@@ -83,9 +85,11 @@ export default function CookieBanner({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
-      aria-modal="false"
+      tabIndex={-1}
       aria-labelledby="veltor-cookie-title"
+      aria-describedby="veltor-cookie-body"
       className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-basalt bg-ivory-paper shadow-lg"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -96,7 +100,7 @@ export default function CookieBanner({
               {t.cookie.title}
             </h2>
           </div>
-          <p className="mt-1.5 max-w-[70ch] text-xs leading-relaxed text-body">{t.cookie.body}</p>
+          <p id="veltor-cookie-body" className="mt-1.5 max-w-[70ch] text-xs leading-relaxed text-body">{t.cookie.body}</p>
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">

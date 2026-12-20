@@ -58,20 +58,24 @@ export default function MobileStickyBar({
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-brass/60 bg-basalt px-4 py-3 text-chalk md:hidden">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-extrabold text-chalk">{t.nav.mobileStickyCta}</p>
-          <p className="truncate font-mono-num text-[11px] text-chalk-dim">{t.nav.mobileStickySub}</p>
+    <>
+      {/* Reserve the bar's height so it cannot cover the last footer links/focus targets. */}
+      <div aria-hidden="true" className="h-[76px] md:hidden" />
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-brass/60 bg-basalt px-4 py-3 text-chalk md:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-extrabold text-chalk">{t.nav.mobileStickyCta}</p>
+            <p className="truncate font-mono-num text-[11px] text-chalk-dim">{t.nav.mobileStickySub}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onStartFunnel}
+            className="inline-flex min-h-[48px] shrink-0 items-center justify-center whitespace-nowrap bg-brass px-4 text-sm font-extrabold text-basalt transition-colors duration-150 hover:bg-brass-hover"
+          >
+            {t.nav.auditCtaShort}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onStartFunnel}
-          className="inline-flex min-h-[48px] shrink-0 items-center justify-center whitespace-nowrap bg-brass px-4 text-sm font-extrabold text-basalt transition-colors duration-150 hover:bg-brass-hover"
-        >
-          {t.nav.auditCtaShort}
-        </button>
       </div>
-    </div>
+    </>
   );
 }

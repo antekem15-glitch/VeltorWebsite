@@ -35,7 +35,7 @@ export default function Header({
           >
             <img
               src="/favicon.svg"
-              alt="VELTOR Logo"
+              alt=""
               width={32}
               height={32}
               className="h-8 w-8 shrink-0 border border-brass/70"
@@ -99,7 +99,7 @@ export default function Header({
         >
           <img
             src="/favicon.svg"
-            alt="VELTOR Logo"
+            alt=""
             width={32}
             height={32}
             className="h-8 w-8 shrink-0 border border-brass/75 sm:h-[34px] sm:w-[34px]"

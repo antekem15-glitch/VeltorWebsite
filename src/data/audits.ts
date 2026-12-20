@@ -7,6 +7,7 @@ export interface AuditEntry {
   /** Optional self-hosted MP4 fallback (e.g. /audits/demo.mp4) */
   videoSrc?: string;
   posterSrc?: string;
+  /** WebVTT captions. Required for WCAG 1.2.2 whenever the video has audio. */
   captionsSrc?: string;
   /** Optional 2-3 specific findings highlighted directly below the 60-second video */
   highlights?: string[];
@@ -20,6 +21,8 @@ export const AUDITS: Record<string, AuditEntry> = {
     lang: 'en',
     videoSrc: '/audits/demo.mp4',
     posterSrc: '',
+    // demo.mp4 has an audio track: add a WebVTT file here before go-live
+    // (or publish a silent screencast plus a transcript).
     captionsSrc: '',
     highlights: [
       'Mobile landing load time and first-fold CTA hierarchy',

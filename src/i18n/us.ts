@@ -13,6 +13,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
         `Telephone: ${OPERATOR.phoneDisplay}`,
         `Business & Legal Contact: ${OPERATOR.email}`,
+        'Price information: All prices are net and exclude applicable taxes; sales tax may be added where required. Digital services – no shipping costs.',
       ],
     },
     {
@@ -29,7 +30,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Company/VAT registration: Austrian sole trader; no US entity registration. VAT/company-register details, where applicable, are provided in contractual/offer documents.',
         'Copyright: Website content, design, and code are protected by applicable copyright and intellectual property laws. Reproduction or reuse beyond statutory limits requires prior written consent.',
         'External links: Linked third-party sites are operated by their respective owners; we are not responsible for their content. Report unlawful links to info@veltorweb.com for prompt review/removal.',
-        'Last updated: December 2026.',
+        'Last updated: December 2026. Data categories and processing purposes: see the Privacy Policy (/privacy/us).',
       ],
     },
   ],
@@ -46,6 +47,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
     {
       heading: '2. Categories & Sources of Personal Data',
       lines: [
+        'Data categories we process:',
         'Inquiry & Business Contact Data (collected directly from you): Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
         'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
         'Contract & Billing Data (if engaged): Company name, billing address, tax/VAT details, and payment records.',
@@ -97,13 +99,18 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
     {
       heading: 'Conformance Status',
       lines: [
-        'This website is built to align with WCAG 2.2 Level AA accessibility standards and ADA accessibility best practices for web content.',
+        'This website aims to meet WCAG 2.2 Level AA accessibility standards and ADA accessibility best practices for web content. A full external audit has not yet been completed.',
+        'Last updated: December 2026.',
         'Implemented measures include dynamic lang attributes, a skip-to-content link, >= 4.5:1 contrast, visible keyboard focus, click alternatives without drag requirements, and labeled form controls.',
+        'Known limitations: captions for the demo video are pending; third-party embeds (Cal.com, Loom) may have their own accessibility limitations; full screen-reader testing is pending. Alternative contact routes: email and telephone.',
       ],
     },
     {
       heading: 'Feedback',
-      lines: [`Report accessibility barriers to ${OPERATOR.email} or call ${OPERATOR.phoneDisplay}. We aim to respond within 2 business days.`],
+      lines: [
+        `Report accessibility barriers to ${OPERATOR.email} or call ${OPERATOR.phoneDisplay}. We aim to acknowledge within 2 business days and to answer within 10 business days.`,
+        'Feedback privacy: your message (name, email address, content) is processed solely to handle your accessibility report under Art. 6(1)(f) GDPR and deleted 6 months after completion unless a statutory retention obligation applies.',
+      ],
     },
   ],
 };
@@ -379,7 +386,7 @@ export const US_CONTENT: ContentBundle = {
       'Every package lists its exact deliverables and price range up front. Your one-time website build and optional ongoing maintenance stay separate agreements.',
     tiersHeading: 'One-Time Build Packages (100% ownership, zero mandatory retainer)',
     tiersSubtitle:
-      'Delivered turnkey on your own hosting. Pick a package below to carry it directly into your free website audit.',
+      'Delivered turnkey on your own hosting. Pick a package below to carry it directly into your free website audit. All prices are net and exclude applicable taxes; sales tax may be added where required. Digital services – no shipping costs.',
     tiers: [
       {
         id: 'core',

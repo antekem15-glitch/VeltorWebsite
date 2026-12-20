@@ -85,7 +85,7 @@ export default function LegalFooter({
             <div className="flex items-center gap-3">
               <img
                 src="/favicon.svg"
-                alt="VELTOR Logo"
+                alt=""
                 width={30}
                 height={30}
                 className="h-[30px] w-[30px] shrink-0 border border-brass/70"

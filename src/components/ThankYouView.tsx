@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, Calendar, CheckCircle2, ExternalLink, Mail, ShieldCheck } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
 import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LeadSubmissionResult } from '../utils/submissionStore';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
+import SkipLink from './SkipLink';
 
 const ALLOWED_CAL_ORIGINS = new Set(['https://cal.com', 'https://app.cal.com']);
 
@@ -38,6 +39,11 @@ export default function ThankYouView({
 }: ThankYouViewProps) {
   const ty = t.thankYou;
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
   const channelText = result
     ? ty.channelMessages[result.channel] || ty.channelMessages.direct
     : ty.channelMessages.direct;
@@ -70,6 +76,7 @@ export default function ThankYouView({
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+      <SkipLink label={t.skipToContent} />
       {/* Minimal Distraction-Free Basalt Top Bar */}
       <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
         <div className="mx-auto flex min-h-[64px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
@@ -85,7 +92,7 @@ export default function ThankYouView({
             >
               <img
                 src="/favicon.svg"
-                alt="VELTOR Logo"
+                alt=""
                 width={32}
                 height={32}
                 className="h-8 w-8 shrink-0 border border-brass/75"
@@ -128,7 +135,11 @@ export default function ThankYouView({
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h1 className="break-words text-2xl font-extrabold tracking-[-0.025em] text-chalk sm:text-3xl lg:text-4xl">
+                  <h1
+                    ref={headingRef}
+                    tabIndex={-1}
+                    className="break-words text-2xl font-extrabold tracking-[-0.025em] text-chalk sm:text-3xl lg:text-4xl"
+                  >
                     {result ? `${ty.heading}, ${result.fullName}.` : ty.fallbackHeading}
                   </h1>
                   <p className="font-editorial mt-2.5 max-w-[68ch] text-base leading-relaxed text-chalk-muted sm:text-lg">

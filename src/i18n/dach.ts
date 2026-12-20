@@ -271,7 +271,7 @@ export const DACH_CONTENT: ContentBundle = {
       'Sie sehen vor dem Erstgespräch alle Leistungen und den Preisrahmen. Einmal-Setup und optionale Wartung bleiben vertraglich getrennt.',
     tiersHeading: 'Einmal-Setup im Vergleich (100 % Eigentum, kein Pflicht-Abo)',
     tiersSubtitle:
-      'Schlüsselfertig auf Ihrer eigenen Infrastruktur ausgeliefert. Wählen Sie ein Paket direkt für Ihren kostenlosen Website-Check.',
+      'Schlüsselfertig auf Ihrer eigenen Infrastruktur ausgeliefert. Wählen Sie ein Paket direkt für Ihren kostenlosen Website-Check. Alle Preise exkl. USt. (netto); bei B2B-Leistungen ins EU-Ausland oder Drittland kann Reverse Charge gelten. Digitale Leistungen – keine Versandkosten.',
     tiers: [
       {
         id: 'core',
@@ -311,7 +311,7 @@ export const DACH_CONTENT: ContentBundle = {
         bestFor: 'Für B2B-Betriebe mit mehreren Zielmärkten (DACH, USA, Irland) und eigener CRM-Anbindung.',
         deliverables: [
           'Alles aus Vector Engine plus umschaltbare Markt-Versionen für DACH, USA und Irland',
-          'Getrennte Sprache, Währung (€/20 20 12 61 79 80 81 98 701 33 100 204 250 395 398 399 400, Consent-Regeln und Rechtstexte je Land',
+          'Getrennte Sprache, Währung (€/$), Consent-Regeln und Rechtstexte je Land',
           'Direkte CRM- und E-Mail-Automation inklusive sauberem 1-Klick-Opt-Out',
           'Persönliche Video-Audit-Seiten (/audit/firma) für direkten B2B-Vertrieb',
         ],
@@ -533,6 +533,7 @@ export const DACH_CONTENT: ContentBundle = {
           `Anschrift: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
           `Telefon: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
           `E-Mail: ${OPERATOR.legalEmail} (Geschäftliche Projektanfragen: ${OPERATOR.email})`,
+          'Preisangaben: Alle Preise sind Nettopreise exkl. Umsatzsteuer. Bei B2B-Leistungen an Kunden in einem anderen EU-Mitgliedstaat oder außerhalb der EU kann die Umsatzsteuer auf den Leistungsempfänger übergehen (Reverse Charge); bei österreichischen Kunden wird die USt. regelmäßig in Rechnung gestellt. Digitale Dienstleistungen – keine Versandkosten.',
         ],
       },
       {
@@ -580,7 +581,7 @@ export const DACH_CONTENT: ContentBundle = {
       },
       {
         heading: 'Stand',
-        lines: ['Zuletzt aktualisiert: Dezember 2026.'],
+        lines: ['Zuletzt aktualisiert: Dezember 2026. Datenkategorien und Zwecke der Verarbeitung: siehe Datenschutzhinweise (/datenschutz).'],
       },
     ],
     privacyBlocks: [
@@ -606,6 +607,7 @@ export const DACH_CONTENT: ContentBundle = {
       {
         heading: '3. Verarbeitete Datenkategorien',
         lines: [
+          'Datenkategorien, die wir verarbeiten:',
           'Kontakt-, Unternehmens- & Anfragedaten: Vor- und Nachname, Unternehmen, geschäftliche E-Mail-Adresse, optionale Telefonnummer, optionale Website-URL, Branche, Auftragswert, Zeitplan, Paket-/Budgetwahl sowie Estimator-Angaben.',
           'Terminbuchungsdaten (bei aktiver Buchung über Cal.com): Name, E-Mail-Adresse, Terminzeitfenster, Zeitzone, optionale Telefonnummer und Notizen.',
           'Vertrags- & Verrechnungsdaten (bei Auftragserteilung): Firmenwortlaut, Rechnungsanschrift, UID-Nummer, Leistungs- und Zahlungsdaten.',
@@ -669,15 +671,19 @@ export const DACH_CONTENT: ContentBundle = {
       {
         heading: 'Konformitätsstatus',
         lines: [
-          'Diese Website orientiert sich an WCAG 2.2 Level AA sowie den Anforderungen des European Accessibility Act (EAA / EN 301 549 v3.2.1 / BaFG AT / BFSG DE).',
-          'Umgesetzte Maßnahmen: dynamisches lang-Attribut, Skip-to-Content-Link, Kontrastverhältnisse >= 4,5:1, sichtbarer Tastaturfokus inkl. scroll-margin-top (SC 2.4.11), Klick-Steuerung ohne Drag-Zwang (SC 2.5.7) und beschriftete Formular- & Progressbar-Elemente.',
+          'Diese Website möchte WCAG 2.2 Level AA erfüllen (EAA / EN 301 549 v3.2.1; BaFG AT, BFSG DE). Ein vollständiger externer Audit liegt noch nicht vor.',
+          'Stand: Dezember 2026. Umgesetzte Maßnahmen: dynamisches lang-Attribut, Skip-to-Content-Link, Kontrastverhältnisse >= 4,5:1, sichtbarer Tastaturfokus inkl. scroll-margin-top (SC 2.4.11), Klick-Steuerung ohne Drag-Zwang (SC 2.5.7) und beschriftete Formular- & Progressbar-Elemente.',
+          'Bekannte Einschränkungen: Untertitel für das Demo-Video fehlen teilweise; eingebettete Drittanbieter-Widgets (Cal.com, Loom) können eigene Einschränkungen haben; vollständige Screenreader-Tests stehen aus. Alternative Kontaktwege: E-Mail und Telefon.',
         ],
       },
       {
         heading: 'Feedback & Durchsetzungsstelle',
         lines: [
           `Barrieren melden: ${OPERATOR.legalEmail} oder telefonisch unter ${OPERATOR.phoneDisplay}`,
+          'Wir bestätigen den Eingang innerhalb von 2 Werktagen und antworten spätestens innerhalb von 10 Werktagen.',
+          'Datenschutz: Ihre Nachricht (Name, E-Mail-Adresse, Inhalt) verarbeiten wir ausschließlich zur Bearbeitung Ihrer Barrierefreiheits-Rückmeldung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO und löschen sie 6 Monate nach Abschluss, sofern keine gesetzliche Aufbewahrungspflicht besteht.',
           'Durchsetzungsstelle (AT): Sozialministeriumservice / Marktüberwachungsbehörde nach dem Barrierefreiheitsgesetz (BaFG).',
+          'Durchsetzungsstelle (DE): Zuständige Marktüberwachung nach dem Barrierefreiheitsstärkungsgesetz (BFSG) je nach Leistungsart.',
         ],
       },
     ],

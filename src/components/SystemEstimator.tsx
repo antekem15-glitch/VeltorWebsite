@@ -92,7 +92,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     className={`flex min-h-[44px] min-w-0 items-center justify-between gap-2 border px-3 py-2 text-left text-xs font-bold transition-colors duration-150 ${
                       selected
                         ? 'border-basalt bg-basalt text-ivory'
-                        : 'border-stone-rule bg-ivory-paper text-ink hover:border-basalt'
+                        : 'border-muted bg-ivory-paper text-ink hover:border-basalt'
                     }`}
                   >
                     <span className="min-w-0 break-words">{item.label}</span>
@@ -119,7 +119,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     className={`min-h-[44px] min-w-0 border px-1.5 py-1.5 text-center font-mono-num text-[11px] font-semibold leading-tight transition-colors duration-150 sm:px-2 ${
                       selected
                         ? 'border-basalt bg-basalt text-brass'
-                        : 'border-stone-rule bg-ivory-paper text-ink hover:border-basalt'
+                        : 'border-muted bg-ivory-paper text-ink hover:border-basalt'
                     }`}
                   >
                     {item.label.replace(' / Monat', '').replace(' / month', '')}
@@ -143,7 +143,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     className={`min-h-[44px] min-w-0 border px-1 py-1.5 text-center font-mono-num text-[10px] font-semibold leading-tight transition-colors duration-150 sm:px-2 sm:text-[11px] ${
                       selected
                         ? 'border-basalt bg-basalt text-brass'
-                        : 'border-stone-rule bg-ivory-paper text-ink hover:border-basalt'
+                        : 'border-muted bg-ivory-paper text-ink hover:border-basalt'
                     }`}
                   >
                     {item.label.replace(' Stunden', ' Std.').replace(' hours', ' hrs')}

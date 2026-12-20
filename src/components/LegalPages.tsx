@@ -6,6 +6,7 @@ import type { LandingMode } from '../utils/attribution';
 import CookieBanner from './CookieBanner';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
 import LegalFooter from './LegalFooter';
+import SkipLink from './SkipLink';
 
 export type LegalPageType = 'imprint' | 'privacy' | 'accessibility';
 
@@ -48,6 +49,7 @@ export default function LegalPages({
 
   return (
     <div className="min-h-screen bg-ivory text-ink">
+      <SkipLink label={t.skipToContent} />
       <header className="border-b border-stone-rule bg-ivory-paper">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a
@@ -66,7 +68,7 @@ export default function LegalPages({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <main id="main-content" className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <article className="border-2 border-basalt bg-ivory-paper p-6 sm:p-10">
           <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
 
