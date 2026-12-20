@@ -1,4 +1,4 @@
-import type { JurisdictionId } from '../config/offerVariants';
+import { clampJurisdiction, type JurisdictionId } from '../config/offerVariants';
 import type { TrafficChannel } from './attribution';
 
 export interface LeadSubmissionResult {
@@ -48,7 +48,7 @@ export function readLastSubmission(): LeadSubmissionResult | null {
         parsed.jurisdiction === 'uk' ||
         parsed.jurisdiction === 'ie' ||
         parsed.jurisdiction === 'us'
-          ? parsed.jurisdiction
+          ? clampJurisdiction(parsed.jurisdiction)
           : undefined,
     };
   } catch {

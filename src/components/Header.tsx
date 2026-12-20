@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
+import { nextEnabledJurisdiction, type JurisdictionId, type OfferVariantCopy } from '../config/offerVariants';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import { scrollToSection } from '../utils/scrollToSection';
@@ -22,8 +22,7 @@ export default function Header({
   variant,
   onJumpToFunnel,
 }: HeaderProps) {
-  const regionShort =
-    jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'uk' ? 'UK' : jurisdiction === 'ie' ? 'IE' : 'US';
+  const regionShort = jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'ie' ? 'IE' : 'US';
 
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
@@ -63,11 +62,7 @@ export default function Header({
 
             <button
               type="button"
-              onClick={() =>
-                onSelectJurisdiction(
-                  jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : jurisdiction === 'ie' ? 'us' : 'dach'
-                )
-              }
+              onClick={() => onSelectJurisdiction(nextEnabledJurisdiction(jurisdiction))}
               aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
               className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass sm:hidden"
             >
@@ -193,11 +188,7 @@ export default function Header({
         </div>
         <button
           type="button"
-          onClick={() =>
-            onSelectJurisdiction(
-              jurisdiction === 'dach' ? 'uk' : jurisdiction === 'uk' ? 'ie' : jurisdiction === 'ie' ? 'us' : 'dach'
-            )
-          }
+          onClick={() => onSelectJurisdiction(nextEnabledJurisdiction(jurisdiction))}
           aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
           className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden"
         >

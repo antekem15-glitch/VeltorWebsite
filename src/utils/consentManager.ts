@@ -1,7 +1,7 @@
 // Adblocker-safe module name (never analytics.js, tracking.js, or pixel.js)
 // Google Consent Mode v2 (strictly denied by default) + Server-Side HttpOnly Cookie Sync (/api/consent-state)
 
-import { clearAbVariantCookie, type JurisdictionId } from '../config/offerVariants';
+import { clampJurisdiction, clearAbVariantCookie, type JurisdictionId } from '../config/offerVariants';
 import { syncAttributionStorage } from './attribution';
 
 export interface ConsentState {
@@ -93,7 +93,7 @@ export function getSavedConsent(): ConsentState | null {
         parsed.jurisdiction === 'ie' ||
         parsed.jurisdiction === 'us' ||
         parsed.jurisdiction === 'dach'
-          ? parsed.jurisdiction
+          ? clampJurisdiction(parsed.jurisdiction)
           : 'dach',
     };
   } catch {

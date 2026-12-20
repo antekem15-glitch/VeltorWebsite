@@ -511,7 +511,7 @@ export default function MultiStepFunnel({
         variant_id: variantId,
         jurisdiction,
         routing_queue: data.routingQueue || 'VELTOR_STANDARD_DISCOVERY',
-        currency: jurisdiction === 'uk' ? 'GBP' : 'EUR',
+        currency: jurisdiction === 'uk' ? 'GBP' : jurisdiction === 'us' ? 'USD' : 'EUR',
         sector: industryId || 'other',
         has_estimator: Boolean(estimatorSelection),
       });

@@ -1,18 +1,18 @@
 # VELTOR
 
-> High-ticket B2B web infrastructure, campaign landing pages, and fail-safe AI lead qualification systems across DACH (Austria, Germany, Switzerland), the United Kingdom (England & Wales), and the Republic of Ireland.
+> High-ticket B2B web infrastructure, campaign landing pages, and fail-safe AI lead qualification systems across DACH (Austria, Germany, Switzerland), the United States, and the Republic of Ireland.
 
-Operated by Ante Katic (Vienna, Austria). Custom infrastructure projects are delivered as scoped one-time builds (€4,900 - €10,000+ / £4,500 - £9,000+), with optional maintenance governed by a separate agreement.
+Operated by Ante Katic (Vienna, Austria). Custom infrastructure projects are delivered as scoped one-time builds (€4,900 - €10,000+ / $5,500 - $11,000+), with optional maintenance governed by a separate agreement.
 
 ## Core Pages
 
 - [VELTOR Main Site (Corporate B2B Infrastructure)](https://www.veltorcore.com/): Multi-jurisdiction corporate site with First-Fold System Estimator, verifiable architecture specs, and 4-step qualification funnel.
-- [Isolated Campaign Funnel for Google & Meta Ads](https://www.veltorcore.com/apply): Distraction-free direct-response funnel supporting `?region=dach`, `?region=uk`, and `?region=ie` plus UTM and click-ID attribution.
+- [Isolated Campaign Funnel for Google & Meta Ads](https://www.veltorcore.com/apply): Distraction-free direct-response funnel supporting `?region=dach`, `?region=ie`, and `?region=us` plus UTM and click-ID attribution.
 
 ## Legal & Compliance Routes
 
 - [Impressum (DACH)](https://www.veltorcore.com/impressum): Austrian and German statutory operator disclosures (§ 5 ECG, § 14 UGB, § 5 DDG).
 - [Datenschutz (DACH)](https://www.veltorcore.com/datenschutz): EU GDPR Art. 13 privacy notice, TKG 2021 / TDDDG consent rules, and server-side HttpOnly consent verification.
-- [Legal Notice (UK & Ireland)](https://www.veltorcore.com/legal-notice): UK Companies Act 2006 and Irish Companies Act 2014 / E-Commerce Regs 2003 disclosures.
-- [Privacy Policy (UK & Ireland)](https://www.veltorcore.com/privacy-policy): UK GDPR / PECR (ICO) and EU GDPR / S.I. No. 336/2011 (DPC) notices.
+- [Legal Notice (Ireland & US)](https://www.veltorcore.com/legal-notice): Irish Companies Act 2014 / E-Commerce Regs 2003 and U.S. CAN-SPAM disclosures.
+- [Privacy Policy (Ireland & US)](https://www.veltorcore.com/privacy-policy): EU GDPR / S.I. No. 336/2011 (DPC) and CAN-SPAM / CCPA notices.
 - [Accessibility Statement](https://www.veltorcore.com/accessibility): WCAG 2.2 Level AA conformance statement (EAA / EN 301 549 v3.2.1).

@@ -1,6 +1,6 @@
 ---
 name: VELTOR
-description: Viennese basalt-and-brass architectural practice plaque for high-ticket B2B web infrastructure and AI lead recovery across DACH, UK, and Ireland.
+description: Viennese basalt-and-brass architectural practice plaque for high-ticket B2B web infrastructure and AI lead recovery across DACH, US, and Ireland.
 colors:
   basalt: "#14181C"
   basalt-plaque: "#171C21"
@@ -165,7 +165,7 @@ A restrained architectural stone-and-metal palette: basalt dark surfaces and war
 - **Section Headline (`h2`)** (800 weight, `1.875rem`–`2.25rem`, line-height 1.12, tracking `-0.025em`): Declarative claim opening each major band.
 - **Editorial Lead (`p.font-editorial`)** (400 weight, `1rem`–`1.22rem`, line-height 1.55, measure `56ch`–`66ch`): Subheadlines and outcome statements in `Source Serif 4`.
 - **UI Body & Lists** (400–700 weight, `0.75rem`–`0.875rem`, line-height 1.6): Scannable deliverables, form labels, and legal disclosures in `Archivo`.
-- **Register / Telemetry Label (`.font-mono-num`)** (600 weight, `10px`–`11px`, tracking `0.06em`–`0.14em`, `tabular-nums`): Live metrics, region codes (`DE · AT · CH`, `England & Wales`, `Republic of Ireland`), layer markers, and price ranges.
+- **Register / Telemetry Label (`.font-mono-num`)** (600 weight, `10px`–`11px`, tracking `0.06em`–`0.14em`, `tabular-nums`): Live metrics, region codes (`DE · AT · CH`, `Republic of Ireland`, `United States`), layer markers, and price ranges.
 
 ## Layout
 
@@ -186,7 +186,7 @@ Architecture relies primarily on **tonal and material layering** (Basalt `#14181
 
 ## Shapes
 
-Strict **0px architectural geometry** across every container, button, tab, input, and badge—referencing engraved stone plaques and formal German/UK/Irish legal folios. Borders carry structural meaning:
+Strict **0px architectural geometry** across every container, button, tab, input, and badge—referencing engraved stone plaques and formal German/US/Irish legal folios. Borders carry structural meaning:
 - `1px solid rgba(198, 161, 91, 0.55)`: Outer perimeter of the Hero Plaque.
 - `4px solid #C6A15B` (top border only): Material register header crowning elevated Ivory plates (`SystemEstimator`, `VELTOR Vector Engine`, One-Time Setup contract).
 - `2px solid #14181C`: Active intake form container, legal document frame, and top rules of editorial ledgers.
@@ -205,7 +205,7 @@ High-contrast dark anchor action used inside Warm Ivory and Ivory Paper surfaces
 - **Colors & States:** `#14181C` background with `#F2EFE9` bold text. Hover shifts to `#1F252C`; active selection tiles inside light forms pair `#14181C` fill with `#C6A15B` brass checkmarks/numerals.
 
 ### Jurisdiction Switcher
-Compact 3-way segmented regional control (`DE · DACH`, `EN · UK`, `EN · IE`) switching language, currency (`EUR`/`GBP`), `<html lang>`, and statutory compliance routes in real time.
+Compact 3-way segmented regional control (`DE · DACH`, `EN · IE`, `EN · US`) switching language, currency (`EUR`/`USD`), `<html lang>`, and statutory compliance routes in real time.
 - **Shape & Padding:** `1px` outer border (`#2E363E` on dark, `#CBC4B6` on light), `44px × 44px` minimum tap targets per button, `Azeret Mono` 11px uppercase.
 - **States:** Active tab fills `#C6A15B` with `#14181C` text on dark headers/footers (or `#14181C` with `#F2EFE9` text on light legal pages); `aria-pressed` tracks state.
 
@@ -220,7 +220,7 @@ Interactive 3-parameter click configurator mounted inside the Hero Plaque withou
 Engraved `2px` Basalt-bordered intake sheet on Warm Ivory with clickable completed-step milestones, progress bar (`role="progressbar"`), smart business-email company/domain inference, inline positive (`#0D6E52`) and error (`#9B2C22`) validation, progressive optional phone disclosure, and legally separated Art. 6(1)(b) / Art. 6(1)(a) checkboxes.
 
 ### Cookie Consent Dialog (`CookieBanner`)
-Fixed bottom Ivory Paper bar with `2px` Basalt top border and strictly equal visual weight on both `Reject All` and `Accept All` (`border-2 border-basalt bg-basalt text-ivory`) to guarantee zero dark patterns across DACH, UK, and Ireland.
+Fixed bottom Ivory Paper bar with `2px` Basalt top border and strictly equal visual weight on both `Reject All` and `Accept All` (`border-2 border-basalt bg-basalt text-ivory`) to guarantee zero dark patterns across DACH, US, and Ireland.
 
 ## Do's and Don'ts
 
@@ -228,7 +228,7 @@ Fixed bottom Ivory Paper bar with `2px` Basalt top border and strictly equal vis
 - **Do** preserve the `public/favicon.svg` emblem framed in a crisp 1px Satin Brass border (`border-brass/75`) on dark basalt headers and footers.
 - **Do** use `Source Serif 4` (`.font-editorial`) for multi-sentence buyer outcomes and lead copy, and `Azeret Mono` (`.font-mono-num`) exclusively for live telemetry, pricing, delivery windows, and legal citations.
 - **Do** maintain >= 4.5:1 text contrast on every surface (`#75561B` Engraved Brass Ink on light; `#C6A15B` Satin Brass on dark) and >= 44px touch targets on every interactive control.
-- **Do** keep `Reject All` and `Accept All` visually identical in `CookieBanner`, and keep legal disclosures strictly separated by jurisdiction (`DACH`, `UK`, `IE`).
+- **Do** keep `Reject All` and `Accept All` visually identical in `CookieBanner`, and keep legal disclosures strictly separated by jurisdiction (`DACH`, `IE`, `US`).
 - **Do** honor `prefers-reduced-motion: reduce` by disabling entrance animations and collapsing transitions to fast opacity/color shifts.
 
 ### Don't:
@@ -236,4 +236,4 @@ Fixed bottom Ivory Paper bar with `2px` Basalt top border and strictly equal vis
 - **Don't** place floating pill eyebrows or kickers above headlines; use structural plaque register bars integrated into borders when metadata is needed.
 - **Don't** nest bordered cards inside bordered cards or add decorative `box-shadow` elevation to flat ledger rows.
 - **Don't** use em dashes (`—`), fabricated statistics, invented client testimonials, or generic buzzwords (`seamless`, `robust`, `revolutionary`).
-- **Don't** mix DACH legal terms (`Impressum`, `Wahlärzte`, `§ 5 DDG`) into UK or Ireland bundles.
+- **Don't** mix DACH legal terms (`Impressum`, `Wahlärzte`, `§ 5 DDG`) into US or Ireland bundles.

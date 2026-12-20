@@ -96,7 +96,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
   const privacyPath = isGerman ? '/datenschutz' : '/privacy-policy';
 
   useEffect(() => {
-    document.documentElement.lang = isGerman ? 'de-AT' : 'en-GB';
+    document.documentElement.lang = isGerman ? 'de-AT' : 'en';
     document.title = isGerman
       ? `VELTOR | 60-Sekunden-Audit für ${audit.companyName}`
       : `VELTOR | 60-Second Audit for ${audit.companyName}`;

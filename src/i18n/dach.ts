@@ -240,13 +240,13 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'b2b',
         name: 'Industrie, IT & technische B2B-Dienstleister',
-        regionBadge: 'DACH · UK · IE',
+        regionBadge: 'DACH · US · IE',
         outcome:
           'Einkäufer und Geschäftsführer starten den ersten Termin mit einem strukturierten Projekt-Briefing für ihre Zielmärkte.',
         mechanism:
-          'Umschaltbare Multi-Markt-Struktur (DACH/UK/IE) + Queue-First CRM-/E-Mail-Pipeline + UTM-/Click-ID-Attribution',
+          'Umschaltbare Multi-Markt-Struktur (DACH/US/IE) + Queue-First CRM-/E-Mail-Pipeline + UTM-/Click-ID-Attribution',
         operationalTiming: 'Automatisches Routing < 60 Sek. · Umsetzung 21 - 28 Werktage',
-        complianceFocus: 'Strikte Trennung von DACH (DSGVO/TKG/TDDDG), UK (UK GDPR/PECR) & Irland (DPC/S.I. 336/2011)',
+        complianceFocus: 'Strikte Trennung von DACH (DSGVO/TKG/TDDDG), USA (CAN-SPAM) & Irland (DPC/S.I. 336/2011)',
         tierId: 'command',
         tierBadge: 'VELTOR Command (ab €8.500)',
         ctaLabel: 'B2B-Pipeline im Audit prüfen',
@@ -308,10 +308,10 @@ export const DACH_CONTENT: ContentBundle = {
         name: 'VELTOR Command',
         priceRange: '€8.500 - €10.000+',
         deliveryWindow: '21 - 28 Werktage',
-        bestFor: 'Für B2B-Betriebe mit mehreren Zielmärkten (DACH, UK, Irland) und eigener CRM-Anbindung.',
+        bestFor: 'Für B2B-Betriebe mit mehreren Zielmärkten (DACH, USA, Irland) und eigener CRM-Anbindung.',
         deliverables: [
-          'Alles aus Vector Engine plus umschaltbare Markt-Versionen für DACH, UK und Irland',
-          'Getrennte Sprache, Währung (€/£), Consent-Regeln und Rechtstexte je Land',
+          'Alles aus Vector Engine plus umschaltbare Markt-Versionen für DACH, USA und Irland',
+          'Getrennte Sprache, Währung (€/20 20 12 61 79 80 81 98 701 33 100 204 250 395 398 399 400, Consent-Regeln und Rechtstexte je Land',
           'Direkte CRM- und E-Mail-Automation inklusive sauberem 1-Klick-Opt-Out',
           'Persönliche Video-Audit-Seiten (/audit/firma) für direkten B2B-Vertrieb',
         ],
@@ -352,7 +352,7 @@ export const DACH_CONTENT: ContentBundle = {
       title: 'Einmaliges Website- & Funnel-Projekt',
       badge: 'Festpreis-Projektvertrag',
       description:
-        'Komplette Gestaltung, sauberer Custom-Code, automatische Anfrage-Vorprüfung, DACH/UK/IE-Datenschutz-Setup und Launch auf Ihrem Hosting.',
+        'Komplette Gestaltung, sauberer Custom-Code, automatische Anfrage-Vorprüfung, DACH/US/IE-Datenschutz-Setup und Launch auf Ihrem Hosting.',
       points: [
         '100 % Code- und Daten-Eigentum bei Übergabe',
         'Kein verpflichtendes monatliches Agentur-Abo nach Go-Live',
@@ -373,7 +373,7 @@ export const DACH_CONTENT: ContentBundle = {
       note: 'Konditionen für die optionale Wartung besprechen wir erst, wenn der Projektumfang im Erstgespräch feststeht.',
     },
     highTicketNotice:
-      'Rechtlicher Hinweis: VELTOR liefert die technische Umsetzung, Consent-Steuerung und vorstrukturierte Rechtstext-Vorlagen für DACH, UK und Irland. Dies ersetzt keine individuelle Rechtsberatung.',
+      'Rechtlicher Hinweis: VELTOR liefert die technische Umsetzung, Consent-Steuerung und vorstrukturierte Rechtstext-Vorlagen für DACH, USA und Irland. Dies ersetzt keine individuelle Rechtsberatung.',
   },
   funnel: {
     heading: 'Kostenlosen Website-Check & 15-Min-Termin anfragen',
@@ -413,7 +413,7 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'command',
         label: '€8.500 - €10.000+ (VELTOR Command)',
-        scopeHint: 'Multi-Markt DACH/UK/IE + individuelle CRM-Anbindung & Video-Audit-Routen',
+        scopeHint: 'Multi-Markt DACH/US/IE + individuelle CRM-Anbindung & Video-Audit-Routen',
       },
       {
         id: 'under',
@@ -494,7 +494,7 @@ export const DACH_CONTENT: ContentBundle = {
     checklistHeading: 'Kurze Vorbereitung für das 15-Minuten-Gespräch',
     checklistItems: [
       'Aktuelle Domain oder bestehende Kampagnen-Landingpage bereithalten.',
-      'Ungefähre monatliche Anfragezahl und primäre Zielmärkte (DACH, UK, Irland) kennen.',
+      'Ungefähre monatliche Anfragezahl und primäre Zielmärkte (DACH, USA, Irland) kennen.',
       'Entscheiden, wer eingehende qualifizierte Leads im Team übernimmt.',
     ],
     calendarHeading: 'Direkt 15-Minuten-Erstgespräch reservieren',
@@ -512,7 +512,7 @@ export const DACH_CONTENT: ContentBundle = {
   },
   footer: {
     col1Title: 'VELTOR · Betreiber (DACH)',
-    col1Note: 'Schlüsselfertige B2B Web-Infrastruktur & KI-Lead-Automation für DACH, UK und Irland.',
+    col1Note: 'Schlüsselfertige B2B Web-Infrastruktur & KI-Lead-Automation für DACH, USA und Irland.',
     col2Title: 'Direkt-Einstiege & Marktwahl',
     col3Title: 'Rechtliches (öffnet in neuem Tab)',
     directAdRouteLabel: 'Isolierter Kampagnen-Funnel (/apply)',

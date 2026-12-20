@@ -63,7 +63,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Cookies & Optional Analytics: Optional analytics and conversion scripts (such as Microsoft Clarity) remain blocked by default until you opt in via the cookie banner, verified server-side via the signed HttpOnly cookie __Host-veltor_consent_v2.',
         'Legal Bases (EU GDPR / UK GDPR): Art. 6(1)(b) for pre-contractual inquiries, Art. 6(1)(a) for optional follow-up emails and analytics, Art. 6(1)(c) for tax/accounting and suppression-list obligations, and Art. 6(1)(f) for website security and strictly relevant B2B outreach.',
         'Suppression List: Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
-        'B2B Outreach Basis: CAN-SPAM requirements are met (accurate sender identification, non-deceptive subject, physical postal address and a working opt-out honored within 10 business days). UK contacts are limited to corporate subscribers under PECR.',
+        'B2B Outreach Basis: CAN-SPAM requirements are met (accurate sender identification, non-deceptive subject, physical postal address and a working opt-out honored within 10 business days).',
         'No Sale or Sharing for Third-Party Marketing: We never sell your personal information, rent it, or share it with third parties for their own cross-context behavioral advertising or marketing purposes.',
       ],
     },
@@ -348,13 +348,13 @@ export const US_CONTENT: ContentBundle = {
       {
         id: 'b2b',
         name: 'Industry, IT & Technical B2B Providers',
-        regionBadge: 'US · UK · EU',
+        regionBadge: 'US · DACH · IE',
         outcome:
           'Technical buyers arrive at the first discovery call with a documented scope and budget range across your active markets.',
         mechanism:
-          'Switchable multi-market architecture (US/UK/EU) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
+          'Switchable multi-market architecture (US/DACH/IE) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
         operationalTiming: 'Automated routing < 60 sec · Build window 21 - 28 business days',
-        complianceFocus: 'Strict separation of US, UK, and EU consent/privacy rules per market version',
+        complianceFocus: 'Strict separation of US, DACH, and IE consent/privacy rules per market version',
         tierId: 'command',
         tierBadge: 'VELTOR Command (from $7,800)',
         ctaLabel: 'Audit my B2B lead pipeline',
@@ -416,10 +416,10 @@ export const US_CONTENT: ContentBundle = {
         name: 'VELTOR Command',
         priceRange: '$7,800 - $9,000+',
         deliveryWindow: '21 - 28 business days',
-        bestFor: 'B2B firms selling across the US, UK, and EU that need multi-market compliance and CRM routing.',
+        bestFor: 'B2B firms selling across the US, DACH, and Ireland that need multi-market compliance and CRM routing.',
         deliverables: [
-          'Everything in Vector Engine plus switchable US, UK, and EU market versions',
-          'Separate currency ($/£/€), language, consent rules, and legal pages per region',
+          'Everything in Vector Engine plus switchable US, DACH, and IE market versions',
+          'Separate currency ($/€), language, consent rules, and legal pages per region',
           'Direct CRM and automated email routing with one-click opt-out handling',
           'Custom video audit pages (/audit/company) for high-ticket B2B outreach',
         ],
@@ -481,7 +481,7 @@ export const US_CONTENT: ContentBundle = {
       note: 'Optional care details are shared only after we confirm your project scope on the call.',
     },
     highTicketNotice:
-      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for US, UK, and EU markets. This is not formal legal advice.',
+      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for US, DACH, and IE markets. This is not formal legal advice.',
   },
   funnel: {
     heading: 'Get Your Free Website & Inquiry Audit',
@@ -521,7 +521,7 @@ export const US_CONTENT: ContentBundle = {
       {
         id: 'command',
         label: '$7,800 - $9,000+ (VELTOR Command)',
-        scopeHint: 'Multi-market US/UK/EU site + custom CRM & outreach video audit routes',
+        scopeHint: 'Multi-market US/DACH/IE site + custom CRM & outreach video audit routes',
       },
       {
         id: 'under',
@@ -602,7 +602,7 @@ export const US_CONTENT: ContentBundle = {
     checklistHeading: 'Quick preparation for the 15-minute call',
     checklistItems: [
       'Have your current domain or active paid landing page URL ready.',
-      'Know your approximate monthly inquiry volume and your primary markets (US, UK, EU).',
+      'Know your approximate monthly inquiry volume and your primary markets (US, DACH, IE).',
       'Confirm who handles incoming qualified leads internally.',
     ],
     calendarHeading: 'Book your 15-minute discovery call directly',
@@ -620,7 +620,7 @@ export const US_CONTENT: ContentBundle = {
   },
   footer: {
     col1Title: 'VELTOR · Company Information (United States)',
-    col1Note: 'B2B web infrastructure, campaign funnels and lead automation for US, UK, and EU firms.',
+    col1Note: 'B2B web infrastructure, campaign funnels and lead automation for US, DACH, and IE firms.',
     col2Title: 'Direct Access & Jurisdiction',
     col3Title: 'Legal & Compliance (opens in new tab)',
     directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',

@@ -240,13 +240,13 @@ export const IE_CONTENT: ContentBundle = {
       {
         id: 'b2b',
         name: 'Industry, IT & Technical B2B Providers',
-        regionBadge: 'IE · UK · DACH',
+        regionBadge: 'IE · US · DACH',
         outcome:
           'Technical buyers arrive at the first discovery call with a documented scope and budget range across your active markets.',
         mechanism:
-          'Switchable multi-market architecture (IE/UK/DACH) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
+          'Switchable multi-market architecture (IE/US/DACH) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
         operationalTiming: 'Automated routing < 60 sec · Build window 21 - 28 working days',
-        complianceFocus: 'Strict separation of Ireland (DPC/S.I. 336/2011), UK (ICO/PECR) & DACH statutory frameworks',
+        complianceFocus: 'Strict separation of Ireland (DPC/S.I. 336/2011), US (CAN-SPAM) & DACH statutory frameworks',
         tierId: 'command',
         tierBadge: 'VELTOR Command (from €8,500)',
         ctaLabel: 'Audit my B2B lead pipeline',
@@ -308,10 +308,10 @@ export const IE_CONTENT: ContentBundle = {
         name: 'VELTOR Command',
         priceRange: '€8,500 - €10,000+',
         deliveryWindow: '21 - 28 working days',
-        bestFor: 'B2B firms selling across Ireland, UK, and DACH that need multi-market compliance and CRM routing.',
+        bestFor: 'B2B firms selling across Ireland, US, and DACH that need multi-market compliance and CRM routing.',
         deliverables: [
-          'Everything in Vector Engine plus switchable Ireland, UK, and DACH market versions',
-          'Separate currency (€/£), language, consent rules, and legal pages per region',
+          'Everything in Vector Engine plus switchable Ireland, US, and DACH market versions',
+          'Separate currency (€/20 20 12 61 79 80 81 98 701 33 100 204 250 395 398 399 400, language, consent rules, and legal pages per region',
           'Direct CRM and automated email routing with one-click opt-out handling',
           'Custom video audit pages (/audit/company) for high-ticket B2B outreach',
         ],
@@ -352,7 +352,7 @@ export const IE_CONTENT: ContentBundle = {
       title: 'One-Time Website & Funnel Build',
       badge: 'Fixed-price project',
       description:
-        'Full design, clean custom code, automated enquiry screening, IE/UK/DACH compliance setup, and launch on your own hosting.',
+        'Full design, clean custom code, automated enquiry screening, IE/US/DACH compliance setup, and launch on your own hosting.',
       points: [
         '100% code and lead data ownership on handover',
         'Zero mandatory monthly retainer after launch',
@@ -373,7 +373,7 @@ export const IE_CONTENT: ContentBundle = {
       note: 'Optional care details are shared only after we confirm your project scope on the call.',
     },
     highTicketNotice:
-      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for Ireland, UK, and DACH. This is not formal legal advice.',
+      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for Ireland, US, and DACH. This is not formal legal advice.',
   },
   funnel: {
     heading: 'Get Your Free Website & Enquiry Audit',
@@ -413,7 +413,7 @@ export const IE_CONTENT: ContentBundle = {
       {
         id: 'command',
         label: '€8,500 - €10,000+ (VELTOR Command)',
-        scopeHint: 'Multi-market IE/UK/DACH site + custom CRM & outreach video audit routes',
+        scopeHint: 'Multi-market IE/US/DACH site + custom CRM & outreach video audit routes',
       },
       {
         id: 'under',
@@ -494,7 +494,7 @@ export const IE_CONTENT: ContentBundle = {
     checklistHeading: 'Quick preparation for the 15-minute call',
     checklistItems: [
       'Have your current domain or active paid landing page URL ready.',
-      'Know your approximate monthly inquiry volume and primary jurisdictions (IE, UK, DACH).',
+      'Know your approximate monthly inquiry volume and primary jurisdictions (IE, US, DACH).',
       'Confirm who handles incoming qualified leads internally.',
     ],
     calendarHeading: 'Book your 15-minute discovery call directly',
@@ -512,7 +512,7 @@ export const IE_CONTENT: ContentBundle = {
   },
   footer: {
     col1Title: 'VELTOR · Company Information (Ireland)',
-    col1Note: 'B2B web infrastructure, campaign funnels and AI lead automation across Ireland, UK and DACH.',
+    col1Note: 'B2B web infrastructure, campaign funnels and AI lead automation across Ireland, US and DACH.',
     col2Title: 'Direct Access & Jurisdiction',
     col3Title: 'Legal & Compliance (opens in new tab)',
     directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',

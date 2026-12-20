@@ -19,6 +19,13 @@ export function clampJurisdiction(id: JurisdictionId): JurisdictionId {
   return ENABLED_JURISDICTIONS[0] ?? 'dach';
 }
 
+/** Cycle through live markets only (never selects a disabled one). */
+export function nextEnabledJurisdiction(id: JurisdictionId): JurisdictionId {
+  const list = ENABLED_JURISDICTIONS;
+  const idx = list.indexOf(id);
+  return list[(idx + 1) % list.length] ?? list[0] ?? 'dach';
+}
+
 export interface OfferVariantCopy {
   offerId: string;
   variantId: VariantId;
@@ -36,10 +43,10 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     A: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Schnelle B2B-Websites & Anfrage-Prüfung | DACH, UK & IE',
+      authoritySubline: 'Schnelle B2B-Websites & Anfrage-Prüfung | DACH, US & IE',
       heroTitle: 'Passende B2B-Anfragen in unter 60 Sekunden vorprüfen und direkt in Ihren Kalender leiten.',
       heroSubtitle:
-        'VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in DACH, UK und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
+        'VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in DACH, USA und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
       primaryCta: 'Kostenlosen Website-Check anfordern',
       primaryCtaBridge: '4 Klicks (ca. 45 Sek.) · Persönliche Einschätzung von Ante Katic innerhalb von 1 Werktag',
       secondaryCta: 'Pakete & Festpreise ansehen',
