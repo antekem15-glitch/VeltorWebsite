@@ -533,6 +533,7 @@ export const IE_CONTENT: ContentBundle = {
           `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
           `Telephone: ${OPERATOR.phoneDisplay} (${OPERATOR.phoneLocal})`,
           `Legal & Privacy Email: ${OPERATOR.legalEmail} (Business Inquiries: ${OPERATOR.email})`,
+          `Commercial communication sender: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn} · ${OPERATOR.email} · Opt-out: reply "NO" or "OPT OUT".`,
         ],
       },
       {
@@ -573,7 +574,8 @@ export const IE_CONTENT: ContentBundle = {
       'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
       'B2B Outreach Sources (Art. 14 EU GDPR): Where we contact you directly by email regarding relevant B2B services, we obtain your business contact details (name, role, work email, company website) from publicly accessible sources such as your company website or business directories.',
       'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
-      'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Outreach takes place no later than one month after collection or with the first message (Art. 14(3) GDPR).',
+      'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories.',
+      'Notice timing for indirectly collected data: We provide this notice at the latest with our first contact (Art. 14(3)(b) GDPR), and otherwise within one month of collection.',
     ],
   },
   {
@@ -584,7 +586,7 @@ export const IE_CONTENT: ContentBundle = {
       `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, using the unsubscribe link, or via "Change or withdraw cookie consent" in the footer.`,
       'Legal Obligation (Art. 6(1)(c) GDPR): Statutory tax and accounting retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof obligations (Art. 7(1) GDPR).',
       'Legitimate Interests (Art. 6(1)(f) GDPR): Secure, reliable operation of this website, spam/bot mitigation, rate limiting, duplicate-submission protection, and relevant B2B direct communication with corporate entities (with immediate opt-out).',
-      'Suppression List (Art. 6(1)(c) and (f) EU GDPR and UK GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance.',
+      'Suppression List (Art. 6(1)(c) and (f) EU GDPR and UK GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance. Opt-out entries are kept permanently so that no further contact occurs; other entries are deleted once the suppression purpose no longer applies.',
       'B2B Outreach Basis (Irish ePrivacy Regulations S.I. No. 336/2011): We contact only generic company mailboxes (e.g. info@, contact@, sales@) under the opt-out regime of Regulation 13(4); named individual addresses are not used and every message offers an immediate opt-out.',
     ],
   },
@@ -600,6 +602,7 @@ export const IE_CONTENT: ContentBundle = {
     lines: [
       'No automated decision-making or profiling producing legal or similarly significant effects (Art. 22 EU GDPR) takes place, and no AI chatbot is active on this website. Every inquiry is reviewed personally by Ante Katic.',
       `Your Rights: Access, rectification, erasure, restriction, data portability, consent withdrawal, and objection to legitimate-interest processing including B2B direct marketing (Art. 15–21 EU GDPR). Contact ${OPERATOR.legalEmail} or reply "no" / "opt out" to any email to exercise any right.`,
+      'Complaint: You have the right to lodge a complaint with the Data Protection Commission (DPC) at dataprotection.ie, or with any other supervisory authority, in particular in the EU Member State of your residence, workplace or the place of the alleged infringement (Art. 77 GDPR).',
       'Supervisory Authorities: Irish Data Protection Commission (DPC), 21 Fitzwilliam Square South, Dublin 2, D02 RD28, Ireland (https://www.dataprotection.ie); Lead EU Supervisory Authority (Austria): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
     ],
   },
