@@ -623,7 +623,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO): Bei Vertragsabschluss Verarbeitung von Vertrags- und Buchhaltungsdaten zur Erfüllung gesetzlicher Aufbewahrungspflichten (§ 132 BAO, § 212 UGB in Österreich; analog HGB/AO DE / OR CH) sowie datenschutzrechtlicher Nachweispflichten (Art. 7 Abs. 1 DSGVO).',
           'Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO): Sicherer, stabiler Betrieb der Website sowie Schutz vor Spam, Bots, Missbrauch und Doppelübermittlungen (Rate-Limiting, Idempotenz-Prüfung, Honeypot, Sicherheits-Logs ohne Klartext-PII).',
           'Sperrliste / Opt-out-Nachweis (Art. 6 Abs. 1 lit. c und lit. f EU-DSGVO; UK GDPR): Opt-out-Adressen bzw. deren Hash, Domain und Zeitstempel bewahren wir auf einer internen Sperrliste auf, um eine erneute Kontaktaufnahme zu verhindern und unsere Nachweispflichten zu erfüllen.',
-          '[OWNER DECISION: DACH-Outreach-Kanal (E-Mail/Telefon) und Einwilligungs- bzw. Ausnahmegrundlage nach § 174 TKG 2021 vor Launch rechtlich bestätigen.]',
+          'Hinweis zum DACH-Outreach: In Österreich und Deutschland führen wir derzeit keinen direkten E-Mail- oder Telefon-Outreach durch; eine Einwilligungs- oder Ausnahmegrundlage nach § 174 TKG 2021 ist für die derzeitige Tätigkeit daher nicht erforderlich.',
         ],
       },
       {

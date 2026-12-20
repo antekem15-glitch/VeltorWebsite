@@ -563,6 +563,7 @@ export const UK_CONTENT: ContentBundle = {
       `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}. There are no joint controllers for this website.`,
       `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
       'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 UK GDPR / EU GDPR do not apply to our processing activities.',
+      'UK Representative (Art. 27 UK GDPR): As we do not currently offer services to UK data subjects, no UK representative is appointed. This will be reviewed before any UK-facing processing that falls within Art. 27.',
       'Timing & Delivery: Where data is collected directly from you, this notice is linked directly at the point of collection (forms, booking flow and footer). Where business contact details are sourced from public websites for B2B outreach, this notice is provided in our first communication.',
     ],
   },
@@ -587,7 +588,7 @@ export const UK_CONTENT: ContentBundle = {
       'Legal Obligation (Art. 6(1)(c) EU GDPR and UK GDPR): Where a commercial contract is concluded, we retain statutory invoicing and tax records under Austrian commercial and tax law (§ 132 BAO / § 212 UGB) and maintain proof of consent under Art. 7(1).',
       'Legitimate Interests (Art. 6(1)(f) EU GDPR and UK GDPR): We process technical security data to keep this website secure, prevent spam/bots, enforce rate limits, and avoid duplicate submissions. We also rely on legitimate interests for strictly relevant, low-volume B2B outreach to corporate subscribers (Ltd, LLP, PLC). We maintain an internal Legitimate Interests Assessment (LIA) documenting our purpose, necessity and balancing tests.',
       'Suppression List (Art. 6(1)(c) and (f) EU GDPR and UK GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance.',
-      '[OWNER DECISION: B2B outreach channel and consent/exemption basis under PECR (UK) and § 174 TKG 2021 (Austria) to be confirmed before launch.]',
+      'B2B Outreach Basis (PECR): We contact only corporate subscribers (Ltd, LLP, PLC) with an immediate opt-out; sole traders, partnerships and unverified entities are excluded.',
     ],
   },
   {

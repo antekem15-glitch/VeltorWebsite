@@ -63,7 +63,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Cookies & Optional Analytics: Optional analytics and conversion scripts (such as Microsoft Clarity) remain blocked by default until you opt in via the cookie banner, verified server-side via the signed HttpOnly cookie __Host-veltor_consent_v2.',
         'Legal Bases (EU GDPR / UK GDPR): Art. 6(1)(b) for pre-contractual inquiries, Art. 6(1)(a) for optional follow-up emails and analytics, Art. 6(1)(c) for tax/accounting and suppression-list obligations, and Art. 6(1)(f) for website security and strictly relevant B2B outreach.',
         'Suppression List: Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
-        '[OWNER DECISION: B2B outreach channel and consent/exemption basis under CAN-SPAM (US), PECR (UK) and § 174 TKG 2021 (Austria) to be confirmed before launch.]',
+        'B2B Outreach Basis: CAN-SPAM requirements are met (accurate sender identification, non-deceptive subject, physical postal address and a working opt-out honored within 10 business days). UK contacts are limited to corporate subscribers under PECR.',
         'No Sale or Sharing for Third-Party Marketing: We never sell your personal information, rent it, or share it with third parties for their own cross-context behavioral advertising or marketing purposes.',
       ],
     },
@@ -85,7 +85,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       heading: '5. Your Rights, External Links & Supervisory Authority',
       lines: [
         `Your Rights (EU GDPR, UK GDPR where applicable, and U.S. law): You may request access to, correction of, or deletion of your personal information, or opt out of B2B outreach at any time by emailing ${OPERATOR.email} or replying "no" / "opt out" to any email.`,
-        'California Residents (CCPA/CPRA, if applicable): You may have the right to know, delete, correct, and opt out of the sale or sharing of personal information, and the right to non-discrimination. We do not sell or share personal information for cross-context behavioral advertising. Requests can be sent to the contact above. [OWNER DECISION: confirm CCPA/CPRA applicability (revenue and data thresholds) annually; if applicable, add the required "Do Not Sell or Share" link and a California Privacy Protection Agency (CPPA) reference.]',
+        'California Residents (CCPA/CPRA): We have assessed that we do not meet the CCPA/CPRA statutory thresholds and we do not sell or share personal information for cross-context behavioral advertising. Requests to know, delete or correct personal information can still be sent to the contact above, and we will not discriminate against you for making a request.',
         'Links to Other Websites: This privacy notice applies only to this website. If you follow a link to an external website or service (such as Cal.com), please review that service’s own privacy notice.',
         'Lead Supervisory Authority (Austria / EU): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
         'US Authorities: Federal Trade Commission (FTC) for CAN-SPAM matters; where CCPA/CPRA applies, the California Privacy Protection Agency (CPPA) and the California Attorney General.',

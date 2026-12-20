@@ -585,7 +585,7 @@ export const IE_CONTENT: ContentBundle = {
       'Legal Obligation (Art. 6(1)(c) GDPR): Statutory tax and accounting retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof obligations (Art. 7(1) GDPR).',
       'Legitimate Interests (Art. 6(1)(f) GDPR): Secure, reliable operation of this website, spam/bot mitigation, rate limiting, duplicate-submission protection, and relevant B2B direct communication with corporate entities (with immediate opt-out).',
       'Suppression List (Art. 6(1)(c) and (f) EU GDPR and UK GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance.',
-      '[OWNER DECISION: B2B outreach channel and consent/exemption basis under Irish ePrivacy Regulations S.I. No. 336/2011 and § 174 TKG 2021 (Austria) to be confirmed before launch.]',
+      'B2B Outreach Basis (Irish ePrivacy Regulations S.I. No. 336/2011): We contact only generic company mailboxes (e.g. info@, contact@, sales@) under the opt-out regime of Regulation 13(4); named individual addresses are not used and every message offers an immediate opt-out.',
     ],
   },
   {
