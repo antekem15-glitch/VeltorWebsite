@@ -52,6 +52,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'B2B Outreach Data (from public business sources): Where we contact U.S. businesses directly about relevant B2B services, we obtain business contact details (company name, website, public role/name, and work email) from your company’s public website or business directories.',
         'Technical Security, Attribution & Consent Data: Hashed IP address (used for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
         'No Sensitive or Children’s Data: We do not knowingly collect sensitive personal information, protected health information (PHI), or personal information from children under 13.',
+        'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Outreach takes place no later than one month after collection or with the first message (Art. 14(3) GDPR).',
       ],
     },
     {
@@ -77,7 +78,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         '• Microsoft Corporation (Microsoft Clarity — USA, only after explicit opt-in).',
         '• Telegram FZ-LLC (internal real-time operator alerts, if enabled): Only non-personal status IDs (e.g. "New inquiry #1042") are transmitted; no name, email address, phone number, IP address or message content. No customer-to-Telegram SCCs are claimed; any personal data remains in our own systems.',
         'Security Measures: Data is transmitted over encrypted HTTPS/TLS connections. Access to backend systems is protected by authentication and two-factor authentication, and rate-limit IP addresses are hashed.',
-        'Retention: Security/rate-limit logs are kept for 10 minutes up to 30 days; consent cookies up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR). [PLACEHOLDER: document and test the automated 6-month deletion and suppression-list routine in the CRM/lead database.]',
+        'Retention: Security/rate-limit logs are kept for 10 minutes up to 30 days; consent cookies up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
       ],
     },
     {

@@ -548,7 +548,7 @@ export const IE_CONTENT: ContentBundle = {
       {
         heading: 'Regulatory Framework, Copyright & External Links',
         lines: [
-          'Disclosures follow the Irish Companies Act 2014, the European Communities (Directive 2000/31/EC) Regulations 2003 (E-Commerce Regulations), and applicable Austrian ECG/UGB disclosure law. Services are offered exclusively to commercial B2B entities. The former EU Online Dispute Resolution (ODR) platform was discontinued on 20 July 2025 under Regulation (EU) 2024/3228.',
+          'Disclosures follow the Irish Companies Act 2014, the European Communities (Directive 2000/31/EC) Regulations 2003 (E-Commerce Regulations), and applicable Austrian ECG/UGB disclosure law. Services are offered exclusively to commercial B2B entities.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
           'Last updated: December 2026.',
@@ -573,6 +573,7 @@ export const IE_CONTENT: ContentBundle = {
       'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
       'B2B Outreach Sources (Art. 14 EU GDPR): Where we contact you directly by email regarding relevant B2B services, we obtain your business contact details (name, role, work email, company website) from publicly accessible sources such as your company website or business directories.',
       'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
+      'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Outreach takes place no later than one month after collection or with the first message (Art. 14(3) GDPR).',
     ],
   },
   {
@@ -591,7 +592,7 @@ export const IE_CONTENT: ContentBundle = {
     heading: '4. Processors, International Transfers & Retention',
     lines: [
       'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (optional durable lead database, queue & rate limiting — Art. 28 DPA & SCCs), Cal.com Inc. (optional scheduling — EU-US DPF / SCCs), Microsoft Corporation (Microsoft Clarity, only after explicit opt-in — EU-US DPF / SCCs), and Resend Inc. / Make (only where enabled for transactional email or CRM routing). Internal real-time operator alerts via Telegram FZ-LLC (if enabled) transmit only non-personal status IDs (e.g. "New inquiry #1042"); no name, email, phone, IP address or message content is sent, and no customer-to-Telegram SCCs are claimed. We never sell your data.',
-      'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR). [PLACEHOLDER: document and test the automated 6-month deletion and suppression-list routine in the CRM/lead database.]',
+      'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
     ],
   },
   {

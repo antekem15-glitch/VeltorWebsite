@@ -548,7 +548,7 @@ export const UK_CONTENT: ContentBundle = {
       {
         heading: 'B2B Scope, Dispute Resolution, Copyright & External Links',
         lines: [
-          'Services are offered exclusively to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work. The former EU Online Dispute Resolution (ODR) platform was discontinued on 20 July 2025 under Regulation (EU) 2024/3228.',
+          'Services are offered exclusively to commercial B2B entities. Governing law, scope separation (one-time setup vs. optional maintenance), and jurisdiction are specified in each signed statement of work.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of any unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
           'Last updated: December 2026.',
@@ -563,7 +563,6 @@ export const UK_CONTENT: ContentBundle = {
       `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}. There are no joint controllers for this website.`,
       `Telephone: ${OPERATOR.phoneDisplay} · Privacy Contact: ${OPERATOR.legalEmail} · Business Contact: ${OPERATOR.email}`,
       'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 UK GDPR / EU GDPR do not apply to our processing activities.',
-      '[PLACEHOLDER: UK representative under Article 27 UK GDPR (name and address) – to be appointed only if legally required.]',
       'Timing & Delivery: Where data is collected directly from you, this notice is linked directly at the point of collection (forms, booking flow and footer). Where business contact details are sourced from public websites for B2B outreach, this notice is provided in our first communication.',
     ],
   },
@@ -576,6 +575,7 @@ export const UK_CONTENT: ContentBundle = {
       'B2B Outreach Data (from public secondary sources — Art. 14 EU GDPR and UK GDPR): Where we contact corporate entities directly about relevant B2B services, we obtain business contact details (company name, website, public role/name and work email) from your company’s public website or official business directories.',
       'Technical Security, Attribution & Consent Data: Hashed IP address (used for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
       'Special Category & Children’s Data: We do not knowingly collect special category personal data (Art. 9 EU GDPR and UK GDPR, such as health, biometric or ethnic data), criminal offence data, or data relating to children.',
+      'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Outreach takes place no later than one month after collection or with the first message (Art. 14(3) GDPR).',
     ],
   },
   {
@@ -601,7 +601,7 @@ export const UK_CONTENT: ContentBundle = {
       '• Microsoft Corporation (Microsoft Clarity — USA — UK Extension / EU-US DPF & SCCs, only after explicit opt-in): Provides aggregated usability analytics to help us improve site performance.',
       '• Telegram FZ-LLC (internal real-time alerts, if enabled): Only non-personal status IDs (e.g. "New inquiry #1042") are transmitted; no name, email address, phone number, IP address or message content. No customer-to-Telegram SCCs are claimed; any personal data remains in our own systems.',
       'Storage & Security Measures: All data is transmitted over encrypted HTTPS/TLS connections. Access to backend dashboards and databases is restricted via authentication and two-factor authentication, IP addresses for rate limiting are hashed, and consent preferences are stored in a signed HttpOnly cookie. Data is securely deleted or anonymised once the retention period expires.',
-      'Retention Periods: Security and rate-limit logs are kept for 10 minutes up to 30 days; consent cookies for up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email address or hash, domain, timestamp) are kept only as long as needed to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR). [PLACEHOLDER: document and test the automated 6-month deletion and suppression-list routine in the CRM/lead database.]',
+      'Retention Periods: Security and rate-limit logs are kept for 10 minutes up to 30 days; consent cookies for up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email address or hash, domain, timestamp) are kept only as long as needed to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
     ],
   },
   {

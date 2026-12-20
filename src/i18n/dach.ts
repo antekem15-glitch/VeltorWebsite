@@ -559,10 +559,10 @@ export const DACH_CONTENT: ContentBundle = {
         ],
       },
       {
-        heading: 'Online-Streitbeilegung & B2B-Hinweis',
+        heading: 'Streitbeilegung & B2B-Hinweis',
         lines: [
           'Unser Leistungsangebot richtet sich ausschließlich an Unternehmerinnen und Unternehmer (B2B).',
-          'Die frühere Online-Streitbeilegungsplattform (OS-Plattform) der Europäischen Kommission wurde gemäß Verordnung (EU) 2024/3228 mit 20. Juli 2025 eingestellt. Wir sind weder verpflichtet noch bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle (AStG / VSBG) teilzunehmen.',
+          'Wir sind weder verpflichtet noch bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle (AStG / VSBG) teilzunehmen.',
         ],
       },
       {
@@ -592,7 +592,6 @@ export const DACH_CONTENT: ContentBundle = {
           `Verantwortlicher: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
           `Telefon: ${OPERATOR.phoneDisplay} · E-Mail (Datenschutz & Rechtliches): ${OPERATOR.legalEmail} · Geschäftsanfragen: ${OPERATOR.email}`,
           'Datenschutzbeauftragter: Es ist kein Datenschutzbeauftragter bestellt, da die gesetzlichen Voraussetzungen gemäß Art. 37 DSGVO nicht vorliegen.',
-          '[PLACEHOLDER: Vertreter in der Schweiz nach Art. 14 revDSG (Name, Adresse), falls erforderlich.]',
         ],
       },
       {
@@ -612,6 +611,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Vertrags- & Verrechnungsdaten (bei Auftragserteilung): Firmenwortlaut, Rechnungsanschrift, UID-Nummer, Leistungs- und Zahlungsdaten.',
           'Technische Zugriffs-, Sicherheits-, Attributions- & Einwilligungsdaten: IP-Adresse (für Rate-Limiting gehasht), Zeitstempel, Browser-/Gerätedaten, UTM-/Klick-Parameter sofern vorhanden sowie serverseitig signierter Consent-Status (__Host-veltor_consent_v2).',
           'B2B-Outreach-Daten (Art. 14 EU-DSGVO): Firmenname, öffentlich zugängliche Rolle/Name, geschäftliche E-Mail-Adresse und Website, sofern wir Ihr Unternehmen direkt kontaktieren.',
+          'Datenquellen (Art. 14 Abs. 2 lit. f DSGVO / UK GDPR): Daten erheben wir direkt bei Ihnen (Formulare, E-Mails, Terminbuchung) sowie bei B2B-Outreach aus öffentlich zugänglichen Quellen – Ihrer Unternehmenswebsite, dort verlinkten Kontakt-/Impressumsseiten und öffentlichen Unternehmensverzeichnissen. Die Kontaktaufnahme erfolgt spätestens innerhalb eines Monats nach Erhebung bzw. mit der ersten Nachricht (Art. 14 Abs. 3 DSGVO).',
         ],
       },
       {
@@ -644,7 +644,6 @@ export const DACH_CONTENT: ContentBundle = {
           'Audit- & Projektanfragen ohne Vertragsabschluss: Löschung nach Abschluss der Kommunikation, spätestens nach 12 Monaten.',
           'B2B-Outreach-Kontakte ohne Antwort oder Engagement: Löschung spätestens 6 Monate nach der ersten Kontaktaufnahme.',
           'Sperrliste (Opt-out): E-Mail-Adresse bzw. Hash, Domain und Zeitstempel des Opt-outs werden zur Verhinderung erneuter Kontaktaufnahme und zur Nachweisführung aufbewahrt (Art. 6 Abs. 1 lit. c und lit. f EU-DSGVO; UK GDPR), längstens bis zum Wegfall des Sperrinteresses bzw. der gesetzlichen Nachweisfristen.',
-          '[PLACEHOLDER: Technische Löschroutine für die 6-Monats-Frist und die Sperrliste im CRM/der Lead-Datenbank dokumentieren und testen.]',
           'Vertrags- & Rechnungsdaten: 7 Jahre gemäß § 132 BAO / § 212 UGB (bzw. 6–10 Jahre nach HGB/AO DE / 10 Jahre OR CH), im Streitfall bis zur rechtskräftigen Erledigung. Opt-out- und Einwilligungsnachweise werden im gesetzlich erforderlichen Umfang (Art. 7 Abs. 1 DSGVO / Sperrliste) gespeichert.',
         ],
       },
