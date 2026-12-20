@@ -346,8 +346,8 @@ export interface ContentBundle {
     imprintTitle: string;
     privacyTitle: string;
     accessibilityTitle: string;
-    imprintBlocks: Array<{ heading: string; lines: string[] }>;
-    privacyBlocks: Array<{ heading: string; lines: string[] }>;
-    accessibilityBlocks: Array<{ heading: string; lines: string[] }>;
+    imprintBlocks: Array<{ heading: string; lines: string[]; emphasis?: 'objection' }>;
+    privacyBlocks: Array<{ heading: string; lines: string[]; emphasis?: 'objection' }>;
+    accessibilityBlocks: Array<{ heading: string; lines: string[]; emphasis?: 'objection' }>;
   };
 }

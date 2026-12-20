@@ -10,7 +10,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       heading: 'Operator & Business Details',
       lines: [
         `Operator / Service Provider: ${OPERATOR.owner} (${OPERATOR.brand}, EU sole trader, Vienna, Austria)`,
-        `Registered Office Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
+        `Business Address: ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
         `Telephone: ${OPERATOR.phoneDisplay}`,
         `Business & Legal Contact: ${OPERATOR.email}`,
         'Price information: All prices are net and exclude applicable taxes; sales tax may be added where required. Digital services – no shipping costs.',
@@ -27,7 +27,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       heading: 'Regulatory & Copyright Notice',
       lines: [
         'Supervisory/Trade Authority (place of establishment): Magistratisches Bezirksamt des 13. und 14. Bezirkes, Vienna, Austria. Chamber: Vienna Chamber of Commerce (WKO, UBIT). Applicable trade regulation: Austrian Gewerbeordnung (GewO), https://www.ris.bka.gv.at.',
-        'Company/VAT registration: Austrian sole trader; no US entity registration. VAT/company-register details, where applicable, are provided in contractual/offer documents.',
+        'Company/VAT registration: Austrian sole trader (Einzelunternehmen), VAT-exempt small business under Austrian § 6(1)(27) UStG; no US entity registration.',
         'Copyright: Website content, design, and code are protected by applicable copyright and intellectual property laws. Reproduction or reuse beyond statutory limits requires prior written consent.',
         'External links: Linked third-party sites are operated by their respective owners; we are not responsible for their content. Report unlawful links to info@veltorweb.com for prompt review/removal.',
         'Last updated: December 2026. Data categories and processing purposes: see the Privacy Policy (/privacy/us).',
@@ -40,7 +40,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       lines: [
         'This privacy notice explains how we collect, use, store, and protect personal data when you visit this website, submit a website audit inquiry, book a 15-minute call via Cal.com, receive direct B2B outreach from us, or manage cookie preferences. It is provided under Articles 12, 13 and 14 of the EU GDPR (primary legal basis, as VELTOR is established in Vienna, Austria), the UK GDPR where applicable to UK data subjects, and applicable U.S. federal and state commercial rules.',
         `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}. There are no joint controllers for this website.`,
-        `Telephone: ${OPERATOR.phoneDisplay} · Privacy & Business Contact: ${OPERATOR.email}`,
+        `Telephone: ${OPERATOR.phoneDisplay} · E-Mail: ${OPERATOR.email} (Privacy & Business Contact)`,
         'VELTOR is headquartered in Vienna, Austria, so processing is primarily subject to the EU General Data Protection Regulation (EU GDPR), alongside the UK GDPR where applicable and U.S. federal and state commercial rules (including the CAN-SPAM Act).',
       ],
     },
@@ -54,7 +54,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'B2B Outreach Data (from public business sources): Where we contact U.S. businesses directly about relevant B2B services, we obtain business contact details (company name, website, public role/name, and work email) from your company’s public website or business directories.',
         'Technical Security, Attribution & Consent Data: Hashed IP address (used for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
         'No Sensitive or Children’s Data: We do not knowingly collect sensitive personal information, protected health information (PHI), or personal information from children under 13.',
-        'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Outreach takes place no later than one month after collection or with the first message (Art. 14(3) GDPR).',
+        'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Where data is not collected directly from you, we provide this notice at the latest with our first communication (Art. 14(3)(b) GDPR).',
       ],
     },
     {
@@ -65,7 +65,6 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Cookies & Optional Analytics: Optional analytics and conversion scripts (such as Microsoft Clarity) remain blocked by default until you opt in via the cookie banner, verified server-side via the signed HttpOnly cookie __Host-veltor_consent_v2.',
         'Legal Bases (EU GDPR / UK GDPR): Art. 6(1)(b) for pre-contractual inquiries, Art. 6(1)(a) for optional follow-up emails and analytics, Art. 6(1)(c) for tax/accounting and suppression-list obligations, and Art. 6(1)(f) for website security and strictly relevant B2B outreach.',
         'Suppression List: Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
-        'B2B Outreach Basis: CAN-SPAM requirements are met (accurate sender identification, non-deceptive subject, physical postal address and a working opt-out honored within 10 business days).',
         'No Sale or Sharing for Third-Party Marketing: We never sell your personal information, rent it, or share it with third parties for their own cross-context behavioral advertising or marketing purposes.',
       ],
     },
@@ -76,11 +75,11 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         '• Vercel Inc. (USA — hosting & serverless API routes).',
         '• Supabase Inc. / Upstash Inc. (EU/USA — optional encrypted lead database & rate-limiting queues).',
         '• Cal.com Inc. (USA — optional 15-minute call scheduling).',
-        '• Resend Inc. / Make (USA/EU — optional transactional email or CRM routing).',
+        '• Resend Inc. (USA/EU — transactional email).',
         '• Microsoft Corporation (Microsoft Clarity — USA, EU-US DPF / SCCs, only after explicit opt-in).',
-        '• Telegram FZ-LLC (internal real-time operator alerts, if enabled): Only non-personal status IDs (e.g. "New inquiry #1042") are transmitted; no name, email address, phone number, IP address or message content. No customer-to-Telegram SCCs are claimed; any personal data remains in our own systems.',
+        '• Telegram FZ-LLC (internal real-time operator alerts): Only internal reference IDs without personal data (e.g. "New inquiry #1042") are transmitted; no name, email address, phone number, IP address or message content. No AVV or SCCs with Telegram are claimed; any personal data remains in our own systems.',
         'Security Measures: Data is transmitted over encrypted HTTPS/TLS connections. Access to backend systems is protected by authentication and two-factor authentication, and rate-limit IP addresses are hashed.',
-        'Retention: Security/rate-limit logs are kept for 10 minutes up to 30 days; consent cookies up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained only as long as needed to prevent re-contact and evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
+        'Retention: Security/rate-limit logs are kept for 10 minutes up to 30 days; consent cookies up to 180 days; inquiry records without a contract for a maximum of 12 months after communication ends; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; contract and accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained solely to prevent re-contact and to meet statutory evidence obligations (Art. 6(1)(c) and (f) GDPR; Art. 21(3) GDPR). Retention lasts no longer than the suppression interest or the statutory evidence periods; the entry is then deleted.',
       ],
     },
     {
@@ -92,6 +91,14 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Lead Supervisory Authority (Austria / EU): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
         'US Authorities: Federal Trade Commission (FTC) for CAN-SPAM matters; where CCPA/CPRA applies, the California Privacy Protection Agency (CPPA) and the California Attorney General.',
         'Updates: This notice is reviewed annually. Last updated: December 2026.',
+      ],
+    },
+    {
+      heading: '6. Your Right to Object to Direct Marketing (Art. 21(4) GDPR)',
+      emphasis: 'objection',
+      lines: [
+        'You have the right to object at any time to the processing of your personal data for direct marketing purposes; this also applies to profiling insofar as it is connected with such direct marketing (Art. 21(2) and (4) GDPR).',
+        `On objection, your data will no longer be processed for these purposes (Art. 21(3) GDPR). A short email to ${OPERATOR.email} or replying "NO" / "OPT OUT" to any of our messages is sufficient.`,
       ],
     },
   ],
@@ -208,7 +215,7 @@ export const US_CONTENT: ContentBundle = {
     registryBlockTitle: 'Verified Operator Disclosure (US / International)',
     registryRows: [
       { label: 'Legal Operator', value: `${OPERATOR.brand} | ${OPERATOR.owner} (EU Sole Trader, Austria)` },
-      { label: 'Registered Office Address', value: `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}` },
+      { label: 'Business Address', value: `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}` },
       { label: 'Chamber Membership', value: OPERATOR.chamberEn },
       { label: 'Contact & Service Scope', value: `${OPERATOR.email} | B2B services for US firms (remote delivery)` },
     ],

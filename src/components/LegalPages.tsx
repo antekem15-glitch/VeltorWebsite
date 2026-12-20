@@ -74,7 +74,14 @@ export default function LegalPages({
 
           <div className="mt-8 space-y-6 border-t border-stone-rule pt-6">
             {blocks.map((block) => (
-              <section key={block.heading}>
+              <section
+                key={block.heading}
+                className={
+                  block.emphasis === 'objection'
+                    ? 'border-l-4 border-brass bg-brass-soft/50 p-4'
+                    : undefined
+                }
+              >
                 <h2 className="text-base font-extrabold text-ink">{block.heading}</h2>
                 <div className="mt-2 space-y-1.5 text-sm leading-relaxed text-body">
                   {block.lines.map((line) => (
