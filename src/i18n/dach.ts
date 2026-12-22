@@ -13,10 +13,10 @@ export const DACH_CONTENT: ContentBundle = {
     proofMobile: 'Zum Nachweis',
     sectorsMobile: 'Zu den Branchen',
     solutionsMobile: 'Zu Paketen & Preisen',
-    auditCta: 'Website-Check anfordern',
+    auditCta: 'Audit anfordern',
     auditCtaShort: 'Gratis-Check',
     campaignTopBarCta: 'Check starten',
-    mobileStickyCta: 'Kostenlosen Website-Check anfordern',
+    mobileStickyCta: 'Kostenloses Audit anfordern',
     mobileStickySub: '45 Sek. · Einmal-Setup ab €4.900',
   },
   heroEyebrow: 'Festpreis-Setup ab €4.900 · Einmalzahlung, kein Agentur-Abo',
@@ -127,7 +127,7 @@ export const DACH_CONTENT: ContentBundle = {
     responseTargetLabel: 'Automatische Erstantwort',
     deliveryWindowLabel: 'Einmalige Bauzeit',
     includedLabel: 'Enthalten',
-    auditCta: 'Mit dieser Auswahl Website-Check anfordern',
+    auditCta: 'Mit dieser Auswahl Audit anfordern',
     auditCtaNote: 'Übernimmt Branche & Paket direkt in den Check · Kostenlos & unverbindlich',
     hydrationReadyLabel: 'Sofort',
     getResult: (sectorId, volumeId, responseId) => {
@@ -271,7 +271,7 @@ export const DACH_CONTENT: ContentBundle = {
       'Sie sehen vor dem Erstgespräch alle Leistungen und den Preisrahmen. Einmal-Setup und optionale Wartung bleiben vertraglich getrennt.',
     tiersHeading: 'Einmal-Setup im Vergleich (100 % Eigentum, kein Pflicht-Abo)',
     tiersSubtitle:
-      'Schlüsselfertig auf Ihrer eigenen Infrastruktur ausgeliefert. Wählen Sie ein Paket direkt für Ihren kostenlosen Website-Check. Alle Preise exkl. USt. (netto); bei B2B-Leistungen ins EU-Ausland oder Drittland kann Reverse Charge gelten. Digitale Leistungen – keine Versandkosten.',
+      'Schlüsselfertig auf Ihrer eigenen Infrastruktur ausgeliefert. Wählen Sie ein Paket direkt für Ihr kostenloses Audit. Alle Preise exkl. USt. (netto); bei B2B-Leistungen ins EU-Ausland oder Drittland kann Reverse Charge gelten. Digitale Leistungen – keine Versandkosten.',
     tiers: [
       {
         id: 'core',
@@ -285,7 +285,7 @@ export const DACH_CONTENT: ContentBundle = {
           'DSGVO-konformes Cookie-Consent-Setup und passende Rechtstext-Struktur',
           'Barrierearme Umsetzung (WCAG 2.2 AA) und 100 % Code-Eigentum bei Übergabe',
         ],
-        ctaLabel: 'Core im Website-Check prüfen',
+        ctaLabel: 'Core im Audit prüfen',
       },
       {
         id: 'engine',
@@ -301,7 +301,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Direkte Cal.com-Terminbuchung für passende Kunden plus Kampagnen-Zuordnung',
           'Passende Bestätigungsseite mit Gesprächs-Checkliste und A/B-Test-Funktion',
         ],
-        ctaLabel: 'Vector Engine im Website-Check prüfen',
+        ctaLabel: 'Vector Engine im Audit prüfen',
       },
       {
         id: 'command',
@@ -315,7 +315,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Direkte CRM- und E-Mail-Automation inklusive sauberem 1-Klick-Opt-Out',
           'Persönliche Video-Audit-Seiten (/audit/firma) für direkten B2B-Vertrieb',
         ],
-        ctaLabel: 'Command im Website-Check prüfen',
+        ctaLabel: 'Command im Audit prüfen',
       },
     ],
     architecturePillars: [
@@ -358,7 +358,7 @@ export const DACH_CONTENT: ContentBundle = {
         'Kein verpflichtendes monatliches Agentur-Abo nach Go-Live',
         'Fester Preisrahmen von €4.900 bis €10.000+ je nach Paket',
       ],
-      cta: 'Kostenlosen Website-Check anfordern',
+      cta: 'Kostenloses Audit anfordern',
     },
     maintenanceCard: {
       title: 'Optionale Wartung, Monitoring & Tests',
@@ -376,12 +376,12 @@ export const DACH_CONTENT: ContentBundle = {
       'Rechtlicher Hinweis: VELTOR liefert die technische Umsetzung, Consent-Steuerung und vorstrukturierte Rechtstext-Vorlagen für Österreich/Deutschland, USA und Irland. Dies ersetzt keine individuelle Rechtsberatung.',
   },
   funnel: {
-    heading: 'Kostenlosen Website-Check & 15-Min-Termin anfragen',
+    heading: 'Kostenloses Audit & 15-Min-Termin anfragen',
     subtitle:
       '4 kurze Klicks, damit wir Ihre Website vorab prüfen können. Direkt nach dem Absenden können Sie Ihren 15-Minuten-Termin wählen.',
     estimatedTimeLabel: 'Dauer: ca. 45 Sek.',
     stepTitles: ['Branche', 'Umfang', 'Paket', 'Zustellung'],
-    progressAriaLabel: 'Fortschritt des Website-Checks',
+    progressAriaLabel: 'Fortschritt des Audits',
     stepLabel: (step, total) => `Schritt ${step} von ${total}`,
     step1Title: 'Schritt 1 von 4: In welcher Branche sind Sie tätig?',
     step1Options: [
@@ -458,7 +458,7 @@ export const DACH_CONTENT: ContentBundle = {
       'Optional: Ich bin einverstanden, ergänzende Audit-Follow-ups und technische Hinweise per E-Mail (mit 1-Klick-Abmeldelink, Art. 6 Abs. 1 lit. a DSGVO) zu erhalten. Widerruf jederzeit möglich.',
     backButton: 'Zurück',
     nextButton: 'Weiter',
-    submitButton: 'Kostenlosen Website-Check anfordern',
+    submitButton: 'Kostenloses Audit anfordern',
     submittingButton: 'Übermittle verschlüsselt...',
     validationSummary: 'Bitte prüfen Sie die markierten Pflichtfelder.',
     statusChecking: 'Bereite letzten Schritt vor...',
@@ -679,6 +679,15 @@ export const DACH_CONTENT: ContentBundle = {
         lines: [
           'Sie haben das Recht, jederzeit gegen die Verarbeitung Ihrer personenbezogenen Daten zum Zwecke der Direktwerbung Widerspruch einzulegen; dies gilt auch für das Profiling, soweit es mit solcher Direktwerbung in Verbindung steht (Art. 21 Abs. 2 und 4 DSGVO).',
           `Bei Widerspruch gegen Direktwerbung werden Ihre Daten nicht mehr für diese Zwecke verarbeitet (Art. 21 Abs. 3 DSGVO). Eine formlose E-Mail an ${OPERATOR.legalEmail} oder die Antwort „NEIN“ / „OPT OUT“ auf eine unserer Nachrichten genügt.`,
+        ],
+      },
+      {
+        heading: '10. Automatisiertes Auslesen öffentlich zugänglicher Unternehmenswebsites (LLM-gestützte Prüfung)',
+        lines: [
+          'Zweck: Im Rahmen der B2B-Akquise lesen und prüfen wir öffentlich zugängliche Unternehmenswebsites automatisiert und LLM-gestützt auf Markt- und Relevanzmerkmale (z. B. Zielmarkt US/IE, Rechtsform, öffentlich sichtbare Formular- und Conversion-Merkmale).',
+          'Verarbeitete Daten: ausschließlich öffentlich zugängliche Website-Texte, Impressums- und Kontaktseiten sowie Footer-Angaben. Es werden keine sensiblen Daten verarbeitet; ein Profiling mit rechtlicher Wirkung oder ähnlich erheblicher Wirkung im Sinne des Art. 22 DSGVO findet nicht statt.',
+          'Empfänger / Auftragsverarbeiter: [HIER EINGESETZTEN LLM-ANBIETER EINTRAGEN, z. B. Groq / Google Gemini API]. Ein AVV nach Art. 28 DSGVO sowie EU-US Data Privacy Framework oder EU-Standardvertragsklauseln sind zu verifizieren: [PLACEHOLDER: DPF-Zertifizierung bzw. SCC-Modul prüfen].',
+          'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer relevanten B2B-Kommunikation). Ein Widerspruch nach Art. 21 DSGVO ist jederzeit möglich (siehe Abschnitt 9).',
         ],
       },
     ],

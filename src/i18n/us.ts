@@ -101,6 +101,15 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         `On objection, your data will no longer be processed for these purposes (Art. 21(3) GDPR). A short email to ${OPERATOR.email} or replying "NO" / "OPT OUT" to any of our messages is sufficient.`,
       ],
     },
+    {
+      heading: '7. Automated Reading of Publicly Accessible Company Websites (LLM-Assisted Review)',
+      lines: [
+        'Purpose: In the course of B2B acquisition we automatically read and review publicly accessible company websites, with LLM assistance, for market and relevance indicators (e.g. target market US/IE, legal form, publicly visible form and conversion characteristics).',
+        'Data processed: publicly accessible website text, imprint and contact pages, and footer information only. No sensitive data is processed, and there is no profiling producing legal or similarly significant effects within the meaning of Art. 22 GDPR.',
+        'Recipients / processors: [INSERT LLM PROVIDER USED HERE, e.g. Groq / Google Gemini API]. An Art. 28 GDPR data processing agreement and EU-US Data Privacy Framework or EU Standard Contractual Clauses must be verified: [PLACEHOLDER: check DPF certification or SCC module].',
+        'Legal basis: Art. 6(1)(f) GDPR (legitimate interest in relevant B2B communication). You may object at any time under Art. 21 GDPR (see section 6).',
+      ],
+    },
   ],
   accessibilityBlocks: [
     {
