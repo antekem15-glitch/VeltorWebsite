@@ -686,7 +686,7 @@ export const DACH_CONTENT: ContentBundle = {
         lines: [
           'Zweck: Im Rahmen der B2B-Akquise lesen und prüfen wir öffentlich zugängliche Unternehmenswebsites automatisiert und LLM-gestützt auf Markt- und Relevanzmerkmale (z. B. Zielmarkt US/IE, Rechtsform, öffentlich sichtbare Formular- und Conversion-Merkmale).',
           'Verarbeitete Daten: ausschließlich öffentlich zugängliche Website-Texte, Impressums- und Kontaktseiten sowie Footer-Angaben. Es werden keine sensiblen Daten verarbeitet; ein Profiling mit rechtlicher Wirkung oder ähnlich erheblicher Wirkung im Sinne des Art. 22 DSGVO findet nicht statt.',
-          'Empfänger / Auftragsverarbeiter: [HIER EINGESETZTEN LLM-ANBIETER EINTRAGEN, z. B. Groq / Google Gemini API]. Ein AVV nach Art. 28 DSGVO sowie EU-US Data Privacy Framework oder EU-Standardvertragsklauseln sind zu verifizieren: [PLACEHOLDER: DPF-Zertifizierung bzw. SCC-Modul prüfen].',
+          'Empfänger / Auftragsverarbeiter: Groq, Inc. (USA) für GroqCloud und Google Cloud EMEA Limited / Google LLC (USA) für die Gemini API – je nach gewähltem Modell. AVV nach Art. 28 DSGVO: Groq-DPA bzw. Google-DPA [PLACEHOLDER: Datum/Version des Nachweises ablegen]. Für Google LLC gilt das EU-US Data Privacy Framework (Art. 45 DSGVO; Zertifizierung für HR- und Non-HR-Daten, SCCs als Rückfalllösung). Für Groq gelten die EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO, Module 2/3) mit Transfer Impact Assessment; eine DPF-Zertifizierung wird für Groq nicht behauptet.',
           'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer relevanten B2B-Kommunikation). Ein Widerspruch nach Art. 21 DSGVO ist jederzeit möglich (siehe Abschnitt 9).',
         ],
       },

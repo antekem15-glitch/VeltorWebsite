@@ -106,7 +106,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       lines: [
         'Purpose: In the course of B2B acquisition we automatically read and review publicly accessible company websites, with LLM assistance, for market and relevance indicators (e.g. target market US/IE, legal form, publicly visible form and conversion characteristics).',
         'Data processed: publicly accessible website text, imprint and contact pages, and footer information only. No sensitive data is processed, and there is no profiling producing legal or similarly significant effects within the meaning of Art. 22 GDPR.',
-        'Recipients / processors: [INSERT LLM PROVIDER USED HERE, e.g. Groq / Google Gemini API]. An Art. 28 GDPR data processing agreement and EU-US Data Privacy Framework or EU Standard Contractual Clauses must be verified: [PLACEHOLDER: check DPF certification or SCC module].',
+        'Recipients / processors: Groq, Inc. (USA) for GroqCloud and Google Cloud EMEA Limited / Google LLC (USA) for the Gemini API, depending on the selected model. Art. 28 GDPR data processing agreements: Groq DPA and Google DPA [PLACEHOLDER: record date/version of the evidence]. For Google LLC the EU-US Data Privacy Framework applies (Art. 45 GDPR; certification for HR and non-HR data, with SCCs as fallback). For Groq the EU Standard Contractual Clauses apply (Art. 46(2)(c) GDPR, Modules 2/3) together with a Transfer Impact Assessment; no DPF certification is claimed for Groq.',
         'Legal basis: Art. 6(1)(f) GDPR (legitimate interest in relevant B2B communication). You may object at any time under Art. 21 GDPR (see section 6).',
       ],
     },
