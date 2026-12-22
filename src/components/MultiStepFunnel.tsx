@@ -180,10 +180,14 @@ export default function MultiStepFunnel({
 
   const emailTypo = detectEmailTypo(workEmail);
 
-  // Persist non-PII funnel progress only (never store personal contact details in Web Storage)
+  // Persist non-PII funnel progress only after the visitor actually starts filling the funnel
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
+      if (step === 1 && !industryId) {
+        window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+        return;
+      }
       const draft: SavedDraft = {
         step,
         industryId,
@@ -525,7 +529,7 @@ export default function MultiStepFunnel({
         variant_id: variantId,
         jurisdiction,
         routing_queue: data.routingQueue || 'VELTOR_STANDARD_DISCOVERY',
-        currency: jurisdiction === 'uk' ? 'GBP' : jurisdiction === 'us' ? 'USD' : 'EUR',
+        currency: jurisdiction === 'us' ? 'USD' : 'EUR',
         sector: industryId || 'other',
         has_estimator: Boolean(estimatorSelection),
       });

@@ -24,7 +24,7 @@ export { extractTrustedClientIp, hasJsonContentType, isTrustedSameOrigin };
 export interface ServerConsentRecord {
   analytics: boolean;
   marketing: boolean;
-  jurisdiction: 'dach' | 'uk' | 'ie'| 'us';
+  jurisdiction: 'dach' | 'ie' | 'us';
   updatedAt: string;
   verified: boolean;
   keyVersion?: 'current' | 'previous';
@@ -218,7 +218,6 @@ function inspectServerConsentCookie(
     }
     if (
       parsed.jurisdiction !== 'dach' &&
-      parsed.jurisdiction !== 'uk' &&
       parsed.jurisdiction !== 'ie' &&
       parsed.jurisdiction !== 'us'
     ) {
@@ -307,7 +306,7 @@ function buildConsentCookies(
   record: {
     analytics: boolean;
     marketing: boolean;
-    jurisdiction: 'dach' | 'uk' | 'ie'| 'us';
+    jurisdiction: 'dach' | 'ie' | 'us';
     updatedAt: string;
   },
   host: string,
@@ -491,7 +490,7 @@ export async function handleConsentState({
   }
 
   const rawJur = typeof body.jurisdiction === 'string' ? body.jurisdiction.trim().toLowerCase() : '';
-  if (rawJur !== 'dach' && rawJur !== 'uk' && rawJur !== 'ie' && rawJur !== 'us') {
+  if (rawJur !== 'dach' && rawJur !== 'ie' && rawJur !== 'us') {
     return {
       status: 400,
       corsOrigin,
@@ -515,7 +514,7 @@ export async function handleConsentState({
   const record = {
     analytics: body.analytics,
     marketing: body.marketing,
-    jurisdiction: rawJur as 'dach' | 'uk' | 'ie'| 'us',
+    jurisdiction: rawJur as 'dach' | 'ie' | 'us',
     updatedAt: new Date(nowMs).toISOString(),
   };
 

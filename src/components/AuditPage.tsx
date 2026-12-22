@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   Calendar,
@@ -10,7 +10,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { AUDITS, type AuditEntry } from '../data/audits';
+import { DACH_CONTENT } from '../i18n/dach';
+import { IE_CONTENT } from '../i18n/ie';
 import { OPERATOR } from '../i18n/shared';
+import CookieBanner from './CookieBanner';
+import ExternalEmbedGate from './ExternalEmbedGate';
 import SkipLink from './SkipLink';
 
 interface AuditPageProps {
@@ -94,7 +98,10 @@ export default function AuditPage({ slug }: AuditPageProps) {
 
   const isGerman = audit.lang === 'de';
   const legalNoticePath = isGerman ? '/impressum' : '/legal-notice';
-  const privacyPath = isGerman ? '/datenschutz' : '/privacy-policy';
+  const privacyPath = isGerman ? '/privacy/dach' : '/privacy/ie';
+  const [cookieOpenCount, setCookieOpenCount] = useState(0);
+  const cookieBundle = isGerman ? DACH_CONTENT : IE_CONTENT;
+  const cookieJurisdiction = isGerman ? 'dach' : 'ie';
 
   useEffect(() => {
     document.documentElement.lang = isGerman ? 'de-AT' : 'en';
@@ -202,21 +209,47 @@ export default function AuditPage({ slug }: AuditPageProps) {
               <div className="mt-7">
                 {safeLoomEmbedUrl ? (
                   <div className="overflow-hidden border-2 border-brass/70 bg-black shadow-plaque-plate">
-                    <div className="relative aspect-video w-full">
-                      <iframe
-                        src={safeLoomEmbedUrl}
-                        title={
-                          isGerman
-                            ? `60-Sekunden-Loom-Walkthrough für ${audit.companyName}`
-                            : `60-second Loom walkthrough for ${audit.companyName}`
-                        }
-                        allow="fullscreen; picture-in-picture"
-                        allowFullScreen
-                        referrerPolicy="no-referrer"
-                        aria-describedby="audit-video-note"
-                        className="absolute inset-0 h-full w-full border-0"
-                      />
-                    </div>
+                    <ExternalEmbedGate
+                      providerName="Loom, Inc."
+                      providerJurisdiction="USA"
+                      embedLabel={
+                        isGerman
+                          ? `60-Sekunden-Video von Loom laden (${audit.companyName})`
+                          : `Load 60-second Loom video (${audit.companyName})`
+                      }
+                      description={
+                        isGerman
+                          ? 'Das Video wird erst nach Ihrem Klick von Loom, Inc. (USA) geladen. Dabei werden Verbindungsdaten (u. a. IP-Adresse) an Loom übertragen und ggf. Cookies gesetzt.'
+                          : 'This walkthrough video is loaded from Loom, Inc. (USA) only after you click below. Loading it transmits your IP address to Loom and may set third-party cookies.'
+                      }
+                      loadButtonLabel={
+                        isGerman ? 'Video jetzt laden (Loom)' : 'Load video now (Loom)'
+                      }
+                      openExternalLabel={
+                        isGerman ? 'Auf Loom öffnen' : 'Open on Loom'
+                      }
+                      externalUrl={audit.loomUrl || safeLoomEmbedUrl}
+                      privacyPath={privacyPath}
+                      privacyLinkLabel={isGerman ? 'Datenschutz' : 'Privacy Policy'}
+                      minHeightClass="aspect-video w-full"
+                      theme="dark"
+                    >
+                      <div className="relative aspect-video w-full">
+                        <iframe
+                          src={safeLoomEmbedUrl}
+                          title={
+                            isGerman
+                              ? `60-Sekunden-Loom-Walkthrough für ${audit.companyName}`
+                              : `60-second Loom walkthrough for ${audit.companyName}`
+                          }
+                          allow="fullscreen; picture-in-picture"
+                          allowFullScreen
+                          referrerPolicy="no-referrer"
+                          aria-describedby="audit-video-note"
+                          className="absolute inset-0 h-full w-full border-0"
+                        />
+                      </div>
+                    </ExternalEmbedGate>
                   </div>
                 ) : safeDirectVideoSrc ? (
                   <div className="overflow-hidden border-2 border-brass/70 bg-black shadow-plaque-plate">
@@ -410,20 +443,45 @@ export default function AuditPage({ slug }: AuditPageProps) {
                   </div>
 
                   <div className="w-full overflow-hidden bg-white">
-                    <iframe
-                      src={safeCalEmbedUrl}
-                      title={
+                    <ExternalEmbedGate
+                      providerName="Cal.com, Inc."
+                      providerJurisdiction="USA"
+                      embedLabel={
                         isGerman
-                          ? `15-Minuten-Gespräch mit VELTOR: ${audit.companyName}`
-                          : `15-Minute Call with VELTOR: ${audit.companyName}`
+                          ? 'Externen Kalender von Cal.com laden'
+                          : 'Load external Cal.com calendar'
                       }
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-                      width="100%"
-                      height="680"
-                      className="block h-[620px] w-full border-0 sm:h-[680px]"
-                    />
+                      description={
+                        isGerman
+                          ? 'Zum Schutz Ihrer Privatsphäre wird der Terminkalender erst nach Ihrem Klick geladen. Dabei werden Verbindungsdaten (u. a. IP-Adresse) an Cal.com, Inc. (USA) übertragen und ggf. technisch erforderliche Drittanbieter-Cookies (z. B. Cloudflare __cf_bm) gesetzt.'
+                          : 'To protect your privacy, the booking calendar is loaded only after you click below. Loading it connects your browser to Cal.com, Inc. (USA), transmits your IP address, and may set third-party security cookies (such as Cloudflare __cf_bm).'
+                      }
+                      loadButtonLabel={
+                        isGerman ? 'Kalender jetzt laden (Cal.com)' : 'Load calendar now (Cal.com)'
+                      }
+                      openExternalLabel={
+                        isGerman ? 'Kalender in neuem Tab öffnen' : 'Open calendar in a new tab'
+                      }
+                      externalUrl={safeCalExternalUrl}
+                      privacyPath={privacyPath}
+                      privacyLinkLabel={isGerman ? 'Datenschutz' : 'Privacy Policy'}
+                      minHeightClass="min-h-[420px]"
+                    >
+                      <iframe
+                        src={safeCalEmbedUrl}
+                        title={
+                          isGerman
+                            ? `15-Minuten-Gespräch mit VELTOR: ${audit.companyName}`
+                            : `15-Minute Call with VELTOR: ${audit.companyName}`
+                        }
+                        loading="eager"
+                        referrerPolicy="no-referrer"
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                        width="100%"
+                        height="680"
+                        className="block h-[620px] w-full border-0 sm:h-[680px]"
+                      />
+                    </ExternalEmbedGate>
                   </div>
                 </div>
               </div>
@@ -459,9 +517,24 @@ export default function AuditPage({ slug }: AuditPageProps) {
               <span>{isGerman ? 'Datenschutz' : 'Privacy Policy'}</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
+            <button
+              type="button"
+              onClick={() => setCookieOpenCount((c) => c + 1)}
+              className="inline-flex min-h-[44px] items-center font-semibold text-chalk underline hover:text-brass"
+            >
+              {cookieBundle.footer.cookieSettings}
+            </button>
           </div>
         </div>
       </footer>
+
+      {cookieOpenCount > 0 && (
+        <CookieBanner
+          jurisdiction={cookieJurisdiction}
+          t={cookieBundle}
+          forceOpenCount={cookieOpenCount}
+        />
+      )}
     </div>
   );
 }

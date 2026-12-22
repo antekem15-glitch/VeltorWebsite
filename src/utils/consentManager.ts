@@ -89,7 +89,6 @@ export function getSavedConsent(): ConsentState | null {
       marketing: parsed.marketing,
       timestamp: typeof parsed.timestamp === 'string' ? parsed.timestamp : new Date().toISOString(),
       jurisdiction:
-        parsed.jurisdiction === 'uk' ||
         parsed.jurisdiction === 'ie' ||
         parsed.jurisdiction === 'us' ||
         parsed.jurisdiction === 'dach'
@@ -101,10 +100,66 @@ export function getSavedConsent(): ConsentState | null {
   }
 }
 
-function loadClarityAfterConsent(): void {
+function expireCookieAcrossDomains(name: string): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const host = window.location.hostname;
+  const parts = host.split('.').filter(Boolean);
+  const domains: Array<string | null> = [null, host];
+  if (parts.length >= 2) {
+    domains.push(`.${parts.slice(-2).join('.')}`);
+    domains.push(parts.slice(-2).join('.'));
+  }
+  for (const domain of domains) {
+    const domainAttr = domain ? `; domain=${domain}` : '';
+    document.cookie = `${name}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${domainAttr}`;
+    if (window.location.protocol === 'https:') {
+      document.cookie = `${name}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure${domainAttr}`;
+    }
+  }
+}
+
+function clearClarityClientArtifacts(): void {
   if (typeof window === 'undefined') return;
+
+  expireCookieAcrossDomains('_clck');
+  expireCookieAcrossDomains('_clsk');
+
+  try {
+    for (const key of Object.keys(window.sessionStorage)) {
+      if (key === '_cltk' || key.startsWith('_cl')) {
+        window.sessionStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith('_cl')) {
+        window.localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+
+  if (typeof document !== 'undefined') {
+    document.getElementById('veltor-clarity-tag')?.remove();
+    document.querySelectorAll('script[src*="clarity.ms"]').forEach((el) => el.remove());
+  }
+}
+
+function loadClarityAfterConsent(marketing: boolean): void {
+  if (typeof window === 'undefined') return;
+  const clarityConsentV2 = {
+    ad_Storage: marketing ? 'granted' : 'denied',
+    analytics_Storage: 'granted',
+  };
+
   if (clarityLoaded || document.getElementById('veltor-clarity-tag')) {
     clarityLoaded = true;
+    window.clarity?.('consentv2', clarityConsentV2);
     window.clarity?.('consent', true);
     return;
   }
@@ -121,12 +176,39 @@ function loadClarityAfterConsent(): void {
   script.async = true;
   script.src = `https://www.clarity.ms/tag/${CLARITY_PROJECT_ID}`;
   document.head.appendChild(script);
+  window.clarity?.('consentv2', clarityConsentV2);
   window.clarity?.('consent', true);
 }
 
-function revokeClarityIfLoaded(): void {
-  if (typeof window === 'undefined' || !clarityLoaded) return;
-  window.clarity?.('consent', false);
+/**
+ * Stops Clarity, deletes first-party cookies (_clck, _clsk) and sessionStorage (_cltk),
+ * and returns true if the Clarity runtime was already loaded in this document
+ * (requiring a clean reload to prevent cookieless /collect beacons).
+ */
+function revokeClarityIfLoaded(): boolean {
+  if (typeof window === 'undefined') return false;
+  const wasActive =
+    clarityLoaded ||
+    typeof window.clarity === 'function' ||
+    Boolean(document.getElementById('veltor-clarity-tag')) ||
+    Boolean(document.querySelector('script[src*="clarity.ms"]'));
+
+  if (wasActive) {
+    try {
+      window.clarity?.('consentv2', {
+        ad_Storage: 'denied',
+        analytics_Storage: 'denied',
+      });
+      window.clarity?.('consent', false);
+      window.clarity?.('stop');
+    } catch {
+      // Proceed with cleanup even if Clarity script has not finished initializing
+    }
+  }
+
+  clarityLoaded = false;
+  clearClarityClientArtifacts();
+  return wasActive;
 }
 
 async function syncServerConsentCookie(state: ConsentState): Promise<void> {
@@ -179,15 +261,22 @@ export function applyConsentChoice(
 
     pushConsentUpdate(choice);
 
+    let needsClarityHardReload = false;
     if (choice.analytics) {
-      loadClarityAfterConsent();
+      loadClarityAfterConsent(choice.marketing);
     } else {
-      revokeClarityIfLoaded();
+      needsClarityHardReload = revokeClarityIfLoaded();
       clearAbVariantCookie();
     }
 
     syncAttributionStorage(choice);
-    void syncServerConsentCookie(state);
+    void syncServerConsentCookie(state).finally(() => {
+      if (needsClarityHardReload) {
+        // Re-clear any synchronous Clarity storage writes right before evicting the runtime
+        clearClarityClientArtifacts();
+        window.location.reload();
+      }
+    });
   }
 
   return state;
@@ -201,7 +290,11 @@ export function hydrateSavedConsent(): ConsentState | null {
   pushConsentUpdate(saved);
 
   if (saved.analytics) {
-    loadClarityAfterConsent();
+    loadClarityAfterConsent(saved.marketing);
+  } else {
+    clearClarityClientArtifacts();
+    clearAbVariantCookie();
+    syncAttributionStorage(saved);
   }
   return saved;
 }

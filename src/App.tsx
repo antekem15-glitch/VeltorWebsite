@@ -48,7 +48,7 @@ function resolveLandingMode(pathname: string): LandingMode {
 
 function getLegalPageType(pathname: string): LegalPageType | null {
   if (pathname === '/impressum' || pathname === '/legal-notice') return 'imprint';
-  if (/^\/(datenschutz|privacy-policy|privacy)(?:\/(dach|uk|ie|us|at|de|ch|gb))?$/.test(pathname)) {
+  if (/^\/(datenschutz|privacy-policy|privacy)(?:\/(dach|ie|us|at|de))?$/.test(pathname)) {
     return 'privacy';
   }
   if (pathname === '/accessibility') return 'accessibility';
@@ -148,6 +148,23 @@ export default function App() {
   const legalPageType = getLegalPageType(pathname);
   const isThankYouPage = pathname === '/danke' || pathname === '/thank-you';
 
+  // Header CTA on legal pages: go back to the home funnel and scroll there once it is mounted.
+  const jumpToFunnelFromLegalPage = () => {
+    if (typeof window === 'undefined') return;
+    window.history.pushState(null, '', '/');
+    setPathname('/');
+    let tries = 0;
+    const attempt = () => {
+      const target = document.getElementById('funnel');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (tries++ < 20) {
+        window.setTimeout(attempt, 100);
+      }
+    };
+    window.setTimeout(attempt, 0);
+  };
+
   useEffect(() => {
     if (legalPageType || isThankYouPage || pathname.startsWith('/audit/')) return;
     document.documentElement.lang = activeJur.lang;
@@ -208,6 +225,8 @@ export default function App() {
           t={t}
           onChangeJurisdiction={handleSelectJurisdiction}
           mode={landingMode}
+          variant={activeVariant}
+          onJumpToFunnel={jumpToFunnelFromLegalPage}
         />
       </Suspense>
     );

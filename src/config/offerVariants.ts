@@ -1,21 +1,16 @@
-export type JurisdictionId = 'dach' | 'uk' | 'ie'| 'us';
+export type JurisdictionId = 'dach' | 'ie' | 'us';
 export type VariantId = 'A' | 'B';
 
-/**
- * Markets that are currently live. UK content is fully kept in the codebase but
- * intentionally disabled (no switcher entry, no auto-detection, no offer) until
- * it is re-enabled here. Re-enabling is a one-line change.
- */
+/** Markets that are live: Austria/Germany (dach), Ireland (ie), and United States (us). */
 export const ENABLED_JURISDICTIONS: readonly JurisdictionId[] = ['dach', 'ie', 'us'];
 
 export function isJurisdictionEnabled(id: JurisdictionId): boolean {
   return ENABLED_JURISDICTIONS.includes(id);
 }
 
-/** Coerce a detected/requested market to a live one (UK falls back to IE). */
+/** Coerce a requested market to an enabled one. */
 export function clampJurisdiction(id: JurisdictionId): JurisdictionId {
   if (isJurisdictionEnabled(id)) return id;
-  if (id === 'uk' && isJurisdictionEnabled('ie')) return 'ie';
   return ENABLED_JURISDICTIONS[0] ?? 'dach';
 }
 
@@ -43,10 +38,10 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     A: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
-      authoritySubline: 'Schnelle B2B-Websites & Anfrage-Prüfung | DACH, US & IE',
+      authoritySubline: 'Schnelle B2B-Websites & Anfrage-Prüfung | AT/DE, US & IE',
       heroTitle: 'Passende B2B-Anfragen in unter 60 Sekunden vorprüfen und direkt in Ihren Kalender leiten.',
       heroSubtitle:
-        'VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in DACH, USA und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
+        'VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in Österreich, Deutschland, den USA und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
       primaryCta: 'Kostenlosen Website-Check anfordern',
       primaryCtaBridge: '4 Klicks (ca. 45 Sek.) · Persönliche Einschätzung von Ante Katic innerhalb von 1 Werktag',
       secondaryCta: 'Pakete & Festpreise ansehen',
@@ -56,7 +51,7 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
     B: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
-      authoritySubline: 'Schnelle Landingpages & Anfrage-Filter | DACH',
+      authoritySubline: 'Schnelle Landingpages & Anfrage-Filter | AT & DE',
       heroTitle: 'Bezahlte Anfragen gehen verloren, wenn Ihre Website am Handy 4 Sekunden lädt oder erst morgen jemand antwortet.',
       heroSubtitle:
         'Wir ersetzen langsame Seiten und offene Freitext-Formulare durch eine schnelle Website (unter 1,5 s) mit automatischer Vorprüfung in unter 60 Sekunden. Einmaliges Festpreis-Projekt ab €4.900 ohne laufendes Agentur-Abo.',
@@ -65,34 +60,6 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       secondaryCta: 'Pakete & Festpreise ansehen',
       damagingAdmission:
         'Offen gesagt: Entwickelt für Betriebe mit bestehendem Angebot und eigenem Vertrieb. In einer frühen Ideenphase ohne laufende Anfragen rechnet sich das Setup noch nicht.',
-    },
-  },
-  uk: {
-    A: {
-      offerId: 'veltor_high_ticket_setup',
-      variantId: 'A',
-      authoritySubline: 'Fast B2B Websites & Enquiry Filtering | England & Wales',
-      heroTitle: 'Turn website visitors into qualified booked calls in under 60 seconds.',
-      heroSubtitle:
-        'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated enquiry filtering for UK B2B and local service firms. One-time fixed build from £4,500 with full code ownership.',
-      primaryCta: 'Get My Free Website Audit',
-      primaryCtaBridge: '4 quick clicks (45 sec) · Direct review from Ante Katic within 1 working day',
-      secondaryCta: 'See Packages & Prices',
-      damagingAdmission:
-        'Honest scope fit: built for established UK firms with active search, paid ads, or outreach enquiries. If you only need a simple brochure website, VELTOR is more than you need.',
-    },
-    B: {
-      offerId: 'veltor_high_ticket_setup',
-      variantId: 'B',
-      authoritySubline: 'Sub-1.5 s Landing Pages & Enquiry Filtering | UK',
-      heroTitle: 'Stop losing paid enquiries to a slow mobile site or a blank contact box.',
-      heroSubtitle:
-        'We replace slow pages and unstructured contact forms with a sub-1.5 s website that screens project scope, postcode, and timing in under 60 seconds. Fixed one-time build from £4,500 with UK GDPR and PECR built in.',
-      primaryCta: 'Request Website Audit & Call',
-      primaryCtaBridge: '4 clicks for tier and build window · Reply within 1 working day',
-      secondaryCta: 'See Packages & Prices',
-      damagingAdmission:
-        'Honest scope fit: designed for UK firms with an established offer and team capacity to handle qualified calls.',
     },
   },
   ie: {

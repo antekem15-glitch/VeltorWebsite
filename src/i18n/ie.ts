@@ -240,13 +240,13 @@ export const IE_CONTENT: ContentBundle = {
       {
         id: 'b2b',
         name: 'Industry, IT & Technical B2B Providers',
-        regionBadge: 'IE · US · DACH',
+        regionBadge: 'IE · US · AT/DE',
         outcome:
           'Technical buyers arrive at the first discovery call with a documented scope and budget range across your active markets.',
         mechanism:
-          'Switchable multi-market architecture (IE/US/DACH) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
+          'Switchable multi-market architecture (IE/US/AT-DE) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
         operationalTiming: 'Automated routing < 60 sec · Build window 21 - 28 working days',
-        complianceFocus: 'Strict separation of Ireland (DPC/S.I. 336/2011), US (CAN-SPAM) & DACH statutory frameworks',
+        complianceFocus: 'Strict separation of Ireland (DPC/S.I. 336/2011), US (CAN-SPAM) & AT/DE statutory frameworks',
         tierId: 'command',
         tierBadge: 'VELTOR Command (from €8,500)',
         ctaLabel: 'Audit my B2B lead pipeline',
@@ -308,9 +308,9 @@ export const IE_CONTENT: ContentBundle = {
         name: 'VELTOR Command',
         priceRange: '€8,500 - €10,000+',
         deliveryWindow: '21 - 28 working days',
-        bestFor: 'B2B firms selling across Ireland, US, and DACH that need multi-market compliance and CRM routing.',
+        bestFor: 'B2B firms selling across Ireland, US, and Austria/Germany (AT/DE) that need multi-market compliance and CRM routing.',
         deliverables: [
-          'Everything in Vector Engine plus switchable Ireland, US, and DACH market versions',
+          'Everything in Vector Engine plus switchable Ireland, US, and AT/DE market versions',
           'Separate currency (€/$), language, consent rules, and legal pages per region',
           'Direct CRM and automated email routing with one-click opt-out handling',
           'Custom video audit pages (/audit/company) for high-ticket B2B outreach',
@@ -352,7 +352,7 @@ export const IE_CONTENT: ContentBundle = {
       title: 'One-Time Website & Funnel Build',
       badge: 'Fixed-price project',
       description:
-        'Full design, clean custom code, automated enquiry screening, IE/US/DACH compliance setup, and launch on your own hosting.',
+        'Full design, clean custom code, automated enquiry screening, IE/US/AT-DE compliance setup, and launch on your own hosting.',
       points: [
         '100% code and lead data ownership on handover',
         'Zero mandatory monthly retainer after launch',
@@ -373,7 +373,7 @@ export const IE_CONTENT: ContentBundle = {
       note: 'Optional care details are shared only after we confirm your project scope on the call.',
     },
     highTicketNotice:
-      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for Ireland, US, and DACH. This is not formal legal advice.',
+      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for Ireland, US, and AT/DE. This is not formal legal advice.',
   },
   funnel: {
     heading: 'Get Your Free Website & Enquiry Audit',
@@ -413,7 +413,7 @@ export const IE_CONTENT: ContentBundle = {
       {
         id: 'command',
         label: '€8,500 - €10,000+ (VELTOR Command)',
-        scopeHint: 'Multi-market IE/US/DACH site + custom CRM & outreach video audit routes',
+        scopeHint: 'Multi-market IE/US/AT-DE site + custom CRM & outreach video audit routes',
       },
       {
         id: 'under',
@@ -494,7 +494,7 @@ export const IE_CONTENT: ContentBundle = {
     checklistHeading: 'Quick preparation for the 15-minute call',
     checklistItems: [
       'Have your current domain or active paid landing page URL ready.',
-      'Know your approximate monthly inquiry volume and primary jurisdictions (IE, US, DACH).',
+      'Know your approximate monthly inquiry volume and primary jurisdictions (IE, US, AT/DE).',
       'Confirm who handles incoming qualified leads internally.',
     ],
     calendarHeading: 'Book your 15-minute discovery call directly',
@@ -505,14 +505,23 @@ export const IE_CONTENT: ContentBundle = {
   },
   cookie: {
     title: 'Privacy & Cookie Preferences (EU GDPR & Irish ePrivacy)',
-    body: 'We use strictly necessary cookies to operate this site. Optional analytics and marketing scripts (such as Microsoft Clarity and conversion tracking) remain blocked until you opt in and are verified server-side via an HttpOnly cookie (S.I. No. 336/2011).',
+    body: 'We use strictly necessary storage to operate this site. Optional analytics (Microsoft Clarity) and marketing features (ad click IDs, conversion tracking) remain blocked by default until you opt in and are verified server-side via an HttpOnly cookie (S.I. No. 336/2011).',
     rejectAll: 'Reject All',
     acceptAll: 'Accept All',
-    manageLabel: 'Manage Cookie Preferences',
+    manageLabel: 'Manage Preferences',
+    savePreferences: 'Save Preferences',
+    essentialTitle: 'Strictly Necessary',
+    essentialDesc: 'Stores your consent choice (__Host-veltor_consent_v2, veltor_consent_v2), selected region, and form step progress after you start filling the form.',
+    alwaysActive: 'Always Active',
+    analyticsTitle: 'Analytics (Microsoft Clarity)',
+    analyticsDesc: 'Aggregated usability analytics, heatmaps, session replay (Clarity), A/B headline variant, and campaign source (UTM).',
+    marketingTitle: 'Marketing & Conversion',
+    marketingDesc: 'Ad click identifiers (gclid, fbclid, li_fat_id, msclkid) and server-side conversion measurement.',
+    privacyLinkLabel: 'Privacy Policy',
   },
   footer: {
     col1Title: 'VELTOR · Company Information (Ireland)',
-    col1Note: 'B2B web infrastructure, campaign funnels and AI lead automation across Ireland, US and DACH.',
+    col1Note: 'B2B web infrastructure, campaign funnels and AI lead automation across Ireland, US and AT/DE.',
     col2Title: 'Direct Access & Jurisdiction',
     col3Title: 'Legal & Compliance (opens in new tab)',
     directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',
@@ -560,7 +569,7 @@ export const IE_CONTENT: ContentBundle = {
   {
     heading: '1. Data Controller & Scope of Processing',
     lines: [
-      'This notice provides information under Articles 12, 13 and 14 of the EU GDPR (primary legal basis, as VELTOR is established in Vienna, Austria), the Irish Data Protection Act 2018 and, where applicable to UK data subjects, the UK GDPR. It explains how we process personal data when you visit this website, submit an audit inquiry, schedule a 15-minute call via Cal.com, receive direct B2B outreach, or manage cookie preferences.',
+      'This notice provides information under Articles 12, 13 and 14 of the EU GDPR (primary legal basis, as VELTOR is established in Vienna, Austria) and the Irish Data Protection Act 2018. It explains how we process personal data when you visit this website, submit an audit inquiry, schedule a 15-minute call via Cal.com, receive direct B2B outreach, or manage cookie preferences.',
       `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}`,
       `Telephone: ${OPERATOR.phoneDisplay} · E-Mail: ${OPERATOR.legalEmail} (Privacy & Business Contact)`,
       'Data Protection Officer: No DPO is appointed because the statutory thresholds under Art. 37 EU GDPR do not apply.',
@@ -573,8 +582,8 @@ export const IE_CONTENT: ContentBundle = {
       'Contact, Company & Inquiry Data: Full name, company name, work email, optional phone number, optional website URL, sector, typical project value, timeline, package/budget fit, and estimator selections.',
       'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
       'Contract & Billing Data (if engaged): Company name, billing address, VAT details, and payment records.',
-      'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
-      'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Where data is not collected directly from you, we provide this notice at the latest with our first communication (Art. 14(3)(b) GDPR).',
+      'Technical Security, Attribution & Consent Data: IP address (hashed for rate limiting), timestamps, browser/device metadata, the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2), and strictly necessary browser storage (veltor_consent_v2, selected region veltor_jurisdiction_v1, form progress veltor_funnel_draft_v1 only after input, and confirmation state veltor_last_submission_v1). Optional UTM/click-ID parameters are captured only after matching opt-in consent.',
+      'Data Sources (Art. 14(2)(f) GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Where data is not collected directly from you, we provide this notice at the latest with our first communication (Art. 14(3)(b) GDPR).',
       'Notice timing for indirectly collected data: We provide this notice at the latest with our first contact (Art. 14(3)(b) GDPR), and otherwise within one month of collection.',
     ],
   },
@@ -586,14 +595,14 @@ export const IE_CONTENT: ContentBundle = {
       `Right to Withdraw Consent: You may withdraw any consent independently at any time with future effect without affecting prior lawful processing, by emailing ${OPERATOR.legalEmail}, using the unsubscribe link, or via "Change or withdraw cookie consent" in the footer.`,
       'Legal Obligation (Art. 6(1)(c) GDPR): Statutory tax and accounting retention duties upon contracting (Austrian BAO § 132 / UGB § 212) and consent proof obligations (Art. 7(1) GDPR).',
       'Legitimate Interests (Art. 6(1)(f) GDPR): Secure, reliable operation of this website, spam/bot mitigation, rate limiting, duplicate-submission protection, and relevant B2B direct communication with corporate entities (with immediate opt-out). We have documented the purpose, necessity and balancing test in a Legitimate Interests Assessment (LIA, last reviewed December 2026); you can request information about the balancing test at info@veltorweb.com.',
-      'Suppression List (Art. 6(1)(c) and (f) EU GDPR and UK GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance; the retention period is set out below.',
+      'Suppression List (Art. 6(1)(c) and (f) EU GDPR): Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance; the retention period is set out below.',
       'B2B Outreach Basis (Irish ePrivacy Regulations S.I. No. 336/2011): For B2B outreach we use generic company mailboxes (e.g. info@, contact@, sales@) under the opt-out regime of Regulation 13(4). Where only a named individual address is available, we treat it as an individual subscriber and do not contact it without prior consent. Every message offers an immediate opt-out.',
     ],
   },
   {
     heading: '4. Processors, International Transfers & Retention',
     lines: [
-      'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (lead database, queue & rate limiting — Art. 28 DPA & SCCs), Cal.com Inc. (scheduling — EU-US DPF / SCCs), Microsoft Corporation (Microsoft Clarity, only after explicit opt-in — EU-US DPF / SCCs), and Resend Inc. (transactional email). Internal real-time operator alerts via Telegram FZ-LLC transmit only internal reference IDs without personal data (e.g. "New inquiry #1042"); no name, email, phone, IP address or message content is sent. No AVV or SCCs with Telegram are claimed; any personal data remains in our own systems. We never sell your data.',
+      'Processors: Vercel Inc. (hosting & serverless API, USA — EU-US Data Privacy Framework Art. 45 & SCCs Art. 46(2)(c)), Supabase Inc. / Upstash Inc. (lead database, queue & rate limiting — Art. 28 DPA & SCCs), Cal.com Inc. (scheduling, loaded only via active 2-click action — EU-US DPF / SCCs), Loom Inc. (optional audit video embeds, loaded only via active 2-click action — USA), Microsoft Corporation (Microsoft Clarity, only after explicit opt-in — EU-US DPF / SCCs), and Resend Inc. (transactional email). Internal real-time operator alerts via Telegram FZ-LLC transmit only internal reference IDs without personal data (e.g. "New inquiry #1042"); no name, email, phone, IP address or message content is sent. No AVV or SCCs with Telegram are claimed; any personal data remains in our own systems. We never sell your data.',
       'Retention: Security/rate-limit logs are kept briefly (10 minutes to max. 30 days); consent cookies up to 180 days; inquiry records without contract max. 12 months after concluding communication; unused B2B outreach contacts without reply or engagement are deleted within 6 months of first contact; statutory contract/accounting records for 7 years under Austrian law (§ 132 BAO / § 212 UGB). Suppression-list entries (email or hash, domain, timestamp) are retained solely to prevent re-contact and to meet statutory evidence obligations (Art. 6(1)(c) and (f) GDPR; Art. 21(3) GDPR). Retention lasts no longer than the suppression interest or the statutory evidence periods; the entry is then deleted.',
     ],
   },

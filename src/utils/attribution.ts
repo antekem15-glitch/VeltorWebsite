@@ -27,6 +27,9 @@ const STORAGE_KEY = 'veltor_attribution_v2';
 const CONSENT_STORAGE_KEY = 'veltor_consent_v2';
 
 let inMemoryAttribution: AttributionPayload | null = null;
+// Holds URL-level attribution in volatile RAM only while the visitor has not yet decided;
+// immediately purged on explicit rejection and never written to storage or sent without consent.
+let pendingRawAttribution: AttributionPayload | null = null;
 
 function readConsentFlags(): { analytics: boolean; marketing: boolean } {
   if (typeof window === 'undefined') return { analytics: false, marketing: false };
@@ -43,6 +46,15 @@ function readConsentFlags(): { analytics: boolean; marketing: boolean } {
   }
 }
 
+function hasSavedConsentChoice(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(CONSENT_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 function stripAdClickIds(payload: AttributionPayload): AttributionPayload {
   return {
     ...payload,
@@ -51,6 +63,40 @@ function stripAdClickIds(payload: AttributionPayload): AttributionPayload {
     li_fat_id: '',
     msclkid: '',
   };
+}
+
+function stripAllTracking(payload: AttributionPayload): AttributionPayload {
+  return {
+    ...payload,
+    utm_source: '',
+    utm_medium: '',
+    utm_campaign: '',
+    utm_content: '',
+    utm_term: '',
+    gclid: '',
+    fbclid: '',
+    li_fat_id: '',
+    msclkid: '',
+    referrer: '',
+    channel: payload.audit_slug || payload.landing_path.startsWith('/audit/') ? 'warm-outreach' : 'direct',
+  };
+}
+
+function applyConsentToAttribution(
+  payload: AttributionPayload,
+  consent: { analytics: boolean; marketing: boolean }
+): AttributionPayload {
+  if (!consent.analytics && !consent.marketing) {
+    return stripAllTracking(payload);
+  }
+  if (!consent.marketing) {
+    const stripped = stripAdClickIds(payload);
+    return {
+      ...stripped,
+      channel: classifyChannel(stripped),
+    };
+  }
+  return payload;
 }
 
 function classifyChannel(data: Omit<AttributionPayload, 'channel'>): TrafficChannel {
@@ -115,16 +161,20 @@ export function syncAttributionStorage(consent: { analytics: boolean; marketing:
   try {
     if (!consent.analytics && !consent.marketing) {
       window.sessionStorage.removeItem(STORAGE_KEY);
+      pendingRawAttribution = null;
       if (inMemoryAttribution) {
-        inMemoryAttribution = stripAdClickIds(inMemoryAttribution);
+        inMemoryAttribution = stripAllTracking(inMemoryAttribution);
       }
       return;
     }
 
-    if (inMemoryAttribution) {
-      const toPersist = consent.marketing
-        ? inMemoryAttribution
-        : stripAdClickIds(inMemoryAttribution);
+    const source = pendingRawAttribution || inMemoryAttribution;
+    if (source) {
+      const toPersist = applyConsentToAttribution(source, consent);
+      inMemoryAttribution = toPersist;
+      if (consent.marketing) {
+        pendingRawAttribution = null;
+      }
       window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(toPersist));
     }
   } catch {
@@ -138,6 +188,7 @@ export function captureAttribution(landingMode: LandingMode = 'CORPORATE_SITE'):
 
   try {
     const consent = readConsentFlags();
+    const decided = hasSavedConsentChoice();
     const canPersistStorage = consent.analytics || consent.marketing;
     const existingRaw = canPersistStorage ? window.sessionStorage.getItem(STORAGE_KEY) : null;
     const params = new URLSearchParams(window.location.search);
@@ -154,7 +205,7 @@ export function captureAttribution(landingMode: LandingMode = 'CORPORATE_SITE'):
 
     if (existingRaw && !hasIncomingParams) {
       const parsed = JSON.parse(existingRaw) as AttributionPayload;
-      const normalized = consent.marketing ? parsed : stripAdClickIds(parsed);
+      const normalized = applyConsentToAttribution(parsed, consent);
       const updated =
         normalized.landing_mode !== landingMode
           ? { ...normalized, landing_mode: landingMode }
@@ -166,34 +217,40 @@ export function captureAttribution(landingMode: LandingMode = 'CORPORATE_SITE'):
       return updated;
     }
 
-    const base = {
+    const rawBase = {
       utm_source: params.get('utm_source') || '',
       utm_medium: params.get('utm_medium') || '',
       utm_campaign: params.get('utm_campaign') || '',
       utm_content: params.get('utm_content') || '',
       utm_term: params.get('utm_term') || '',
       audit_slug: params.get('audit_slug') || pathAuditSlug || '',
-      gclid: consent.marketing ? params.get('gclid') || '' : '',
-      fbclid: consent.marketing ? params.get('fbclid') || '' : '',
-      li_fat_id: consent.marketing ? params.get('li_fat_id') || '' : '',
-      msclkid: consent.marketing ? params.get('msclkid') || '' : '',
+      gclid: params.get('gclid') || '',
+      fbclid: params.get('fbclid') || '',
+      li_fat_id: params.get('li_fat_id') || '',
+      msclkid: params.get('msclkid') || '',
       referrer: document.referrer || '',
       landing_path: pathname,
       landing_mode: landingMode,
     };
 
-    const payload: AttributionPayload = {
-      ...base,
-      channel: classifyChannel(base),
+    const rawPayload: AttributionPayload = {
+      ...rawBase,
+      channel: classifyChannel(rawBase),
     };
 
-    inMemoryAttribution = payload;
+    // Only keep raw URL parameters in volatile memory while no choice has been recorded yet.
+    pendingRawAttribution = decided ? null : rawPayload;
+
+    const effectivePayload = applyConsentToAttribution(rawPayload, consent);
+    inMemoryAttribution = effectivePayload;
 
     // Terminal-storage write strictly gated behind explicit opt-in consent
     if (canPersistStorage) {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(effectivePayload));
+    } else {
+      window.sessionStorage.removeItem(STORAGE_KEY);
     }
-    return payload;
+    return effectivePayload;
   } catch {
     return empty;
   }
@@ -203,14 +260,14 @@ export function getAttribution(): AttributionPayload {
   if (typeof window === 'undefined') return captureAttribution();
   const consent = readConsentFlags();
   if (inMemoryAttribution) {
-    return consent.marketing ? inMemoryAttribution : stripAdClickIds(inMemoryAttribution);
+    return applyConsentToAttribution(inMemoryAttribution, consent);
   }
   if (consent.analytics || consent.marketing) {
     try {
       const raw = window.sessionStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as AttributionPayload;
-        return consent.marketing ? parsed : stripAdClickIds(parsed);
+        return applyConsentToAttribution(parsed, consent);
       }
     } catch {
       // Fallback

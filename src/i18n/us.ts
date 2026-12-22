@@ -3,7 +3,7 @@ import { OPERATOR, type ContentBundle } from './shared';
 export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
   backToSite: 'Back to VELTOR',
   imprintTitle: 'Legal Notice & Business Information (United States / International)',
-  privacyTitle: 'Privacy Policy (EU GDPR as Primary Basis, UK GDPR where applicable, US B2B, CAN-SPAM & CCPA/CPRA)',
+  privacyTitle: 'Privacy Policy (EU GDPR as Primary Basis, US B2B, CAN-SPAM & CCPA/CPRA)',
   accessibilityTitle: 'Accessibility Statement (ADA / WCAG 2.2 AA)',
   imprintBlocks: [
     {
@@ -38,10 +38,10 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
     {
       heading: '1. Data Controller & Scope of This Notice',
       lines: [
-        'This privacy notice explains how we collect, use, store, and protect personal data when you visit this website, submit a website audit inquiry, book a 15-minute call via Cal.com, receive direct B2B outreach from us, or manage cookie preferences. It is provided under Articles 12, 13 and 14 of the EU GDPR (primary legal basis, as VELTOR is established in Vienna, Austria), the UK GDPR where applicable to UK data subjects, and applicable U.S. federal and state commercial rules.',
+        'This privacy notice explains how we collect, use, store, and protect personal data when you visit this website, submit a website audit inquiry, book a 15-minute call via Cal.com, receive direct B2B outreach from us, or manage cookie preferences. It is provided under Articles 12, 13 and 14 of the EU GDPR (primary legal basis, as VELTOR is established in Vienna, Austria) and applicable U.S. federal and state commercial rules.',
         `Data Controller: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}. There are no joint controllers for this website.`,
         `Telephone: ${OPERATOR.phoneDisplay} · E-Mail: ${OPERATOR.email} (Privacy & Business Contact)`,
-        'VELTOR is headquartered in Vienna, Austria, so processing is primarily subject to the EU General Data Protection Regulation (EU GDPR), alongside the UK GDPR where applicable and U.S. federal and state commercial rules (including the CAN-SPAM Act).',
+        'VELTOR is headquartered in Vienna, Austria, so processing is primarily subject to the EU General Data Protection Regulation (EU GDPR), alongside applicable U.S. federal and state commercial rules (including the CAN-SPAM Act).',
       ],
     },
     {
@@ -52,9 +52,9 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Scheduling Data (if you book via Cal.com): Name, email, selected slot, time zone, optional phone number, and meeting notes.',
         'Contract & Billing Data (if engaged): Company name, billing address, tax/VAT details, and payment records.',
         'B2B Outreach Data (from public business sources): Where we contact U.S. businesses directly about relevant B2B services, we obtain business contact details (company name, website, public role/name, and work email) from your company’s public website or business directories.',
-        'Technical Security, Attribution & Consent Data: Hashed IP address (used for rate limiting), timestamps, browser/device metadata, UTM/click parameters where present, and the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2).',
+        'Technical Security, Attribution & Consent Data: Hashed IP address (used for rate limiting), timestamps, browser/device metadata, the signed server-side HttpOnly consent cookie (__Host-veltor_consent_v2), and strictly necessary browser storage (veltor_consent_v2, selected region veltor_jurisdiction_v1, form progress veltor_funnel_draft_v1 only after input, and confirmation state veltor_last_submission_v1). Optional UTM/click-ID parameters are captured only after matching opt-in consent.',
         'No Sensitive or Children’s Data: We do not knowingly collect sensitive personal information, protected health information (PHI), or personal information from children under 13.',
-        'Data Sources (Art. 14(2)(f) GDPR / UK GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Where data is not collected directly from you, we provide this notice at the latest with our first communication (Art. 14(3)(b) GDPR).',
+        'Data Sources (Art. 14(2)(f) GDPR): We receive data directly from you (forms, emails, booking) and, for B2B outreach, from publicly available sources such as your company website, linked contact/imprint pages, and public business directories. Where data is not collected directly from you, we provide this notice at the latest with our first communication (Art. 14(3)(b) GDPR).',
       ],
     },
     {
@@ -63,8 +63,8 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Reviewing Inquiries & Proposals: Mandatory fields in the audit form are used to review your website, assess project fit, and prepare a fixed-price B2B proposal.',
         'Direct B2B Email Outreach (CAN-SPAM Act): Commercial outreach emails include accurate sender identification, non-deceptive subject lines, our valid physical postal address in Vienna, Austria, and a working opt-out mechanism. Opt-out requests are honored promptly and well within the 10-business-day CAN-SPAM window by placing the address on our global suppression list.',
         'Cookies & Optional Analytics: Optional analytics and conversion scripts (such as Microsoft Clarity) remain blocked by default until you opt in via the cookie banner, verified server-side via the signed HttpOnly cookie __Host-veltor_consent_v2.',
-        'Legal Bases (EU GDPR / UK GDPR): Art. 6(1)(b) for pre-contractual inquiries, Art. 6(1)(a) for optional follow-up emails and analytics, Art. 6(1)(c) for tax/accounting and suppression-list obligations, and Art. 6(1)(f) for website security and strictly relevant B2B outreach.',
-        'Suppression List: Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR and UK GDPR).',
+        'Legal Bases (EU GDPR): Art. 6(1)(b) for pre-contractual inquiries, Art. 6(1)(a) for optional follow-up emails and analytics, Art. 6(1)(c) for tax/accounting and suppression-list obligations, and Art. 6(1)(f) for website security and strictly relevant B2B outreach.',
+        'Suppression List: Opt-out email addresses (or their hash), domain and timestamp are retained on an internal suppression list solely to prevent re-contact and to evidence compliance (Art. 6(1)(c) and (f) EU GDPR).',
         'No Sale or Sharing for Third-Party Marketing: We never sell your personal information, rent it, or share it with third parties for their own cross-context behavioral advertising or marketing purposes.',
       ],
     },
@@ -74,7 +74,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Service Providers (we only disclose data to infrastructure vendors operating on our behalf or where required by law, such as court order or fraud prevention):',
         '• Vercel Inc. (USA — hosting & serverless API routes).',
         '• Supabase Inc. / Upstash Inc. (EU/USA — optional encrypted lead database & rate-limiting queues).',
-        '• Cal.com Inc. (USA — optional 15-minute call scheduling).',
+        '• Cal.com Inc. (USA — optional 15-minute call scheduling, loaded only after an explicit click) and Loom Inc. (USA — optional video walkthrough embeds, loaded only after an explicit click).',
         '• Resend Inc. (USA/EU — transactional email).',
         '• Microsoft Corporation (Microsoft Clarity — USA, EU-US DPF / SCCs, only after explicit opt-in).',
         '• Telegram FZ-LLC (internal real-time operator alerts): Only internal reference IDs without personal data (e.g. "New inquiry #1042") are transmitted; no name, email address, phone number, IP address or message content. No AVV or SCCs with Telegram are claimed; any personal data remains in our own systems.',
@@ -85,7 +85,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
     {
       heading: '5. Your Rights, External Links & Supervisory Authority',
       lines: [
-        `Your Rights (EU GDPR, UK GDPR where applicable, and U.S. law): You may request access to, correction of, or deletion of your personal information, or opt out of B2B outreach at any time by emailing ${OPERATOR.email} or replying "no" / "opt out" to any email.`,
+        `Your Rights (EU GDPR and U.S. law): You may request access to, correction of, or deletion of your personal information, or opt out of B2B outreach at any time by emailing ${OPERATOR.email} or replying "no" / "opt out" to any email.`,
         'California Residents (CCPA/CPRA): We have assessed that we do not meet the CCPA/CPRA statutory thresholds and we do not sell or share personal information for cross-context behavioral advertising. Requests to know, delete or correct personal information can still be sent to the contact above, and we will not discriminate against you for making a request.',
         'Links to Other Websites: This privacy notice applies only to this website. If you follow a link to an external website or service (such as Cal.com), please review that service’s own privacy notice.',
         'Lead Supervisory Authority (Austria / EU): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
@@ -362,13 +362,13 @@ export const US_CONTENT: ContentBundle = {
       {
         id: 'b2b',
         name: 'Industry, IT & Technical B2B Providers',
-        regionBadge: 'US · DACH · IE',
+        regionBadge: 'US · AT/DE · IE',
         outcome:
           'Technical buyers arrive at the first discovery call with a documented scope and budget range across your active markets.',
         mechanism:
-          'Switchable multi-market architecture (US/DACH/IE) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
+          'Switchable multi-market architecture (US/AT-DE/IE) + Queue-First CRM & Resend pipeline + UTM / Click-ID attribution',
         operationalTiming: 'Automated routing < 60 sec · Build window 21 - 28 business days',
-        complianceFocus: 'Strict separation of US, DACH, and IE consent/privacy rules per market version',
+        complianceFocus: 'Strict separation of US, AT/DE, and IE consent/privacy rules per market version',
         tierId: 'command',
         tierBadge: 'VELTOR Command (from $7,800)',
         ctaLabel: 'Audit my B2B lead pipeline',
@@ -430,9 +430,9 @@ export const US_CONTENT: ContentBundle = {
         name: 'VELTOR Command',
         priceRange: '$7,800 - $9,000+',
         deliveryWindow: '21 - 28 business days',
-        bestFor: 'B2B firms selling across the US, DACH, and Ireland that need multi-market compliance and CRM routing.',
+        bestFor: 'B2B firms selling across the US, Austria/Germany (AT/DE), and Ireland that need multi-market compliance and CRM routing.',
         deliverables: [
-          'Everything in Vector Engine plus switchable US, DACH, and IE market versions',
+          'Everything in Vector Engine plus switchable US, AT/DE, and IE market versions',
           'Separate currency ($/€), language, consent rules, and legal pages per region',
           'Direct CRM and automated email routing with one-click opt-out handling',
           'Custom video audit pages (/audit/company) for high-ticket B2B outreach',
@@ -495,7 +495,7 @@ export const US_CONTENT: ContentBundle = {
       note: 'Optional care details are shared only after we confirm your project scope on the call.',
     },
     highTicketNotice:
-      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for US, DACH, and IE markets. This is not formal legal advice.',
+      'Legal note: VELTOR builds the technical infrastructure, consent gating, and structured disclosure templates for US, AT/DE, and IE markets. This is not formal legal advice.',
   },
   funnel: {
     heading: 'Get Your Free Website & Inquiry Audit',
@@ -535,7 +535,7 @@ export const US_CONTENT: ContentBundle = {
       {
         id: 'command',
         label: '$7,800 - $9,000+ (VELTOR Command)',
-        scopeHint: 'Multi-market US/DACH/IE site + custom CRM & outreach video audit routes',
+        scopeHint: 'Multi-market US/AT-DE/IE site + custom CRM & outreach video audit routes',
       },
       {
         id: 'under',
@@ -616,7 +616,7 @@ export const US_CONTENT: ContentBundle = {
     checklistHeading: 'Quick preparation for the 15-minute call',
     checklistItems: [
       'Have your current domain or active paid landing page URL ready.',
-      'Know your approximate monthly inquiry volume and your primary markets (US, DACH, IE).',
+      'Know your approximate monthly inquiry volume and your primary markets (US, AT/DE, IE).',
       'Confirm who handles incoming qualified leads internally.',
     ],
     calendarHeading: 'Book your 15-minute discovery call directly',
@@ -627,14 +627,23 @@ export const US_CONTENT: ContentBundle = {
   },
   cookie: {
     title: 'Privacy & Cookie Preferences',
-    body: 'We use strictly necessary cookies to operate this site. Optional analytics and marketing scripts (such as Microsoft Clarity and conversion tracking) remain blocked until you opt in and are verified server-side via an HttpOnly cookie.',
+    body: 'We use strictly necessary storage to operate this site. Optional analytics (Microsoft Clarity) and marketing features (ad click IDs, conversion tracking) remain blocked by default until you opt in and are verified server-side via an HttpOnly cookie.',
     rejectAll: 'Reject All',
     acceptAll: 'Accept All',
-    manageLabel: 'Manage Cookie Preferences',
+    manageLabel: 'Manage Preferences',
+    savePreferences: 'Save Preferences',
+    essentialTitle: 'Strictly Necessary',
+    essentialDesc: 'Stores your consent choice (__Host-veltor_consent_v2, veltor_consent_v2), selected region, and form step progress after you start filling the form.',
+    alwaysActive: 'Always Active',
+    analyticsTitle: 'Analytics (Microsoft Clarity)',
+    analyticsDesc: 'Aggregated usability analytics, heatmaps, session replay (Clarity), A/B headline variant, and campaign source (UTM).',
+    marketingTitle: 'Marketing & Conversion',
+    marketingDesc: 'Ad click identifiers (gclid, fbclid, li_fat_id, msclkid) and server-side conversion measurement.',
+    privacyLinkLabel: 'Privacy Policy',
   },
   footer: {
     col1Title: 'VELTOR · Company Information (United States)',
-    col1Note: 'B2B web infrastructure, campaign funnels and lead automation for US, DACH, and IE firms.',
+    col1Note: 'B2B web infrastructure, campaign funnels and lead automation for US, AT/DE, and IE firms.',
     col2Title: 'Direct Access & Jurisdiction',
     col3Title: 'Legal & Compliance (opens in new tab)',
     directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',

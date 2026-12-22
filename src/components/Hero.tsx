@@ -253,7 +253,7 @@ export default function Hero({
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-body">
             Ob VELTOR Core für eine schnelle Unternehmenswebsite, Vector Engine mit eigener
-            Ads-Landingpage und Terminbuchung oder Command für mehrere Märkte in DACH, USA und Irland:
+            Ads-Landingpage und Terminbuchung oder Command für mehrere Märkte in AT/DE, den USA und Irland:
             Alle Pakete werden als Einmal-Setup ab €4.900 mit vollem Code-Eigentum übergeben. Ein
             monatliches Agentur-Abo ist nicht erforderlich; Wartung und Weiterentwicklung bleiben
             optional.

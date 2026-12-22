@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Calendar, CheckCircle2, ExternalLink, Mail, ShieldCheck } from 'lucide-react';
 import type { JurisdictionId } from '../config/offerVariants';
 import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LeadSubmissionResult } from '../utils/submissionStore';
+import CookieBanner from './CookieBanner';
+import ExternalEmbedGate from './ExternalEmbedGate';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
 import SkipLink from './SkipLink';
 
@@ -40,6 +42,8 @@ export default function ThankYouView({
   const ty = t.thankYou;
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const [cookieOpenCount, setCookieOpenCount] = useState(0);
+  const isGerman = jurisdiction === 'dach';
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -254,16 +258,39 @@ export default function ThankYouView({
                   </div>
 
                   <div className="w-full overflow-hidden bg-white">
-                    <iframe
-                      src={calEmbedUrl}
-                      title={ty.calendarHeading}
-                      loading="eager"
-                      referrerPolicy="no-referrer"
-                      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-                      width="100%"
-                      height="680"
-                      className="block h-[620px] w-full border-0 sm:h-[680px]"
-                    />
+                    <ExternalEmbedGate
+                      providerName="Cal.com, Inc."
+                      providerJurisdiction="USA"
+                      embedLabel={
+                        isGerman
+                          ? 'Externen Kalender von Cal.com laden'
+                          : 'Load external Cal.com calendar'
+                      }
+                      description={
+                        isGerman
+                          ? 'Zum Schutz Ihrer Privatsphäre wird der Terminkalender erst nach Ihrem Klick geladen. Dabei werden Verbindungsdaten (u. a. IP-Adresse) an Cal.com, Inc. (USA) übertragen und ggf. technisch erforderliche Drittanbieter-Cookies (z. B. Cloudflare __cf_bm) gesetzt.'
+                          : 'To protect your privacy, the booking calendar is loaded only after you click below. Loading it connects your browser to Cal.com, Inc. (USA), transmits your IP address, and may set third-party security cookies (such as Cloudflare __cf_bm).'
+                      }
+                      loadButtonLabel={
+                        isGerman ? 'Kalender jetzt laden (Cal.com)' : 'Load calendar now (Cal.com)'
+                      }
+                      openExternalLabel={ty.calendarCta}
+                      externalUrl={OPERATOR.calLink}
+                      privacyPath={`/privacy/${jurisdiction}`}
+                      privacyLinkLabel={activeJur.privacyLabel}
+                      minHeightClass="min-h-[420px]"
+                    >
+                      <iframe
+                        src={calEmbedUrl}
+                        title={ty.calendarHeading}
+                        loading="eager"
+                        referrerPolicy="no-referrer"
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                        width="100%"
+                        height="680"
+                        className="block h-[620px] w-full border-0 sm:h-[680px]"
+                      />
+                    </ExternalEmbedGate>
                   </div>
                 </div>
               </div>
@@ -287,7 +314,7 @@ export default function ThankYouView({
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
             <a
-              href={activeJur.privacyPath}
+              href={`/privacy/${jurisdiction}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-chalk underline hover:text-brass"
@@ -295,9 +322,24 @@ export default function ThankYouView({
               <span>{activeJur.privacyLabel}</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
+            <button
+              type="button"
+              onClick={() => setCookieOpenCount((c) => c + 1)}
+              className="inline-flex min-h-[44px] items-center font-semibold text-chalk underline hover:text-brass"
+            >
+              {t.footer.cookieSettings}
+            </button>
           </div>
         </div>
       </footer>
+
+      {cookieOpenCount > 0 && (
+        <CookieBanner
+          jurisdiction={jurisdiction}
+          t={t}
+          forceOpenCount={cookieOpenCount}
+        />
+      )}
     </div>
   );
 }

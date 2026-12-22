@@ -2,11 +2,9 @@ import { clampJurisdiction, type JurisdictionId } from '../config/offerVariants'
 
 export const REGION_STORAGE_KEY = 'veltor_jurisdiction_v1';
 
-const DACH_TIMEZONES = new Set([
+const AT_DE_TIMEZONES = new Set([
   'europe/vienna',
   'europe/berlin',
-  'europe/zurich',
-  'europe/vaduz',
 ]);
 
 /**
@@ -45,21 +43,18 @@ function _detectBrowserJurisdiction(
     if (lang === 'en-ie' || lang === 'ga' || lang.startsWith('ga-')) {
       return 'ie';
     }
-    if (lang === 'en-gb') {
-      return 'uk';
-    }
     if (lang === 'en-us') {
       return 'us';
     }
     if (lang === 'en' || lang.startsWith('en-')) {
       if (tz === 'europe/dublin') return 'ie';
-      return 'uk';
+      if (tz.startsWith('america/')) return 'us';
+      return 'ie';
     }
   }
 
   if (tz === 'europe/dublin') return 'ie';
-  if (tz === 'europe/london') return 'uk';
-  if (DACH_TIMEZONES.has(tz)) return 'dach';
+  if (AT_DE_TIMEZONES.has(tz)) return 'dach';
   if (tz.startsWith('america/')) return 'us';
 
   return 'dach';
@@ -76,46 +71,42 @@ export function detectBrowserJurisdiction(
 function _resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (typeof window === 'undefined') return 'dach';
   const pathRegion = pathname
-    .match(/^\/(?:datenschutz|privacy-policy|privacy)\/(dach|uk|ie|us|at|de|ch|gb)$/)?.[1];
+    .match(/^\/(?:datenschutz|privacy-policy|privacy)\/(dach|ie|us|at|de)$/)?.[1];
   if (pathRegion) {
-    if (pathRegion === 'dach' || pathRegion === 'at' || pathRegion === 'de' || pathRegion === 'ch') {
+    if (pathRegion === 'dach' || pathRegion === 'at' || pathRegion === 'de') {
       return 'dach';
     }
-    if (pathRegion === 'uk' || pathRegion === 'gb') return 'uk';
     if (pathRegion === 'ie') return 'ie';
     if (pathRegion === 'us') return 'us';
   }
   const params = new URLSearchParams(window.location.search);
   const qRegion = (params.get('region') || params.get('lang'))?.toLowerCase();
-  if (qRegion === 'dach' || qRegion === 'de' || qRegion === 'at' || qRegion === 'ch') {
+  if (qRegion === 'dach' || qRegion === 'de' || qRegion === 'at') {
     return 'dach';
-  }
-  if (qRegion === 'uk' || qRegion === 'gb' || qRegion === 'en-gb') {
-    return 'uk';
   }
   if (qRegion === 'ie' || qRegion === 'ireland' || qRegion === 'en-ie') {
     return 'ie';
   }
   if (qRegion === 'us' || qRegion === 'usa' || qRegion === 'en-us') {
-  return 'us';
-}
+    return 'us';
+  }
   if (pathname === '/impressum' || pathname === '/datenschutz' || pathname === '/danke') {
     return 'dach';
   }
- if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
+  if (pathname === '/legal-notice' || pathname === '/privacy-policy' || pathname === '/thank-you') {
     try {
       const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-      if (saved === 'uk' || saved === 'ie' || saved === 'us') return saved;
+      if (saved === 'ie' || saved === 'us') return saved;
     } catch {
       // Ignore storage failure
     }
     const detected = detectBrowserJurisdiction();
     if (detected === 'ie' || detected === 'us') return detected;
-    return detected;
+    return 'ie';
   }
   try {
     const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-    if (saved === 'dach' || saved === 'uk' || saved === 'ie' || saved === 'us') return saved;
+    if (saved === 'dach' || saved === 'ie' || saved === 'us') return saved;
   } catch {
     // Ignore storage failure
   }
@@ -127,19 +118,17 @@ export function resolveInitialJurisdiction(pathname: string): JurisdictionId {
   return clampJurisdiction(_resolveInitialJurisdiction(pathname));
 }
 
-/** Keep country privacy URLs on an enabled market (e.g. /privacy/uk -> /privacy/ie while UK is off). */
+/** Normalize country privacy URL aliases (e.g. /privacy/at or /privacy/de -> /privacy/dach). */
 export function normalizeJurisdictionPath(pathname: string): string {
-  const m = pathname.match(/^\/(datenschutz|privacy-policy|privacy)\/(dach|uk|ie|us|at|de|ch|gb)$/);
+  const m = pathname.match(/^\/(datenschutz|privacy-policy|privacy)\/(dach|ie|us|at|de)$/);
   if (!m) return pathname;
   const region = m[2];
   const mapped: JurisdictionId =
-    region === 'dach' || region === 'at' || region === 'de' || region === 'ch'
+    region === 'dach' || region === 'at' || region === 'de'
       ? 'dach'
-      : region === 'uk' || region === 'gb'
-        ? 'uk'
-        : region === 'ie'
-          ? 'ie'
-          : 'us';
+      : region === 'ie'
+        ? 'ie'
+        : 'us';
   const clamped = clampJurisdiction(mapped);
-  return clamped === mapped ? pathname : `/${m[1]}/${clamped}`;
+  return region === clamped ? pathname : `/${m[1]}/${clamped}`;
 }

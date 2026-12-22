@@ -47,22 +47,6 @@ const MIN_CAL_SECRET_LENGTH = 16;
 const TELEGRAM_BOT_TOKEN_PATTERN = /^\d{6,15}:[A-Za-z0-9_-]{20,80}$/;
 const TELEGRAM_CHAT_ID_PATTERN = /^-?\d{5,20}$/;
 
-const GENERIC_DOMAINS = new Set([
-  'gmail.com',
-  'googlemail.com',
-  'outlook.com',
-  'outlook.de',
-  'hotmail.com',
-  'live.com',
-  'yahoo.com',
-  'icloud.com',
-  'gmx.de',
-  'gmx.at',
-  'web.de',
-  'proton.me',
-  'protonmail.com',
-]);
-
 const EVENT_LABELS: Record<string, string> = {
   BOOKING_CREATED: '📅 NEUER CALL GEBUCHT (Cal.com)',
   BOOKING_RESCHEDULED: '🔁 CALL VERSCHOBEN (Cal.com)',
@@ -205,75 +189,37 @@ async function syncBookingStateToSupabase(
   }
 }
 
+/**
+ * Privacy-by-design Telegram alert: transmits ONLY booking status, event type,
+ * internal booking UID, and Vienna time slot (zero attendee name, email, phone,
+ * company, meeting link, or notes), matching the GDPR Art. 13/14 Privacy Policy.
+ */
 function formatCalTelegramMessage(triggerEvent: string, body: Record<string, unknown>): string {
   const heading = EVENT_LABELS[triggerEvent] || `📅 Cal.com Event: ${triggerEvent}`;
   if (triggerEvent === 'PING') {
-    return `${heading}\nDein Cal.com-Webhook auf Vercel ist aktiv und sendet Buchungen direkt hierher.`;
+    return `${heading}\nDein Cal.com-Webhook auf Vercel ist aktiv und sendet datensparsame Status-Meldungen hierher.`;
   }
 
   const payload = isPlainObject(body.payload) ? body.payload : {};
-  const attendees = Array.isArray(payload.attendees) ? payload.attendees : [];
-  const firstAttendee = isPlainObject(attendees[0]) ? attendees[0] : {};
-  const responses = isPlainObject(payload.responses) ? payload.responses : {};
-  const metadata = isPlainObject(payload.metadata) ? payload.metadata : {};
-
   const title = cleanText(payload.title || payload.eventTitle || payload.type, 160) || '15-Min Call';
   const startTime = cleanText(payload.startTime, 60);
   const endTime = cleanText(payload.endTime, 60);
   const rescheduleStartTime = cleanText(payload.rescheduleStartTime, 60);
-
-  const guestName =
-    cleanText(firstAttendee.name, 120) || extractResponseValue(responses, 'name') || '-';
-  const guestEmail =
-    cleanText(firstAttendee.email, 160) || extractResponseValue(responses, 'email') || '-';
-  const guestTz = cleanText(firstAttendee.timeZone, 60);
-  const guestPhone =
-    extractResponseValue(responses, 'attendeePhoneNumber') ||
-    extractResponseValue(responses, 'phone') ||
-    extractResponseValue(responses, 'smsReminderNumber');
-  const companyOrWebsite =
-    extractResponseValue(responses, 'company') ||
-    extractResponseValue(responses, 'website') ||
-    extractResponseValue(responses, 'domain');
-  const notes =
-    cleanText(payload.additionalNotes, 500) ||
-    extractResponseValue(responses, 'notes');
-  const cancelReason = cleanText(payload.cancellationReason, 300);
-  const rescheduleReason = cleanText(payload.rescheduleReason, 300);
-
-  const videoUrl =
-    cleanText(metadata.videoCallUrl, 240) ||
-    (cleanText(payload.location, 240).startsWith('https://') ? cleanText(payload.location, 240) : '');
+  const bookingUid = cleanText(payload.uid || payload.bookingId, 64);
 
   const lines: string[] = [
     heading,
     `Termin: ${formatViennaTimeRange(startTime, endTime)}`,
     `Event: ${title}`,
-    '',
-    `Gast: ${guestName}`,
-    `E-Mail: ${guestEmail}`,
   ];
 
-  if (guestPhone) lines.push(`Telefon: ${guestPhone}`);
-  if (companyOrWebsite) lines.push(`Firma/Website: ${companyOrWebsite}`);
-  if (guestTz) lines.push(`Zeitzone Gast: ${guestTz}`);
+  if (bookingUid) lines.push(`Buchungs-Ref: ${bookingUid}`);
   if (rescheduleStartTime && triggerEvent === 'BOOKING_RESCHEDULED') {
     lines.push(`Vorheriger Termin: ${formatViennaTimeRange(rescheduleStartTime, '')}`);
   }
-  if (rescheduleReason) lines.push(`Grund (Verschiebung): ${rescheduleReason}`);
-  if (cancelReason) lines.push(`Grund (Absage): ${cancelReason}`);
-  if (notes) lines.push('', `Notiz:\n${notes}`);
-  if (videoUrl) lines.push('', `Meeting-Link: ${videoUrl}`);
+  lines.push('', 'Datenschutz: Gast-Details ausschließlich in Cal.com / E-Mail prüfen.');
 
-  // Suggest /prep <domain> shortcut if attendee uses a business domain
-  if (guestEmail.includes('@') && triggerEvent !== 'BOOKING_CANCELLED') {
-    const emailDom = guestEmail.split('@')[1]?.trim().toLowerCase() || '';
-    if (emailDom && emailDom.includes('.') && !GENERIC_DOMAINS.has(emailDom)) {
-      lines.push('', `Call-Prep starten: /prep ${emailDom}`);
-    }
-  }
-
-  return lines.join('\n').slice(0, 3900);
+  return lines.join('\n').slice(0, 1000);
 }
 
 export async function handleCalWebhook({

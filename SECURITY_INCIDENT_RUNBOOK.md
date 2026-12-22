@@ -19,7 +19,7 @@
 ### Immediate Containment Checklist (First 60 Minutes)
 1. Assign Incident Commander (Ante Katic) and open a timestamped incident log (`T+0` = moment of awareness under GDPR Art. 33(1)).
 2. Preserve forensic evidence before mutating infrastructure: export Vercel logs, Supabase audit logs, Upstash queue snapshots, Resend event logs, and Make.com execution histories for the prior 30 days.
-3. Determine affected jurisdictions (`jurisdiction` column: `dach`, `uk`, `ie`), data categories (business contact details, optional phone, domain, attribution metadata), and whether special-category data (GDPR Art. 9) was inadvertently submitted.
+3. Determine affected jurisdictions (`jurisdiction` column: `dach` [AT/DE], `ie`, `us`), data categories (business contact details, optional phone, domain, attribution metadata), and whether special-category data (GDPR Art. 9) was inadvertently submitted.
 4. Isolate compromised credentials or webhooks immediately following Section 3 below.
 
 ---
@@ -28,33 +28,26 @@
 
 Where a personal data breach is not unlikely to result in a risk to the rights and freedoms of natural persons, notify the competent supervisory authority **without undue delay and no later than 72 hours** after becoming aware (phased reporting under Art. 33(4) is permitted if full details are not yet available).
 
-### Austria (Lead Establishment — DACH)
+### Austria (Lead Establishment — AT/DE)
 - **Authority:** Österreichische Datenschutzbehörde (**DSB**)
 - **Address / Contact:** Barichgasse 40–42, 1030 Wien, Österreich · `dsb@dsb.gv.at` · https://www.dsb.gv.at
 - **Legal Basis:** EU GDPR Art. 33 & Austrian DSG
 - **Path:** Submit via the official DSB Data Breach Notification form (Meldung einer Verletzung des Schutzes personenbezogener Daten). As VELTOR's main EU establishment is in Vienna, the DSB acts as Lead Supervisory Authority for cross-border EU processing under the One-Stop-Shop mechanism (Art. 56 GDPR) unless local-only impact applies.
 
-### Germany (DACH — Private vs. Federal Split)
+### Germany (AT/DE — Private vs. Federal Split)
 - **Private-Sector Entities (B2B clients / non-federal controllers):** Competent state data protection authority (**Landesdatenschutzbeauftragte / Aufsichtsbehörde des jeweiligen Bundeslandes**, e.g. BayLDA in Bavaria, LfDI Baden-Württemberg, BlnBDI in Berlin, LDI NRW, HmbBfDI in Hamburg, etc.) according to the affected controller's registered seat — directory at https://www.bfdi.bund.de/DE/Service/Anschriften/Laender/Laender-node.html.
 - **Federal Public Bodies & Telecommunications/Postal Providers:** Der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit (**BfDI**), Graurheindorfer Str. 153, 53117 Bonn · `poststelle@bfdi.bund.de` · https://www.bfdi.bund.de.
 - **Legal Basis:** EU GDPR Art. 33 & DE BDSG.
-
-### Switzerland (DACH — Non-EU)
-- **Authority:** Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (**EDÖB**)
-- **Address / Contact:** Feldeggweg 1, 3003 Bern, Schweiz · https://www.edoeb.admin.ch (online data breach portal)
-- **Legal Basis:** Art. 24 Swiss Federal Act on Data Protection (revDSG / FADP) — notify **as promptly as possible** ("so rasch als möglich") when a breach is likely to result in a **high risk** to the personality or fundamental rights of affected Swiss data subjects.
-
-### United Kingdom (England & Wales)
-- **Authority:** Information Commissioner's Office (**ICO**)
-- **Address / Contact:** Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF · https://ico.org.uk/for-organisations/report-a-breach/ · Helpline: +44 303 123 1113
-- **Legal Basis:** UK GDPR Art. 33 & Data Protection Act 2018 (72-hour deadline; UK is outside the EU One-Stop-Shop, so ICO must be notified separately whenever UK data subjects are affected).
 
 ### Republic of Ireland
 - **Authority:** Data Protection Commission (**DPC**)
 - **Address / Contact:** 21 Fitzwilliam Square South, Dublin 2, D02 RD28, Ireland · https://forms.dataprotection.ie/report-a-breach-of-personal-data
 - **Legal Basis:** EU GDPR Art. 33 & Irish Data Protection Act 2018 (72-hour deadline; coordinate via Lead Supervisory Authority DSB for cross-border EU processing, or notify DPC directly where Irish local controller/processor obligations apply).
 
-### Individual Notification Criteria (GDPR Art. 34 / UK GDPR Art. 34)
+### United States
+- **Authorities:** Federal Trade Commission (**FTC**) and applicable state attorneys general / privacy regulators where state breach-notification statutes are triggered.
+
+### Individual Notification Criteria (GDPR Art. 34)
 Notify affected individuals **without undue delay** in plain, clear language when the breach is likely to result in a **high risk** to their rights and freedoms (for example: exposed credentials, financial/billing data, identity-theft risk, sensitive clinic/legal inquiry context, or targeted spear-phishing risk using exposed lead details).
 - **Required contents (Art. 34(2)):** Nature of the breach, contact point (`ante.katic@veltorweb.com`), likely consequences, and concrete measures taken or proposed to mitigate adverse effects.
 - **Exemptions (Art. 34(3)):** Individual notification is not required if (a) strong encryption/pseudonymization rendered the compromised data unintelligible to unauthorized parties, (b) subsequent containment eliminated the likelihood of high risk, or (c) individual notice would involve disproportionate effort (in which case a public communication is required).

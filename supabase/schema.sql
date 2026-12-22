@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS public.veltor_leads (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   reference_id TEXT NOT NULL UNIQUE CHECK (char_length(reference_id) <= 40),
   idempotency_key TEXT UNIQUE CHECK (idempotency_key IS NULL OR idempotency_key ~ '^[A-Za-z0-9_-]{16,100}$'),
-  jurisdiction TEXT NOT NULL CHECK (jurisdiction IN ('dach', 'uk', 'ie', 'us')),
+  jurisdiction TEXT NOT NULL CHECK (jurisdiction IN ('dach', 'ie', 'us')),
   offer_id TEXT NOT NULL CHECK (char_length(offer_id) <= 80),
   variant_id TEXT NOT NULL DEFAULT 'A' CHECK (variant_id IN ('A', 'B')),
   routing_queue TEXT NOT NULL CHECK (char_length(routing_queue) <= 60),

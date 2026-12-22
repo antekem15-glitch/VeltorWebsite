@@ -8,8 +8,8 @@ export interface JurisdictionMeta {
   code: string;
   label: string;
   lang: string;
-  currency: 'EUR' | 'GBP'| 'USD';
-  symbol: '€' | '£'| '$';
+  currency: 'EUR' | 'USD';
+  symbol: '€' | '$';
   legalNoticePath: '/impressum' | '/legal-notice';
   privacyPath: '/datenschutz' | '/privacy-policy';
   legalNoticeLabel: string;
@@ -21,8 +21,8 @@ export interface JurisdictionMeta {
 export const JURISDICTIONS: JurisdictionMeta[] = [
   {
     id: 'dach',
-    code: 'DE · DACH',
-    label: 'Österreich · Deutschland · Schweiz',
+    code: 'AT / DE',
+    label: 'Österreich · Deutschland',
     lang: 'de-AT',
     currency: 'EUR',
     symbol: '€',
@@ -32,20 +32,6 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
     privacyLabel: 'Datenschutz',
     accessibilityLabel: 'Barrierefreiheit',
     authorityName: 'Österreichische Datenschutzbehörde (DSB)',
-  },
-  {
-    id: 'uk',
-    code: 'EN · UK',
-    label: 'United Kingdom (England & Wales)',
-    lang: 'en-GB',
-    currency: 'GBP',
-    symbol: '£',
-    legalNoticePath: '/legal-notice',
-    privacyPath: '/privacy-policy',
-    legalNoticeLabel: 'Legal Notice',
-    privacyLabel: 'Privacy Policy',
-    accessibilityLabel: 'Accessibility',
-    authorityName: 'Information Commissioner’s Office (ICO)',
   },
   {
     id: 'ie',
@@ -77,7 +63,7 @@ export const JURISDICTIONS: JurisdictionMeta[] = [
 },
 ];
 
-/** Jurisdictions currently shown in switchers. Disabled markets stay in JURISDICTIONS for later. */
+/** Jurisdictions currently shown in switchers (AT/DE, IE, US). */
 export const ACTIVE_JURISDICTIONS: JurisdictionMeta[] = JURISDICTIONS.filter((j) =>
   ENABLED_JURISDICTIONS.includes(j.id)
 );
@@ -330,6 +316,15 @@ export interface ContentBundle {
     rejectAll: string;
     acceptAll: string;
     manageLabel: string;
+    savePreferences: string;
+    essentialTitle: string;
+    essentialDesc: string;
+    alwaysActive: string;
+    analyticsTitle: string;
+    analyticsDesc: string;
+    marketingTitle: string;
+    marketingDesc: string;
+    privacyLinkLabel: string;
   };
   footer: {
     col1Title: string;

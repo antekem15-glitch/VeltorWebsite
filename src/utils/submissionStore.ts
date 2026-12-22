@@ -45,7 +45,6 @@ export function readLastSubmission(): LeadSubmissionResult | null {
       channel,
       jurisdiction:
         parsed.jurisdiction === 'dach' ||
-        parsed.jurisdiction === 'uk' ||
         parsed.jurisdiction === 'ie' ||
         parsed.jurisdiction === 'us'
           ? clampJurisdiction(parsed.jurisdiction)

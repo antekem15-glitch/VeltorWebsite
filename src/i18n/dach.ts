@@ -1,7 +1,7 @@
 import { OPERATOR, type ContentBundle } from './shared';
 
 export const DACH_CONTENT: ContentBundle = {
-  metaTitle: 'VELTOR | Schnelle B2B-Websites, Landingpages & automatische Anfrage-Prüfung (DACH)',
+  metaTitle: 'VELTOR | Schnelle B2B-Websites, Landingpages & automatische Anfrage-Prüfung (AT / DE)',
   metaDescription:
     'Schnelle B2B-Websites (unter 1,5 s), Landingpages für Google & Meta Ads und Anfrage-Automatik in unter 60 Sek. ab €4.900.',
   skipToContent: 'Direkt zum Inhalt springen',
@@ -90,7 +90,7 @@ export const DACH_CONTENT: ContentBundle = {
         detail: 'Optionale Analyse-Tags bleiben bis zur aktiven Zustimmung technisch blockiert.',
       },
     ],
-    registryBlockTitle: 'Verifizierte Betreiberangaben (DACH)',
+    registryBlockTitle: 'Verifizierte Betreiberangaben (AT / DE)',
     registryRows: [
       { label: 'Unternehmen / Inhaber', value: `${OPERATOR.brand} | ${OPERATOR.owner} (Einzelunternehmen)` },
       { label: 'Ladungsfähige Anschrift', value: `${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}` },
@@ -166,7 +166,7 @@ export const DACH_CONTENT: ContentBundle = {
           modules: [
             'High-Speed Corporate-Website (< 1,5 s LCP) + isolierte Ad-Route (/apply)',
             sectorModule,
-            'UTM-/Click-ID-Attribution + DACH-Rechts- & Consent-Architektur',
+            'UTM-/Click-ID-Attribution + AT/DE-Rechts- & Consent-Architektur',
           ],
           summaryNote: 'Filtert unpassende Rückfragen vorab aus dem Postfach und leitet qualifizierte Kontakte direkt in Ihren Kalender.',
         };
@@ -198,13 +198,13 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'medical',
         name: 'Privatkliniken & Privatpraxen',
-        regionBadge: 'DE · AT · CH',
+        regionBadge: 'AT · DE',
         outcome:
           'Patienten prüfen Leistungsumfang und Terminwunsch diskret vorab. Ihr Empfang verliert keine Zeit mehr an unpassende Telefonate.',
         mechanism:
           '4-Schritt-Termin-Triage + automatische Vorbereitungs-Checkliste + Queue-First Lead-Speicherung',
         operationalTiming: 'Eingangsbestätigung & Checkliste < 60 Sek. · Umsetzung 14 - 21 Werktage',
-        complianceFocus: 'DSGVO Art. 6/9, HWG (DE), ÄrzteG/ÄsthOpG (AT), MedBG (CH), WCAG 2.2 AA',
+        complianceFocus: 'DSGVO Art. 6/9, HWG (DE), ÄrzteG/ÄsthOpG (AT), WCAG 2.2 AA',
         tierId: 'engine',
         tierBadge: 'VELTOR Vector Engine (ab €6.500)',
         ctaLabel: 'Klinik-Funnel im Audit prüfen',
@@ -212,13 +212,13 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'legal',
         name: 'Kanzleien & Steuerberatung',
-        regionBadge: 'DE · AT · CH',
+        regionBadge: 'AT · DE',
         outcome:
           'Rechtsgebiet, Streitwert und Dringlichkeit werden vor dem Erstgespräch gefiltert, sodass Partnerstunden nur in passende Mandate fließen.',
         mechanism:
           'Mandats- & Budget-Triage + Priority-Routing für passende Mandate + dokumentierte Einwilligung',
         operationalTiming: 'Vorqualifizierung & Partner-Alert < 60 Sek. · Umsetzung 14 - 21 Werktage',
-        complianceFocus: '§ 5 DDG (DE), § 5 ECG (AT), Art. 3 UWG (CH), Kammerangaben, Einwilligungs-Trennung',
+        complianceFocus: '§ 5 DDG (DE), § 5 ECG (AT), Kammerangaben, Einwilligungs-Trennung',
         tierId: 'engine',
         tierBadge: 'VELTOR Vector Engine (ab €6.500)',
         ctaLabel: 'Mandats-Triage im Audit prüfen',
@@ -226,13 +226,13 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'trades',
         name: 'Bau, Energie & Gebäudetechnik',
-        regionBadge: 'DE · AT · CH',
+        regionBadge: 'AT · DE',
         outcome:
           'Dach-, Objekt- und Förder-Eignung für PV, Wärmepumpen und Sanierung stehen vor dem ersten Rückruf fest. Unwirtschaftliche Vor-Ort-Termine entfallen.',
         mechanism:
           'Klick-Estimator + isolierte Ad-Landingpage (/apply) für Google & Meta Ads + Queue-First (kein Lead-Verlust bei CRM-Timeout)',
         operationalTiming: 'Bestätigung & Übergabe < 60 Sek. · Umsetzung 14 - 21 Werktage',
-        complianceFocus: 'PAngV (DE), PrAG (AT), PBV (CH), UWG, DSGVO Art. 6, WCAG 2.2 AA',
+        complianceFocus: 'PAngV (DE), PrAG (AT), UWG, DSGVO Art. 6, WCAG 2.2 AA',
         tierId: 'engine',
         tierBadge: 'VELTOR Vector Engine (ab €6.500)',
         ctaLabel: 'Bau- & Energie-Funnel im Audit prüfen',
@@ -240,13 +240,13 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'b2b',
         name: 'Industrie, IT & technische B2B-Dienstleister',
-        regionBadge: 'DACH · US · IE',
+        regionBadge: 'AT/DE · US · IE',
         outcome:
           'Einkäufer und Geschäftsführer starten den ersten Termin mit einem strukturierten Projekt-Briefing für ihre Zielmärkte.',
         mechanism:
-          'Umschaltbare Multi-Markt-Struktur (DACH/US/IE) + Queue-First CRM-/E-Mail-Pipeline + UTM-/Click-ID-Attribution',
+          'Umschaltbare Multi-Markt-Struktur (AT/DE, US, IE) + Queue-First CRM-/E-Mail-Pipeline + UTM-/Click-ID-Attribution',
         operationalTiming: 'Automatisches Routing < 60 Sek. · Umsetzung 21 - 28 Werktage',
-        complianceFocus: 'Strikte Trennung von DACH (DSGVO/TKG/TDDDG), USA (CAN-SPAM) & Irland (DPC/S.I. 336/2011)',
+        complianceFocus: 'Strikte Trennung von AT/DE (DSGVO/TKG/TDDDG), USA (CAN-SPAM) & Irland (DPC/S.I. 336/2011)',
         tierId: 'command',
         tierBadge: 'VELTOR Command (ab €8.500)',
         ctaLabel: 'B2B-Pipeline im Audit prüfen',
@@ -308,9 +308,9 @@ export const DACH_CONTENT: ContentBundle = {
         name: 'VELTOR Command',
         priceRange: '€8.500 - €10.000+',
         deliveryWindow: '21 - 28 Werktage',
-        bestFor: 'Für B2B-Betriebe mit mehreren Zielmärkten (DACH, USA, Irland) und eigener CRM-Anbindung.',
+        bestFor: 'Für B2B-Betriebe mit mehreren Zielmärkten (Österreich/Deutschland, USA, Irland) und eigener CRM-Anbindung.',
         deliverables: [
-          'Alles aus Vector Engine plus umschaltbare Markt-Versionen für DACH, USA und Irland',
+          'Alles aus Vector Engine plus umschaltbare Markt-Versionen für AT/DE, USA und Irland',
           'Getrennte Sprache, Währung (€/$), Consent-Regeln und Rechtstexte je Land',
           'Direkte CRM- und E-Mail-Automation inklusive sauberem 1-Klick-Opt-Out',
           'Persönliche Video-Audit-Seiten (/audit/firma) für direkten B2B-Vertrieb',
@@ -352,7 +352,7 @@ export const DACH_CONTENT: ContentBundle = {
       title: 'Einmaliges Website- & Funnel-Projekt',
       badge: 'Festpreis-Projektvertrag',
       description:
-        'Komplette Gestaltung, sauberer Custom-Code, automatische Anfrage-Vorprüfung, DACH/US/IE-Datenschutz-Setup und Launch auf Ihrem Hosting.',
+        'Komplette Gestaltung, sauberer Custom-Code, automatische Anfrage-Vorprüfung, AT/DE-, US- & IE-Datenschutz-Setup und Launch auf Ihrem Hosting.',
       points: [
         '100 % Code- und Daten-Eigentum bei Übergabe',
         'Kein verpflichtendes monatliches Agentur-Abo nach Go-Live',
@@ -373,7 +373,7 @@ export const DACH_CONTENT: ContentBundle = {
       note: 'Konditionen für die optionale Wartung besprechen wir erst, wenn der Projektumfang im Erstgespräch feststeht.',
     },
     highTicketNotice:
-      'Rechtlicher Hinweis: VELTOR liefert die technische Umsetzung, Consent-Steuerung und vorstrukturierte Rechtstext-Vorlagen für DACH, USA und Irland. Dies ersetzt keine individuelle Rechtsberatung.',
+      'Rechtlicher Hinweis: VELTOR liefert die technische Umsetzung, Consent-Steuerung und vorstrukturierte Rechtstext-Vorlagen für Österreich/Deutschland, USA und Irland. Dies ersetzt keine individuelle Rechtsberatung.',
   },
   funnel: {
     heading: 'Kostenlosen Website-Check & 15-Min-Termin anfragen',
@@ -413,7 +413,7 @@ export const DACH_CONTENT: ContentBundle = {
       {
         id: 'command',
         label: '€8.500 - €10.000+ (VELTOR Command)',
-        scopeHint: 'Multi-Markt DACH/US/IE + individuelle CRM-Anbindung & Video-Audit-Routen',
+        scopeHint: 'Multi-Markt AT/DE, US & IE + individuelle CRM-Anbindung & Video-Audit-Routen',
       },
       {
         id: 'under',
@@ -494,7 +494,7 @@ export const DACH_CONTENT: ContentBundle = {
     checklistHeading: 'Kurze Vorbereitung für das 15-Minuten-Gespräch',
     checklistItems: [
       'Aktuelle Domain oder bestehende Kampagnen-Landingpage bereithalten.',
-      'Ungefähre monatliche Anfragezahl und primäre Zielmärkte (DACH, USA, Irland) kennen.',
+      'Ungefähre monatliche Anfragezahl und primäre Zielmärkte (AT/DE, USA, Irland) kennen.',
       'Entscheiden, wer eingehende qualifizierte Leads im Team übernimmt.',
     ],
     calendarHeading: 'Direkt 15-Minuten-Erstgespräch reservieren',
@@ -505,14 +505,23 @@ export const DACH_CONTENT: ContentBundle = {
   },
   cookie: {
     title: 'Datenschutz & Cookie-Einstellungen',
-    body: 'Wir nutzen technisch notwendige Cookies für die Funktion der Website. Optionale Analyse- und Marketing-Skripte (z. B. Microsoft Clarity, Conversion-Messung) werden erst nach Ihrer ausdrücklichen Einwilligung geladen und serverseitig über ein HttpOnly-Cookie validiert (§ 165 Abs. 3 TKG 2021, § 25 TDDDG, DSGVO).',
+    body: 'Wir nutzen technisch notwendige Speicherungen für den Betrieb der Website. Optionale Analyse- (Microsoft Clarity) und Marketing-Funktionen (Click-IDs, Conversion-Messung) bleiben standardmäßig blockiert und werden erst nach Ihrer Einwilligung aktiviert sowie serverseitig über ein HttpOnly-Cookie geprüft (§ 165 Abs. 3 TKG 2021, § 25 TDDDG, DSGVO).',
     rejectAll: 'Nur Notwendige',
     acceptAll: 'Alle akzeptieren',
-    manageLabel: 'Cookie-Einstellungen ändern',
+    manageLabel: 'Einstellungen',
+    savePreferences: 'Auswahl speichern',
+    essentialTitle: 'Technisch notwendig',
+    essentialDesc: 'Speichert Ihre Cookie-Entscheidung (__Host-veltor_consent_v2, veltor_consent_v2), gewählte Region sowie Formular-Fortschritt nach Eingabe.',
+    alwaysActive: 'Immer aktiv',
+    analyticsTitle: 'Analyse (Microsoft Clarity)',
+    analyticsDesc: 'Aggregierte Nutzungsanalyse, Heatmaps, Session-Auswertung (Clarity) sowie A/B-Test-Zuordnung und Kampagnen-Quelle (UTM).',
+    marketingTitle: 'Marketing & Conversion',
+    marketingDesc: 'Verarbeitung von Werbe-Klick-IDs (gclid, fbclid, li_fat_id, msclkid) und serverseitige Conversion-Zuordnung.',
+    privacyLinkLabel: 'Datenschutzerklärung',
   },
   footer: {
-    col1Title: 'VELTOR · Betreiber (DACH)',
-    col1Note: 'Schlüsselfertige B2B Web-Infrastruktur & KI-Lead-Automation für DACH, USA und Irland.',
+    col1Title: 'VELTOR · Betreiber (AT / DE)',
+    col1Note: 'Schlüsselfertige B2B Web-Infrastruktur & KI-Lead-Automation für Österreich, Deutschland, USA und Irland.',
     col2Title: 'Direkt-Einstiege & Marktwahl',
     col3Title: 'Rechtliches (öffnet in neuem Tab)',
     directAdRouteLabel: 'Isolierter Kampagnen-Funnel (/apply)',
@@ -588,7 +597,7 @@ export const DACH_CONTENT: ContentBundle = {
       {
         heading: '1. Bezeichnung der Verarbeitungstätigkeit & Verantwortlicher',
         lines: [
-          'Im Rahmen unserer unternehmerischen Tätigkeit verarbeiten wir personenbezogene Daten. Nachfolgend informieren wir Sie gemäß Art. 12, 13 und 14 der EU-Datenschutz-Grundverordnung (EU-DSGVO) – als primärer Rechtsgrundlage, da unser Unternehmenssitz in Wien liegt – sowie ergänzend nach UK GDPR und Data Protection Act 2018, soweit Sie sich im Vereinigten Königreich befinden, darüber, welche Daten wir zu welchen Zwecken und auf welcher Rechtsgrundlage verarbeiten.',
+          'Im Rahmen unserer unternehmerischen Tätigkeit verarbeiten wir personenbezogene Daten. Nachfolgend informieren wir Sie gemäß Art. 12, 13 und 14 der EU-Datenschutz-Grundverordnung (EU-DSGVO) – als primärer Rechtsgrundlage, da unser Unternehmenssitz in Wien liegt – darüber, welche Daten wir zu welchen Zwecken und auf welcher Rechtsgrundlage verarbeiten.',
           'Verarbeitungstätigkeit: Betrieb dieser Website und der Kampagnen-Route (/apply), technische Absicherung und Missbrauchsschutz, Bearbeitung von Audit- und Projektanfragen, Terminbuchung über Cal.com, freiwillige E-Mail-Follow-ups sowie optionales Cookie-/Consent-Management.',
           `Verantwortlicher: ${OPERATOR.owner} (${OPERATOR.brand}), ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`,
           `Telefon: ${OPERATOR.phoneDisplay} · E-Mail (Datenschutz & Rechtliches): ${OPERATOR.legalEmail} · Geschäftsanfragen: ${OPERATOR.email}`,
@@ -600,8 +609,7 @@ export const DACH_CONTENT: ContentBundle = {
         lines: [
           'Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at (federführende Aufsichtsbehörde unseres EU-Hauptsitzes).',
           'Deutschland: Für Betroffene ist ergänzend die jeweils örtlich zuständige Landesdatenschutzbehörde zuständig.',
-          'Schweiz: Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB), www.edoeb.admin.ch.',
-          'Vereinigtes Königreich: Information Commissioner’s Office (ICO), www.ico.org.uk. Irland: Data Protection Commission (DPC), www.dataprotection.ie.',
+          'Irland: Data Protection Commission (DPC), www.dataprotection.ie.',
         ],
       },
       {
@@ -611,21 +619,21 @@ export const DACH_CONTENT: ContentBundle = {
           'Kontakt-, Unternehmens- & Anfragedaten: Vor- und Nachname, Unternehmen, geschäftliche E-Mail-Adresse, optionale Telefonnummer, optionale Website-URL, Branche, Auftragswert, Zeitplan, Paket-/Budgetwahl sowie Estimator-Angaben.',
           'Terminbuchungsdaten (bei aktiver Buchung über Cal.com): Name, E-Mail-Adresse, Terminzeitfenster, Zeitzone, optionale Telefonnummer und Notizen.',
           'Vertrags- & Verrechnungsdaten (bei Auftragserteilung): Firmenwortlaut, Rechnungsanschrift, UID-Nummer, Leistungs- und Zahlungsdaten.',
-          'Technische Zugriffs-, Sicherheits-, Attributions- & Einwilligungsdaten: IP-Adresse (für Rate-Limiting gehasht), Zeitstempel, Browser-/Gerätedaten, UTM-/Klick-Parameter sofern vorhanden sowie serverseitig signierter Consent-Status (__Host-veltor_consent_v2).',
+          'Technische Zugriffs-, Sicherheits-, Attributions- & Einwilligungsdaten: IP-Adresse (für Rate-Limiting gehasht), Zeitstempel, Browser-/Gerätedaten, serverseitig signierter Consent-Status (__Host-veltor_consent_v2) sowie technisch notwendige Browser-Speicherungen (veltor_consent_v2, gewählte Marktversion veltor_jurisdiction_v1, Formular-Fortschritt veltor_funnel_draft_v1 erst nach Eingabe, Bestätigungsanzeige veltor_last_submission_v1). Optionale UTM-/Klick-Parameter werden ausschließlich nach entsprechender Einwilligung erfasst.',
           'B2B-Outreach-Daten (Art. 14 EU-DSGVO): Firmenname, öffentlich zugängliche Rolle/Name, geschäftliche E-Mail-Adresse und Website, sofern wir Ihr Unternehmen direkt kontaktieren.',
-          'Datenquellen (Art. 14 Abs. 2 lit. f DSGVO / UK GDPR): Daten erheben wir direkt bei Ihnen (Formulare, E-Mails, Terminbuchung) sowie bei B2B-Outreach aus öffentlich zugänglichen Quellen – Ihrer Unternehmenswebsite, dort verlinkten Kontakt-/Impressumsseiten und öffentlichen Unternehmensverzeichnissen. Bei nicht direkt erhobenen Daten stellen wir diese Information spätestens mit der ersten Kommunikation bereit (Art. 14 Abs. 3 lit. b DSGVO).',
+          'Datenquellen (Art. 14 Abs. 2 lit. f DSGVO): Daten erheben wir direkt bei Ihnen (Formulare, E-Mails, Terminbuchung) sowie bei B2B-Outreach aus öffentlich zugänglichen Quellen – Ihrer Unternehmenswebsite, dort verlinkten Kontakt-/Impressumsseiten und öffentlichen Unternehmensverzeichnissen. Bei nicht direkt erhobenen Daten stellen wir diese Information spätestens mit der ersten Kommunikation bereit (Art. 14 Abs. 3 lit. b DSGVO).',
         ],
       },
       {
         heading: '4. Rechtsgrundlagen & Zwecke der Verarbeitung (Art. 6 DSGVO)',
         lines: [
-          'Vertragserfüllung & vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO / Art. 31 Abs. 2 lit. a revDSG): Die im Anfrage-Funnel als Pflichtfelder markierten Angaben sind zur Bearbeitung Ihres Audits, zur Angebotserstellung und zur Vertragserfüllung erforderlich. Ohne diese Daten können wir Ihre Anfrage nicht bearbeiten und keinen Vertrag abschließen. Die Pflicht-Checkbox im Formular bestätigt ausschließlich die Kenntnisnahme dieser Datenschutzerklärung.',
+          'Vertragserfüllung & vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO): Die im Anfrage-Funnel als Pflichtfelder markierten Angaben sind zur Bearbeitung Ihres Audits, zur Angebotserstellung und zur Vertragserfüllung erforderlich. Ohne diese Daten können wir Ihre Anfrage nicht bearbeiten und keinen Vertrag abschließen. Die Pflicht-Checkbox im Formular bestätigt ausschließlich die Kenntnisnahme dieser Datenschutzerklärung.',
           'Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 & § 174 TKG 2021, § 25 TDDDG): (1) Optionale Audit-Follow-ups und technische Hinweise per E-Mail ausschließlich bei aktivem Opt-in (inkl. 1-Klick-Abmeldung nach RFC 8058); (2) optionale Analyse- und Marketing-Tags (z. B. Microsoft Clarity, Conversion-Messung), die standardmäßig blockiert sind (Consent Mode v2 Default Denied) und erst nach explizitem Opt-in und serverseitiger Verifizierung über das HttpOnly-Cookie __Host-veltor_consent_v2 aktiviert werden.',
           `Widerruf von Einwilligungen: Alle Einwilligungen können unabhängig voneinander jederzeit mit Wirkung für die Zukunft widerrufen werden, ohne dass die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung berührt wird. Wenden Sie sich hierzu an ${OPERATOR.owner} (${OPERATOR.legalEmail}) oder nutzen Sie den 1-Klick-Abmeldelink bzw. „Cookie-Einstellungen widerrufen / ändern“ im Footer.`,
-          'Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO): Bei Vertragsabschluss Verarbeitung von Vertrags- und Buchhaltungsdaten zur Erfüllung gesetzlicher Aufbewahrungspflichten (§ 132 BAO, § 212 UGB in Österreich; analog HGB/AO DE / OR CH) sowie datenschutzrechtlicher Nachweispflichten (Art. 7 Abs. 1 DSGVO).',
+          'Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO): Bei Vertragsabschluss Verarbeitung von Vertrags- und Buchhaltungsdaten zur Erfüllung gesetzlicher Aufbewahrungspflichten (§ 132 BAO, § 212 UGB in Österreich; analog HGB/AO DE) sowie datenschutzrechtlicher Nachweispflichten (Art. 7 Abs. 1 DSGVO).',
           'Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO): Sicherer, stabiler Betrieb der Website sowie Schutz vor Spam, Bots, Missbrauch und Doppelübermittlungen (Rate-Limiting, Idempotenz-Prüfung, Honeypot, Sicherheits-Logs ohne Klartext-PII).',
           'Sperrliste / Opt-out-Nachweis (Art. 6 Abs. 1 lit. c und lit. f DSGVO; Art. 21 Abs. 3 DSGVO): Opt-out-Adressen bzw. deren Hash, Domain und Zeitstempel bewahren wir auf einer internen Sperrliste auf, um eine erneute Kontaktaufnahme zu verhindern und unsere Nachweispflichten zu erfüllen; die Aufbewahrungsdauer ist unter „Speicherdauer“ beschrieben.',
-          'Hinweis zum DACH-Outreach: In Österreich und Deutschland führen wir derzeit keinen direkten E-Mail- oder Telefon-Outreach durch; eine Einwilligungs- oder Ausnahmegrundlage nach § 174 TKG 2021 ist für die derzeitige Tätigkeit daher nicht erforderlich.',
+          'Hinweis zum AT/DE-Outreach: In Österreich und Deutschland führen wir derzeit keinen direkten E-Mail- oder Telefon-Outreach durch; eine Einwilligungs- oder Ausnahmegrundlage nach § 174 TKG 2021 ist für die derzeitige Tätigkeit daher nicht erforderlich.',
         ],
       },
       {
@@ -634,7 +642,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Hosting & Serverless-Ausführung: Vercel Inc. (USA) – Übermittlung auf Basis des EU-US Data Privacy Framework (Art. 45 DSGVO) und EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).',
           'Persistente Lead-Datenbank, Queue & Rate-Limiting (sofern aktiv): Supabase Inc. / Upstash Inc. (AVV gemäß Art. 28 DSGVO, EU-Region bzw. EU-Standardvertragsklauseln).',
           'Interne Echtzeit-Benachrichtigung an den Betreiber: Über Telegram (Telegram FZ-LLC) werden ausschließlich interne Referenz-IDs ohne personenbezogene Daten übertragen (z. B. „New inquiry #1042“) – kein Name, keine E-Mail-Adresse, keine Telefonnummer, keine IP-Adresse und kein Nachrichteninhalt. Ein AVV oder Standardvertragsklauseln mit Telegram FZ-LLC werden nicht behauptet; personenbezogene Daten verbleiben in unseren eigenen Systemen.',
-          'Terminbuchung (nur bei aktiver Nutzung): Cal.com, Inc. (USA – EU-US DPF / EU-Standardvertragsklauseln).',
+          'Terminbuchung & externe Video-Einbettungen (erst nach aktivem 2-Klick-Abruf): Cal.com, Inc. (USA – EU-US DPF / EU-Standardvertragsklauseln) sowie auf persönlichen Audit-Seiten optional Loom, Inc. (USA). Beide Einbettungen bleiben technisch blockiert, bis Sie sie aktiv per Klick laden.',
           'Optionales Analyse-Tool (nur nach Einwilligung): Microsoft Clarity, Microsoft Corporation (One Microsoft Way, Redmond, WA 98052, USA) – Übermittlung auf Basis des EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Zweck: aggregierte Nutzungsanalyse, Heatmaps und Session-Aufzeichnungen zur Verbesserung unseres Angebots; die Einwilligung ist jederzeit über „Cookie-Einstellungen“ widerrufbar.',
           'Transaktionaler E-Mail-Versand: Resend, Inc. (AVV gemäß Art. 28 DSGVO / EU-Standardvertragsklauseln). Keine Weitergabe oder Verkauf von Daten an Dritte zu Werbezwecken.',
         ],
@@ -647,7 +655,7 @@ export const DACH_CONTENT: ContentBundle = {
           'Audit- & Projektanfragen ohne Vertragsabschluss: Löschung nach Abschluss der Kommunikation, spätestens nach 12 Monaten.',
           'B2B-Outreach-Kontakte ohne Antwort oder Engagement: Löschung spätestens 6 Monate nach der ersten Kontaktaufnahme.',
           'Sperrliste (Opt-out): E-Mail-Adresse bzw. Hash, Domain und Zeitstempel werden ausschließlich zur Verhinderung erneuter Kontaktaufnahme und zur Erfüllung gesetzlicher Nachweispflichten aufbewahrt (Art. 6 Abs. 1 lit. c und lit. f DSGVO; Art. 21 Abs. 3 DSGVO). Die Aufbewahrung dauert längstens bis zum Wegfall des Sperrinteresses bzw. bis zum Ende der gesetzlichen Nachweisfristen; danach wird der Eintrag gelöscht.',
-          'Vertrags- & Rechnungsdaten: 7 Jahre gemäß § 132 BAO / § 212 UGB (bzw. 6–10 Jahre nach HGB/AO DE / 10 Jahre OR CH), im Streitfall bis zur rechtskräftigen Erledigung. Opt-out- und Einwilligungsnachweise werden im gesetzlich erforderlichen Umfang (Art. 7 Abs. 1 DSGVO / Sperrliste) gespeichert.',
+          'Vertrags- & Rechnungsdaten: 7 Jahre gemäß § 132 BAO / § 212 UGB (bzw. 6–10 Jahre nach HGB/AO DE), im Streitfall bis zur rechtskräftigen Erledigung. Opt-out- und Einwilligungsnachweise werden im gesetzlich erforderlichen Umfang (Art. 7 Abs. 1 DSGVO / Sperrliste) gespeichert.',
         ],
       },
       {
@@ -661,7 +669,6 @@ export const DACH_CONTENT: ContentBundle = {
         heading: '8. Rechtsbehelfsbelehrung (Betroffenenrechte Art. 15–21, 77 DSGVO)',
         lines: [
           'Ihnen stehen die Rechte auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerruf erteilter Einwilligungen (Art. 7 Abs. 3) sowie Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO) zu.',
-          'Für Betroffene im Vereinigten Königreich gelten diese Rechte entsprechend nach UK GDPR; in der Schweiz besteht ein Auskunftsrecht nach revDSG.',
           `Zur Ausübung Ihrer Rechte genügt eine formlose E-Mail an ${OPERATOR.legalEmail}.`,
           'Beschwerderecht: Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Wien, Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: www.dsb.gv.at.',
         ],

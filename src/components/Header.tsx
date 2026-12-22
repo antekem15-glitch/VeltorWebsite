@@ -12,6 +12,8 @@ interface HeaderProps {
   t: ContentBundle;
   variant: OfferVariantCopy;
   onJumpToFunnel: () => void;
+  /** On legal/standalone pages use "/" so section links navigate back to the home page. */
+  navHrefPrefix?: string;
 }
 
 export default function Header({
@@ -21,8 +23,9 @@ export default function Header({
   t,
   variant,
   onJumpToFunnel,
+  navHrefPrefix = '',
 }: HeaderProps) {
-  const regionShort = jurisdiction === 'dach' ? 'DACH' : jurisdiction === 'ie' ? 'IE' : 'US';
+  const regionShort = jurisdiction === 'dach' ? 'AT/DE' : jurisdiction === 'ie' ? 'IE' : 'US';
 
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
@@ -116,21 +119,21 @@ export default function Header({
 
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           <a
-            href="#proof"
+            href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
             className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.proof}
           </a>
           <a
-            href="#sectors"
+            href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
             className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.sectors}
           </a>
           <a
-            href="#packages"
+            href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
             className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
@@ -165,21 +168,21 @@ export default function Header({
       >
         <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
           <a
-            href="#proof"
+            href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
             {t.nav.proofMobile}
           </a>
           <a
-            href="#sectors"
+            href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >
             {t.nav.sectorsMobile}
           </a>
           <a
-            href="#packages"
+            href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
             className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
           >

@@ -16,12 +16,6 @@ export async function loadJurisdictionContent(
   const cached = contentCache[jurisdiction];
   if (cached) return cached;
 
-  if (jurisdiction === 'uk') {
-    const mod = await import('./uk');
-    contentCache.uk = mod.UK_CONTENT;
-    return mod.UK_CONTENT;
-  }
-
   if (jurisdiction === 'ie') {
     const mod = await import('./ie');
     contentCache.ie = mod.IE_CONTENT;

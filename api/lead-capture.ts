@@ -63,7 +63,7 @@ const IDEMPOTENCY_TTL_MS = IDEMPOTENCY_TTL_SECONDS * 1000;
 const IN_FLIGHT_LOCK_SECONDS = 30;
 const FOUNDER_REPLY_TO = 'info@veltorweb.com';
 
-const ALLOWED_JURISDICTIONS = new Set(['dach', 'uk', 'ie', 'us']);
+const ALLOWED_JURISDICTIONS = new Set(['dach', 'ie', 'us']);
 const ALLOWED_VARIANTS = new Set(['A', 'B']);
 const ALLOWED_OFFER_IDS = new Set(['veltor_high_ticket_setup']);
 const ALLOWED_CHANNELS = new Set(['cold-paid', 'warm-outreach', 'high-intent-search', 'direct']);
@@ -509,44 +509,31 @@ function readTelegramConfig(): { token: string; chatId: string } | null {
   return { token, chatId };
 }
 
+/**
+ * Privacy-by-design Telegram alert: transmits ONLY internal reference ID and non-personal
+ * operational metadata (zero name, company, email, phone, URL, IP, or message content),
+ * matching the GDPR Art. 13/14 Privacy Policy disclosure.
+ */
 function formatTelegramLeadMessage(
   record: Record<string, unknown>,
   storedInDatabase: boolean
 ): string {
-  const routingQueue = String(record.routingQueue || 'STANDARD');
-  const headerIcon = routingQueue === 'PRIORITY' ? '🔥' : '📩';
-  const attr = isPlainObject(record.attribution) ? record.attribution : {};
-  const sourceParts = [
-    String(attr.channel || 'direct'),
-    attr.utm_source ? `utm_source=${String(attr.utm_source)}` : '',
-    attr.utm_campaign ? `utm_campaign=${String(attr.utm_campaign)}` : '',
-    attr.audit_slug ? `audit=${String(attr.audit_slug)}` : '',
-  ].filter(Boolean);
+  const routingQueue = String(record.routingQueue || 'VELTOR_STANDARD_DISCOVERY');
+  const headerIcon = routingQueue === 'VELTOR_PRIORITY_CLOSER' ? '🔥' : '📩';
 
   const lines = [
     `${headerIcon} NEUER VELTOR WEBSITE-LEAD (${routingQueue})`,
     `Ref: ${String(record.referenceId || '-')} | Score: ${String(record.leadScore ?? '-')} | Region: ${String(record.jurisdiction || '-').toUpperCase()}`,
-    '',
-    `Name: ${String(record.fullName || '-')}`,
-    `Firma: ${String(record.company || '-')}`,
-    `E-Mail: ${String(record.workEmail || '-')}`,
-    `Telefon: ${String(record.phone || '-')}`,
-    `Website: ${String(record.domainUrl || '-')}`,
-    '',
-    `Branche: ${String(record.industry || '-')}`,
-    `Auftragswert: ${String(record.ticketSize || '-')}`,
-    `Timeline: ${String(record.timeline || '-')}`,
-    `Paket / Budget: ${String(record.budgetFit || '-')}`,
-    `Wartung: ${String(record.maintenanceOption || '-')}`,
-    `Quelle: ${sourceParts.join(' · ')}`,
     `SLA: ${String(record.responseSla || '-')}`,
+    '',
+    'Datenschutz: Details ausschließlich im internen System (Supabase / Resend E-Mail) prüfen.',
   ];
 
   if (!storedInDatabase) {
-    lines.push('', 'Hinweis: Direkt via Telegram zugestellt (kein Supabase/Upstash aktiv).');
+    lines.push('Warnung: Kein Datenbank-Backend aktiv — bitte Resend/Supabase-Konfiguration prüfen.');
   }
 
-  return lines.join('\n').slice(0, 3900);
+  return lines.join('\n').slice(0, 1000);
 }
 
 async function sendTelegramLeadAlert(
@@ -1138,14 +1125,26 @@ export async function handleLeadCapture({
       lockedIdempotencyKey = idempotencyKey;
     }
 
-    // 8. Server-side HttpOnly consent verification
+    // 8. Server-side HttpOnly consent verification (enforces tracking boundaries server-side too)
     const serverConsent = parseServerConsentCookie(headers);
+    const allowAnalyticsAttribution =
+      serverConsent.verified && (serverConsent.analytics || serverConsent.marketing);
+    const allowMarketingClickIds = serverConsent.verified && serverConsent.marketing;
 
     const routing = scoreAndRouteLead(budgetFit, ticketSize, jurisdiction);
     const referenceId = generateReferenceId();
 
     const rawChannel = sanitizeText(rawAttr.channel ?? 'direct', 40);
     const rawMode = sanitizeText(rawAttr.landing_mode ?? 'CORPORATE_SITE', 40);
+    const safeAuditSlug = sanitizeText(rawAttr.audit_slug, 120);
+    const safeLandingPath = sanitizeText(rawAttr.landing_path, 120);
+    const effectiveChannel = allowAnalyticsAttribution
+      ? ALLOWED_CHANNELS.has(rawChannel)
+        ? rawChannel
+        : 'direct'
+      : safeAuditSlug || safeLandingPath.startsWith('/audit/')
+        ? 'warm-outreach'
+        : 'direct';
 
     const record: Record<string, unknown> = {
       referenceId,
@@ -1172,19 +1171,19 @@ export async function handleLeadCapture({
         recommendedArchitecture: sanitizeText(rawEst.recommendedArchitecture, 140),
       },
       attribution: {
-        utm_source: sanitizeText(rawAttr.utm_source, 100),
-        utm_medium: sanitizeText(rawAttr.utm_medium, 100),
-        utm_campaign: sanitizeText(rawAttr.utm_campaign, 120),
-        utm_content: sanitizeText(rawAttr.utm_content, 120),
-        utm_term: sanitizeText(rawAttr.utm_term, 120),
-        audit_slug: sanitizeText(rawAttr.audit_slug, 120),
-        gclid: sanitizeText(rawAttr.gclid, 120),
-        fbclid: sanitizeText(rawAttr.fbclid, 120),
-        li_fat_id: sanitizeText(rawAttr.li_fat_id, 120),
-        msclkid: sanitizeText(rawAttr.msclkid, 120),
-        referrer: sanitizePublicHttpUrl(rawAttr.referrer, 250),
-        landing_path: sanitizeText(rawAttr.landing_path, 120),
-        channel: ALLOWED_CHANNELS.has(rawChannel) ? rawChannel : 'direct',
+        utm_source: allowAnalyticsAttribution ? sanitizeText(rawAttr.utm_source, 100) : '',
+        utm_medium: allowAnalyticsAttribution ? sanitizeText(rawAttr.utm_medium, 100) : '',
+        utm_campaign: allowAnalyticsAttribution ? sanitizeText(rawAttr.utm_campaign, 120) : '',
+        utm_content: allowAnalyticsAttribution ? sanitizeText(rawAttr.utm_content, 120) : '',
+        utm_term: allowAnalyticsAttribution ? sanitizeText(rawAttr.utm_term, 120) : '',
+        audit_slug: safeAuditSlug,
+        gclid: allowMarketingClickIds ? sanitizeText(rawAttr.gclid, 120) : '',
+        fbclid: allowMarketingClickIds ? sanitizeText(rawAttr.fbclid, 120) : '',
+        li_fat_id: allowMarketingClickIds ? sanitizeText(rawAttr.li_fat_id, 120) : '',
+        msclkid: allowMarketingClickIds ? sanitizeText(rawAttr.msclkid, 120) : '',
+        referrer: allowAnalyticsAttribution ? sanitizePublicHttpUrl(rawAttr.referrer, 250) : '',
+        landing_path: safeLandingPath,
+        channel: effectiveChannel,
         landing_mode: ALLOWED_LANDING_MODES.has(rawMode) ? rawMode : 'CORPORATE_SITE',
       },
       serverConsent: {

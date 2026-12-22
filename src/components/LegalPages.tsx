@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import type { JurisdictionId } from '../config/offerVariants';
+import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
 import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import CookieBanner from './CookieBanner';
-import JurisdictionSwitcher from './JurisdictionSwitcher';
+import Header from './Header';
 import LegalFooter from './LegalFooter';
 import SkipLink from './SkipLink';
 
@@ -16,6 +15,8 @@ interface LegalPagesProps {
   t: ContentBundle;
   onChangeJurisdiction: (next: JurisdictionId) => void;
   mode: LandingMode;
+  variant: OfferVariantCopy;
+  onJumpToFunnel: () => void;
 }
 
 export default function LegalPages({
@@ -24,6 +25,8 @@ export default function LegalPages({
   t,
   onChangeJurisdiction,
   mode,
+  variant,
+  onJumpToFunnel,
 }: LegalPagesProps) {
   const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
   const [cookieOpenCount, setCookieOpenCount] = useState(0);
@@ -50,23 +53,15 @@ export default function LegalPages({
   return (
     <div className="min-h-screen bg-ivory text-ink">
       <SkipLink label={t.skipToContent} />
-      <header className="border-b border-stone-rule bg-ivory-paper">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a
-            href={`/?region=${jurisdiction}`}
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-extrabold text-ink hover:text-brass-ink"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>{t.legal.backToSite}</span>
-          </a>
-
-          <JurisdictionSwitcher
-            jurisdiction={jurisdiction}
-            onSelect={onChangeJurisdiction}
-            ariaLabel={t.footer.jurisdictionSwitchLabel}
-          />
-        </div>
-      </header>
+      <Header
+        mode={mode}
+        jurisdiction={jurisdiction}
+        onSelectJurisdiction={onChangeJurisdiction}
+        t={t}
+        variant={variant}
+        onJumpToFunnel={onJumpToFunnel}
+        navHrefPrefix="/"
+      />
 
       <main id="main-content" className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <article className="border-2 border-basalt bg-ivory-paper p-6 sm:p-10">

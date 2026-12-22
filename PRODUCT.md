@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Primary users are owners and managing directors of high-ticket B2B and local service businesses in DACH (Austria, Germany, Switzerland), the United States, and the Republic of Ireland. Core verticals include private medical and aesthetic clinics, law and advisory firms, skilled trades and energy/renewables contractors, and B2B consultancies.
+Primary users are owners and managing directors of high-ticket B2B and local service businesses in Austria and Germany (AT/DE), the United States, and the Republic of Ireland. Core verticals include private medical and aesthetic clinics, law and advisory firms, skilled trades and energy/renewables contractors, and B2B consultancies.
 
 They arrive with active paid, search, or outreach acquisition channels and need to stop losing qualified inquiries to slow websites, clunky contact flows, or delayed manual follow-up.
 
@@ -26,19 +26,19 @@ A single fixed-price system combining sub-second websites and conversion landing
 
 - Evaluated by time-constrained business owners and managing directors on both mobile and desktop, arriving from search, direct outreach, paid campaigns, or personalized video audit links (`/audit/:slug`).
 - Sales workflow connects the landing-page qualification funnel (`/api/lead-capture`) and personalized walkthrough videos directly to 15-minute discovery calls (`https://cal.com/veltorcore/15min`), with server-side persistence (Supabase Postgres / Upstash queue) ahead of Make.com and transactional email delivery.
-- Must operate cleanly across three switchable legal jurisdictions (`DE · DACH`, `EN · IE`, `EN · US`) with jurisdiction-accurate currency (`EUR` / `USD`), language (`de-AT`, `en-IE`, `en-US`), cookie consent rules, and standalone legal routes (`/impressum`, `/datenschutz`, `/legal-notice`, `/privacy-policy`, `/accessibility`).
+- Must operate cleanly across three switchable legal jurisdictions (`AT / DE`, `EN · IE`, `EN · US`) with jurisdiction-accurate currency (`EUR` / `USD`), language (`de-AT`, `en-IE`, `en-US`), cookie consent rules, and standalone legal routes (`/impressum`, `/datenschutz`, `/legal-notice`, `/privacy-policy`, `/accessibility`).
 
 ## Capabilities and Constraints
 
 - **Confirmed core capabilities:**
-  - Switchable multi-jurisdiction web funnel (`DACH`, `IE`, `US`) with automatic `<html lang>` switching and jurisdiction-specific legal pages opening in a new tab so users are not pulled out of the funnel.
+  - Switchable multi-jurisdiction web funnel (`AT/DE`, `IE`, `US`) with automatic `<html lang>` switching and jurisdiction-specific legal pages opening in a new tab so users are not pulled out of the funnel.
   - Multi-step qualification funnel with inline validation, attribution capture (UTMs, click IDs, referrer), idempotent serverless lead intake (`/api/lead-capture`), and source-aware confirmation view with Cal.com scheduling.
   - Personalized video audit route (`/audit/:slug`) hosting prospect walkthroughs.
   - Interactive user-controlled revenue-loss scenario calculator (model inputs controlled by the visitor; no unverified industry claim numbers).
   - Three fixed-fee package tiers in the current codebase: `VELTOR Core`, `VELTOR Vector Engine`, and `VELTOR Command`.
 - **Technical and legal constraints:**
   - Strict epistemic integrity: never fabricate statistics, conversion lifts, review scores, customer counts, or testimonials.
-  - Multi-jurisdiction compliance: § 5 ECG / § 14 UGB / § 5 DDG, EU GDPR, TKG 2021 / TDDDG (DACH); Companies Act 2014, E-Commerce Regulations 2003, EU GDPR, Data Protection Act 2018, S.I. No. 336/2011, DPC (Ireland); CAN-SPAM Act and applicable U.S. state privacy laws (US). The UK framework (Companies Act 2006, UK GDPR, PECR, ICO) is prepared in the disabled UK bundle for later reactivation.
+  - Multi-jurisdiction compliance: § 5 ECG / § 14 UGB / § 5 DDG, EU GDPR, TKG 2021 / TDDDG (AT/DE); Companies Act 2014, E-Commerce Regulations 2003, EU GDPR, Data Protection Act 2018, S.I. No. 336/2011, DPC (Ireland); CAN-SPAM Act and applicable U.S. state privacy laws (US).
   - Consent-gated analytics (Google Consent Mode v2 default denied; Microsoft Clarity `znslqz7dgk` loaded only after explicit opt-in) with visually equal Accept/Reject choices and zero dark patterns.
   - Performance and discovery constraints: sub-1.0 s LCP and Speed Index targets, zero render-blocking external CSS, strict HTTP security headers (`vercel.json`), and Agentic Discovery files (`robots.txt`, `sitemap.xml`, `llms.txt`, `/.well-known/ard.json`).
 - **Explicitly open pre-launch facts (do not invent):**
