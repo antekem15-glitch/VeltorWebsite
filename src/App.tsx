@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import {
   OFFER_VARIANTS,
   resolveActiveVariant,
@@ -21,17 +21,70 @@ import {
   type LeadSubmissionResult,
 } from './utils/submissionStore';
 
+const CHUNK_RELOAD_KEY = 'veltor_chunk_reload_v1';
+
+function lazyWithRetry<T extends ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    try {
+      const mod = await importer();
+      if (typeof window !== 'undefined') {
+        try {
+          window.sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+        } catch {
+          // Ignore storage error
+        }
+      }
+      return mod;
+    } catch (err) {
+      if (typeof window !== 'undefined') {
+        let alreadyReloaded = false;
+        try {
+          alreadyReloaded = window.sessionStorage.getItem(CHUNK_RELOAD_KEY) === '1';
+          if (!alreadyReloaded) {
+            window.sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+            window.location.reload();
+            return new Promise<{ default: T }>(() => {});
+          }
+        } catch {
+          // Ignore storage error
+        }
+      }
+      throw err;
+    }
+  });
+}
+
+class SectionErrorBoundary extends Component<
+  { fallback?: ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? null;
+    }
+    return this.props.children;
+  }
+}
+
 const loadBelowFoldSections = () => import('./components/BelowFoldSections');
 
-const BelowFoldMain = lazy(() =>
+const BelowFoldMain = lazyWithRetry(() =>
   loadBelowFoldSections().then((m) => ({ default: m.BelowFoldMain }))
 );
-const BelowFoldChrome = lazy(() =>
+const BelowFoldChrome = lazyWithRetry(() =>
   loadBelowFoldSections().then((m) => ({ default: m.BelowFoldChrome }))
 );
-const LegalPages = lazy(() => import('./components/LegalPages'));
-const AuditPage = lazy(() => import('./components/AuditPage'));
-const ThankYouView = lazy(() => import('./components/ThankYouView'));
+const LegalPages = lazyWithRetry(() => import('./components/LegalPages'));
+const AuditPage = lazyWithRetry(() => import('./components/AuditPage'));
+const ThankYouView = lazyWithRetry(() => import('./components/ThankYouView'));
 
 function resolveLandingMode(pathname: string): LandingMode {
   if (pathname === '/apply' || pathname === '/funnel') {
@@ -302,36 +355,52 @@ export default function App() {
           onStartFunnel={jumpToFunnel}
         />
 
-        <Suspense fallback={<div data-funnel-loading="true" className="min-h-[640px] bg-ivory" />}>
-          <BelowFoldMain
-            landingMode={landingMode}
-            jurisdiction={jurisdiction}
-            variantId={variantId}
-            offerId={activeVariant.offerId}
-            t={t}
-            estimatorSelection={estimatorSelection}
-            preselectedSectorId={preselectedSectorId}
-            preselectedTierId={preselectedTierId}
-            onSelectSector={handleSelectSector}
-            onStartFunnel={handleSelectTier}
-            onSubmissionComplete={handleSubmissionComplete}
-          />
-        </Suspense>
+        <SectionErrorBoundary
+          fallback={
+            <div className="bg-ivory px-4 py-12 text-center text-sm text-body">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex min-h-[44px] items-center justify-center bg-basalt px-5 py-2.5 text-xs font-bold text-ivory"
+              >
+                Seite neu laden
+              </button>
+            </div>
+          }
+        >
+          <Suspense fallback={<div data-funnel-loading="true" className="min-h-[640px] bg-ivory" />}>
+            <BelowFoldMain
+              landingMode={landingMode}
+              jurisdiction={jurisdiction}
+              variantId={variantId}
+              offerId={activeVariant.offerId}
+              t={t}
+              estimatorSelection={estimatorSelection}
+              preselectedSectorId={preselectedSectorId}
+              preselectedTierId={preselectedTierId}
+              onSelectSector={handleSelectSector}
+              onStartFunnel={handleSelectTier}
+              onSubmissionComplete={handleSubmissionComplete}
+            />
+          </Suspense>
+        </SectionErrorBoundary>
       </main>
 
-      <Suspense fallback={null}>
-        <BelowFoldChrome
-          landingMode={landingMode}
-          jurisdiction={jurisdiction}
-          t={t}
-          cookieOpenCount={cookieOpenCount}
-          cookieBannerVisible={cookieBannerVisible}
-          onSelectJurisdiction={handleSelectJurisdiction}
-          onStartFunnel={() => jumpToFunnel()}
-          onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
-          onCookieVisibilityChange={setCookieBannerVisible}
-        />
-      </Suspense>
+      <SectionErrorBoundary>
+        <Suspense fallback={null}>
+          <BelowFoldChrome
+            landingMode={landingMode}
+            jurisdiction={jurisdiction}
+            t={t}
+            cookieOpenCount={cookieOpenCount}
+            cookieBannerVisible={cookieBannerVisible}
+            onSelectJurisdiction={handleSelectJurisdiction}
+            onStartFunnel={() => jumpToFunnel()}
+            onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
+            onCookieVisibilityChange={setCookieBannerVisible}
+          />
+        </Suspense>
+      </SectionErrorBoundary>
     </div>
   );
 }
