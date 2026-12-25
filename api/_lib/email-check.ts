@@ -29,21 +29,21 @@ export interface EmailCheckResult {
 const MX_LOOKUP_TIMEOUT_MS = 2_000;
 const API_CHECK_TIMEOUT_MS = 3_000;
 
-const EMAIL_DOMAIN_TYPO_MAP: Record<string, string> = {
-  'gnaol.com': 'gmail.com',
-  'gmaill.com': 'gmail.com',
-  'gmial.com': 'gmail.com',
-  'gmai.com': 'gmail.com',
-  'gmal.com': 'gmail.com',
-  'gnail.com': 'gmail.com',
-  'gmail.con': 'gmail.com',
-  'hotnail.com': 'hotmail.com',
-  'hotmial.com': 'hotmail.com',
-  'outlok.com': 'outlook.com',
-  'yaho.com': 'yahoo.com',
-  'iclod.com': 'icloud.com',
-  't-onlien.de': 't-online.de',
-};
+const EMAIL_DOMAIN_TYPO_MAP = new Map<string, string>([
+  ['gnaol.com', 'gmail.com'],
+  ['gmaill.com', 'gmail.com'],
+  ['gmial.com', 'gmail.com'],
+  ['gmai.com', 'gmail.com'],
+  ['gmal.com', 'gmail.com'],
+  ['gnail.com', 'gmail.com'],
+  ['gmail.con', 'gmail.com'],
+  ['hotnail.com', 'hotmail.com'],
+  ['hotmial.com', 'hotmail.com'],
+  ['outlok.com', 'outlook.com'],
+  ['yaho.com', 'yahoo.com'],
+  ['iclod.com', 'icloud.com'],
+  ['t-onlien.de', 't-online.de'],
+]);
 
 const DISPOSABLE_OR_PLACEHOLDER_DOMAINS = new Set([
   'example.com',
@@ -71,6 +71,38 @@ const RESERVED_INVALID_TLDS = new Set(['local', 'internal', 'invalid', 'test', '
 // Definitive DNS error codes indicating the domain or its MX records do not exist.
 const DEFINITIVE_DNS_ERRORS = new Set(['ENOTFOUND', 'ENODATA']);
 
+type MxRecord = { exchange: string; priority: number };
+type MxResolverFn = (domain: string) => Promise<MxRecord[]>;
+
+const defaultMxResolver: MxResolverFn = (domain) => resolveMx(domain);
+let activeMxResolver: MxResolverFn = defaultMxResolver;
+
+/** Test seam: override the MX resolver and restore the real one with `null`. */
+export function setMxResolverForTesting(fn: MxResolverFn | null): void {
+  activeMxResolver = fn ?? defaultMxResolver;
+}
+
+function sanitizeErrorTag(err: unknown): string {
+  const code = (err as { code?: unknown } | null)?.code;
+  const name = err instanceof Error ? err.name : '';
+  const tag =
+    typeof code === 'string' && code
+      ? code
+      : typeof name === 'string' && name
+        ? name
+        : 'UNKNOWN';
+  return tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'UNKNOWN';
+}
+
+function isDisposableOrPlaceholderDomain(domain: string): boolean {
+  const tld = domain.split('.').pop() || '';
+  if (RESERVED_INVALID_TLDS.has(tld)) return true;
+  for (const blocked of DISPOSABLE_OR_PLACEHOLDER_DOMAINS) {
+    if (domain === blocked || domain.endsWith(`.${blocked}`)) return true;
+  }
+  return false;
+}
+
 export function isValidEmailSyntax(email: string): boolean {
   if (email.length < 5 || email.length > 160) return false;
   if (email.includes('..')) return false;
@@ -79,13 +111,11 @@ export function isValidEmailSyntax(email: string): boolean {
   );
 }
 
-async function resolveMxWithTimeout(
-  domain: string
-): Promise<Array<{ exchange: string; priority: number }>> {
+async function resolveMxWithTimeout(domain: string): Promise<MxRecord[]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      resolveMx(domain),
+      activeMxResolver(domain),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           const err = new Error('MX_TIMEOUT') as Error & { code?: string };
@@ -116,8 +146,11 @@ async function checkMailboxExistenceOptional(
           return { checked: true, exists: true };
         }
       }
-    } catch {
-      // Fail-open on external verifier network/timeout issues
+    } catch (err) {
+      // Fail-open on external verifier issues; log only non-PII context.
+      console.warn(
+        `[email-check] optional mailbox verifier failed: provider=abstractapi code=${sanitizeErrorTag(err)}`
+      );
     }
   }
 
@@ -135,8 +168,11 @@ async function checkMailboxExistenceOptional(
           return { checked: true, exists: true };
         }
       }
-    } catch {
-      // Fail-open on external verifier network/timeout issues
+    } catch (err) {
+      // Fail-open on external verifier issues; log only non-PII context.
+      console.warn(
+        `[email-check] optional mailbox verifier failed: provider=zerobounce code=${sanitizeErrorTag(err)}`
+      );
     }
   }
 
@@ -168,7 +204,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
   const domain = email.slice(atIdx + 1).trim().toLowerCase();
 
   // Stage 1: Fast 0ms domain typo check
-  const fixedDomain = EMAIL_DOMAIN_TYPO_MAP[domain];
+  const fixedDomain = EMAIL_DOMAIN_TYPO_MAP.get(domain);
   if (fixedDomain) {
     return {
       valid: false,
@@ -183,8 +219,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
   }
 
   // Stage 2: Disposable & placeholder domain hygiene
-  const tld = domain.split('.').pop() || '';
-  if (DISPOSABLE_OR_PLACEHOLDER_DOMAINS.has(domain) || RESERVED_INVALID_TLDS.has(tld)) {
+  if (isDisposableOrPlaceholderDomain(domain)) {
     return {
       valid: false,
       reason: 'disposable_domain',
@@ -199,8 +234,8 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
   let mxFound = false;
   try {
     const records = await resolveMxWithTimeout(domain);
-    const activeMx = records.filter((r) => {
-      const ex = (r.exchange || '').trim();
+    const activeMx = (Array.isArray(records) ? records : []).filter((r) => {
+      const ex = (r?.exchange || '').trim();
       return ex.length > 0 && ex !== '.';
     });
     if (activeMx.length === 0) {
@@ -215,7 +250,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
     }
     mxFound = true;
   } catch (err) {
-    const code = (err as { code?: string } | null)?.code || 'UNKNOWN';
+    const code = sanitizeErrorTag(err);
     if (DEFINITIVE_DNS_ERRORS.has(code)) {
       return {
         valid: false,

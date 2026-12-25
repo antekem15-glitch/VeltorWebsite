@@ -42,40 +42,39 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                 }`}
               >
                 <div className="p-6 sm:p-7">
-                  <div className="flex flex-wrap items-start justify-between gap-2.5 border-b pb-4 border-current/15">
-                    <div className="min-w-0 flex-1">
-                      <h4
-                        className={`min-w-0 break-words text-lg font-extrabold tracking-tight ${
-                          tier.recommended ? 'text-ink' : 'text-chalk'
-                        }`}
-                      >
-                        {tier.name}
-                      </h4>
-                      <p
-                        className={`mt-1.5 font-display text-xl font-extrabold tracking-tight tabular-nums sm:text-2xl ${
-                          tier.recommended ? 'text-ink' : 'text-brass'
-                        }`}
-                      >
-                        {tier.priceRange}
-                      </p>
+                  <div className="border-b border-current/15 pb-5 text-center">
+                    <div className="flex min-h-[26px] items-center justify-center">
+                      {tier.badge && (
+                        <span className="inline-flex items-center whitespace-nowrap bg-basalt px-3 py-1 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-brass sm:text-[11px]">
+                          {tier.badge}
+                        </span>
+                      )}
                     </div>
-                    {tier.badge && (
-                      <span className="shrink-0 whitespace-nowrap bg-basalt px-2.5 py-1 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-brass sm:text-[11px]">
-                        {tier.badge}
-                      </span>
-                    )}
+                    <h4
+                      className={`mt-2 text-xl font-extrabold leading-tight tracking-tight ${
+                        tier.recommended ? 'text-ink' : 'text-chalk'
+                      }`}
+                    >
+                      {tier.name}
+                    </h4>
+                    <p
+                      className={`mt-2.5 whitespace-nowrap font-display text-xl font-extrabold leading-none tracking-tight tabular-nums sm:text-2xl ${
+                        tier.recommended ? 'text-ink' : 'text-brass'
+                      }`}
+                    >
+                      {tier.priceRange}
+                    </p>
+                    <p
+                      className={`mt-3 font-mono-num text-[11px] font-semibold ${
+                        tier.recommended ? 'text-brass-ink' : 'text-chalk-dim'
+                      }`}
+                    >
+                      {tier.deliveryWindow}
+                    </p>
                   </div>
 
                   <p
-                    className={`mt-3 font-mono-num text-[11px] font-semibold ${
-                      tier.recommended ? 'text-brass-ink' : 'text-chalk-dim'
-                    }`}
-                  >
-                    {tier.deliveryWindow}
-                  </p>
-
-                  <p
-                    className={`font-editorial mt-3 text-sm leading-relaxed ${
+                    className={`font-editorial mt-4 text-sm leading-relaxed ${
                       tier.recommended ? 'text-body' : 'text-chalk-muted'
                     }`}
                   >

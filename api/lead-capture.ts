@@ -1025,6 +1025,7 @@ export async function handleLeadCapture({
     const marketingOptIn = body.marketingOptIn === true;
 
     const fieldErrors: Record<string, string> = {};
+    let emailDnsNotice: 'temp_error_fail_open' | null = null;
     if (fullName.length < 2) fieldErrors.fullName = 'Please enter your full name.';
     if (company.length < 2) fieldErrors.company = 'Please enter your company name.';
     if (
@@ -1061,6 +1062,9 @@ export async function handleLeadCapture({
         } else {
           fieldErrors.workEmail = 'Please enter a valid business email address.';
         }
+      } else if (emailCheck.dnsStatus === 'temp_error_fail_open') {
+        // Explicit fail-open: accept the lead, but surface that MX verification was inconclusive.
+        emailDnsNotice = 'temp_error_fail_open';
       }
     }
     if (!privacyAccepted) {
@@ -1241,6 +1245,12 @@ export async function handleLeadCapture({
       responseSla: routing.responseSla,
       fullName,
     };
+    if (emailDnsNotice) {
+      responsePayload.emailVerification = {
+        dnsStatus: emailDnsNotice,
+        notice: 'Email domain could not be fully verified right now; the request was accepted provisionally.',
+      };
+    }
 
     if (idempotencyKey) {
       await saveIdempotencyRecord(idempotencyKey, requestFingerprint, responsePayload);

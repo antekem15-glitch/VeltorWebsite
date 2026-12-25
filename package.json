@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
+    "test:email": "node --test tests/security/test-email-check.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
