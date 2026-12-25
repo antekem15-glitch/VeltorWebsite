@@ -11,9 +11,10 @@ export type EmailCheckReason =
   | 'domain_typo'
   | 'disposable_domain'
   | 'no_mx_records'
-  | 'mailbox_not_found';
+  | 'mailbox_not_found'
+  | 'dns_check_failed';
 
-export type EmailDnsStatus = 'skipped' | 'ok' | 'missing' | 'temp_error_fail_open';
+export type EmailDnsStatus = 'skipped' | 'ok' | 'missing' | 'error' | 'temp_error_fail_open';
 
 export interface EmailCheckResult {
   valid: boolean;
@@ -69,7 +70,21 @@ const DISPOSABLE_OR_PLACEHOLDER_DOMAINS = new Set([
 const RESERVED_INVALID_TLDS = new Set(['local', 'internal', 'invalid', 'test', 'localhost']);
 
 // Definitive DNS error codes indicating the domain or its MX records do not exist.
-const DEFINITIVE_DNS_ERRORS = new Set(['ENOTFOUND', 'ENODATA']);
+// ENOTFOUND covers NXDOMAIN on most resolvers; ENODATA means the name exists but has no MX RRset.
+const DEFINITIVE_DNS_ERRORS = new Set(['ENOTFOUND', 'ENODATA', 'NXDOMAIN', 'NOTFOUND']);
+
+// Explicit allowlist of genuinely temporary resolver/network failures that may fail open.
+// Anything else is a programming or unexpected resolver error and must fail closed.
+const TEMPORARY_DNS_ERRORS = new Set([
+  'ETIMEOUT',
+  'TIMEOUT',
+  'ESERVFAIL',
+  'SERVFAIL',
+  'EAI_AGAIN',
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'EREFUSED',
+]);
 
 type MxRecord = { exchange: string; priority: number };
 type MxResolverFn = (domain: string) => Promise<MxRecord[]>;
@@ -261,13 +276,25 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
         mailboxExists: null,
       };
     }
-    // Explicit handling of temporary DNS failures (SERVFAIL, ETIMEOUT, EAI_AGAIN, etc.):
-    // Fail-open without logging plaintext email or domain.
-    console.warn(`[email-check] DNS temporary failure (fail-open): code=${code}`);
+    if (TEMPORARY_DNS_ERRORS.has(code)) {
+      // Explicit handling of temporary DNS failures (ETIMEOUT, SERVFAIL, ESERVFAIL, EAI_AGAIN):
+      // Fail-open without logging plaintext email or domain.
+      console.warn(`[email-check] DNS temporary failure (fail-open): code=${code}`);
+      return {
+        valid: true,
+        mxFound: false,
+        dnsStatus: 'temp_error_fail_open',
+        mailboxChecked: false,
+        mailboxExists: null,
+      };
+    }
+    // Unexpected resolver/programming error: fail closed, never silently accept the email.
+    console.warn(`[email-check] DNS check failed (fail-closed): code=${code}`);
     return {
-      valid: true,
+      valid: false,
+      reason: 'dns_check_failed',
       mxFound: false,
-      dnsStatus: 'temp_error_fail_open',
+      dnsStatus: 'error',
       mailboxChecked: false,
       mailboxExists: null,
     };

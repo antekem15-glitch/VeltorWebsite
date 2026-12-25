@@ -164,27 +164,27 @@ export default function Header({
 
       <nav
         aria-label="Mobile section navigation"
-        className="flex h-[45px] items-center justify-between gap-1.5 border-t border-basalt-rule bg-basalt-plaque px-2.5 sm:gap-2 sm:px-4 md:hidden"
+        className="flex h-[46px] items-stretch border-t border-basalt-rule bg-basalt-plaque md:hidden"
       >
-        <div className="flex min-w-0 items-center gap-2.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5">
+        <div className="flex min-w-0 flex-1 items-stretch">
           <a
             href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
-            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-chalk-muted hover:text-chalk sm:text-xs"
+            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-[10.5px] font-semibold tracking-tight text-chalk-muted transition-colors duration-150 first:border-l-0 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:text-[11px] min-[360px]:tracking-normal sm:text-xs"
           >
             {t.nav.proofMobile}
           </a>
           <a
             href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
-            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-chalk-muted hover:text-chalk sm:text-xs"
+            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-[10.5px] font-semibold tracking-tight text-chalk-muted transition-colors duration-150 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:text-[11px] min-[360px]:tracking-normal sm:text-xs"
           >
             {t.nav.sectorsMobile}
           </a>
           <a
             href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
-            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-chalk-muted hover:text-chalk sm:text-xs"
+            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-[10.5px] font-semibold tracking-tight text-chalk-muted transition-colors duration-150 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:text-[11px] min-[360px]:tracking-normal sm:text-xs"
           >
             {t.nav.solutionsMobile}
           </a>
@@ -193,9 +193,10 @@ export default function Header({
           type="button"
           onClick={() => onSelectJurisdiction(nextEnabledJurisdiction(jurisdiction))}
           aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
-          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap font-mono-num text-[11px] font-semibold text-brass sm:hidden"
+          className="inline-flex min-h-[44px] min-w-[50px] shrink-0 items-center justify-center gap-1 border-l border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass transition-colors duration-150 hover:bg-basalt hover:text-brass-hover focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass sm:hidden"
         >
-          {regionShort} &darr;
+          <span>{regionShort}</span>
+          <span aria-hidden="true">&darr;</span>
         </button>
       </nav>
     </header>

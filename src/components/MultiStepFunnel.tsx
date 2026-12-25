@@ -37,6 +37,21 @@ interface FieldErrors {
   privacyAccepted?: string;
 }
 
+interface VerifyEmailApiPayload {
+  ok?: boolean;
+  valid?: boolean;
+  error?: string | null;
+  reason?:
+    | 'invalid_syntax'
+    | 'domain_typo'
+    | 'disposable_domain'
+    | 'no_mx_records'
+    | 'mailbox_not_found'
+    | 'dns_check_failed'
+    | null;
+  suggestedEmail?: string | null;
+}
+
 const DRAFT_STORAGE_KEY = 'veltor_funnel_draft_v1';
 
 const FREE_EMAIL_DOMAINS = new Set([
@@ -361,32 +376,26 @@ export default function MultiStepFunnel({
         signal: controller.signal,
       });
       if (emailCheckTargetRef.current !== trimmed) return;
-      if (!res.ok) {
-        setEmailCheckStatus('valid');
-        return;
+
+      let data: VerifyEmailApiPayload | null = null;
+      try {
+        data = (await res.json()) as VerifyEmailApiPayload;
+      } catch {
+        data = null;
       }
-      const data = (await res.json()) as {
-        ok?: boolean;
-        valid?: boolean;
-        reason?:
-          | 'invalid_syntax'
-          | 'domain_typo'
-          | 'disposable_domain'
-          | 'no_mx_records'
-          | 'mailbox_not_found'
-          | null;
-        suggestedEmail?: string | null;
-      };
       if (emailCheckTargetRef.current !== trimmed) return;
-      if (data.ok && data.valid === false) {
+
+      // A rejected domain is a definitive answer (HTTP 400 + valid:false). Never
+      // treat a non-2xx response as valid just because res.ok is false.
+      if (data?.valid === false || res.status === 400) {
         const msg =
-          data.reason === 'domain_typo' && data.suggestedEmail
+          data?.reason === 'domain_typo' && data.suggestedEmail
             ? f.emailTypoSuggestion(data.suggestedEmail)
-            : data.reason === 'disposable_domain'
+            : data?.reason === 'disposable_domain'
             ? f.fieldErrorMessages.workEmailDisposable
-            : data.reason === 'no_mx_records'
+            : data?.reason === 'no_mx_records'
             ? f.fieldErrorMessages.workEmailDomainInvalid
-            : data.reason === 'mailbox_not_found'
+            : data?.reason === 'mailbox_not_found'
             ? f.fieldErrorMessages.workEmailNotFound
             : f.fieldErrorMessages.workEmail;
         setEmailCheckStatus('invalid');
@@ -394,6 +403,9 @@ export default function MultiStepFunnel({
         setFieldErrors((prev) => ({ ...prev, workEmail: msg }));
         return;
       }
+
+      // Rate limit or server outage: do not block the lead here. /api/lead-capture
+      // repeats the authoritative MX check before anything is persisted or sent.
       setEmailCheckStatus('valid');
       setEmailCheckError(null);
     } catch {

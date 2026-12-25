@@ -6,7 +6,27 @@ import { createServer } from 'vite';
 
 let server;
 let emailCheck;
+let verifyRoute;
+let leadCaptureRoute;
 let resolverCalls = [];
+let rateLimitCounter = 0;
+
+const verifyHeaders = {
+  host: '127.0.0.1:5199',
+  origin: 'http://127.0.0.1:5199',
+  'content-type': 'application/json',
+  'sec-fetch-site': 'same-origin',
+};
+
+async function postVerify(email) {
+  // Distinct remote addresses keep route tests independent of the 24/10min rate limit.
+  rateLimitCounter += 1;
+  return verifyRoute.handleVerifyEmail({
+    headers: verifyHeaders,
+    body: { email },
+    remoteAddress: `203.0.113.${rateLimitCounter}`,
+  });
+}
 
 function dnsError(code) {
   return Object.assign(new Error(`queryMx ${code}`), { code });
@@ -19,6 +39,8 @@ before(async () => {
     logLevel: 'silent',
   });
   emailCheck = await server.ssrLoadModule('/api/_lib/email-check.ts');
+  verifyRoute = await server.ssrLoadModule('/api/verify-email.ts');
+  leadCaptureRoute = await server.ssrLoadModule('/api/lead-capture.ts');
 });
 
 after(async () => {
@@ -106,6 +128,121 @@ test('Temporary DNS error: SERVFAIL fails open explicitly and logs no PII', asyn
   const logText = warnings.join('\n');
   assert.match(logText, /SERVFAIL/);
   assert.doesNotMatch(logText, /Lead\.Person|Sensible-Firma/i);
+});
+
+test('Routing: API routes are pinned to the Node.js runtime for dns/promises', () => {
+  assert.equal(verifyRoute.runtime, 'nodejs');
+  assert.equal(leadCaptureRoute.runtime, 'nodejs');
+});
+
+test('Unknown resolver error: fails closed instead of silently accepting the address', async () => {
+  emailCheck.setMxResolverForTesting(async () => {
+    throw new TypeError('unexpected resolver bug for secret-domain.example');
+  });
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => {
+    warnings.push(args.map(String).join(' '));
+  };
+  let result;
+  try {
+    result = await emailCheck.verifyEmailDomainAndMailbox('person@secret-domain.example');
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.equal(result.valid, false);
+  assert.equal(result.reason, 'dns_check_failed');
+  assert.equal(result.dnsStatus, 'error');
+  assert.equal(result.mxFound, false);
+  const logText = warnings.join('\n');
+  assert.match(logText, /fail-closed/);
+  assert.doesNotMatch(logText, /secret-domain|person@/i);
+});
+
+test('HTTP route: typo returns 400 with correction hint and never touches DNS', async () => {
+  const res = await postVerify('test@gnaol.com');
+  assert.equal(res.status, 400);
+  assert.equal(res.payload.ok, false);
+  assert.equal(res.payload.valid, false);
+  assert.equal(res.payload.reason, 'domain_typo');
+  assert.equal(res.payload.suggestedEmail, 'test@gmail.com');
+  assert.match(String(res.payload.error), /Did you mean test@gmail\.com\?/);
+  assert.equal(resolverCalls.length, 0);
+});
+
+test('HTTP route: missing MX (ENOTFOUND / ENODATA) returns 400 with clear error', async () => {
+  for (const code of ['ENOTFOUND', 'ENODATA']) {
+    emailCheck.setMxResolverForTesting(async () => {
+      throw dnsError(code);
+    });
+    const res = await postVerify('test@asdfghjkl-gibts-nicht-12345.com');
+    assert.equal(res.status, 400, code);
+    assert.equal(res.payload.ok, false, code);
+    assert.equal(res.payload.valid, false, code);
+    assert.equal(res.payload.reason, 'no_mx_records', code);
+    assert.equal(res.payload.dnsStatus, 'missing', code);
+    assert.match(String(res.payload.error), /no valid mail server/i, code);
+  }
+});
+
+test('HTTP route: valid domain returns 200 with ok/valid true', async () => {
+  const res = await postVerify('info@veltorcore.com');
+  assert.equal(res.status, 200);
+  assert.equal(res.payload.ok, true);
+  assert.equal(res.payload.valid, true);
+  assert.equal(res.payload.reason, null);
+  assert.equal(res.payload.error, null);
+  assert.equal(res.payload.mxFound, true);
+  assert.equal(res.payload.dnsStatus, 'ok');
+});
+
+test('HTTP route: temporary SERVFAIL/ESERVFAIL fails open with 200 + warning and no PII log', async () => {
+  for (const code of ['SERVFAIL', 'ESERVFAIL']) {
+    emailCheck.setMxResolverForTesting(async () => {
+      throw dnsError(code);
+    });
+    const warnings = [];
+    const originalWarn = console.warn;
+    console.warn = (...args) => {
+      warnings.push(args.map(String).join(' '));
+    };
+    let res;
+    try {
+      res = await postVerify('Lead.Person@Sensible-Firma.de');
+    } finally {
+      console.warn = originalWarn;
+    }
+    assert.equal(res.status, 200, code);
+    assert.equal(res.payload.ok, true, code);
+    assert.equal(res.payload.valid, true, code);
+    assert.equal(res.payload.dnsStatus, 'temp_error_fail_open', code);
+    assert.match(String(res.payload.warning), /temporarily unavailable/i, code);
+    const logText = warnings.join('\n');
+    assert.match(logText, new RegExp(code));
+    assert.doesNotMatch(logText, /Lead\.Person|Sensible-Firma/i);
+  }
+});
+
+test('HTTP route: unexpected internal resolver error fails closed with 400', async () => {
+  emailCheck.setMxResolverForTesting(async () => {
+    throw new TypeError('boom');
+  });
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => {
+    warnings.push(args.map(String).join(' '));
+  };
+  let res;
+  try {
+    res = await postVerify('lead@irgendeine-firma.de');
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.equal(res.status, 400);
+  assert.equal(res.payload.valid, false);
+  assert.equal(res.payload.reason, 'dns_check_failed');
+  assert.match(String(res.payload.error), /could not be verified/i);
+  assert.doesNotMatch(warnings.join('\n'), /irgendeine-firma|lead@/i);
 });
 
 test('Hard timeout: hanging MX lookup fails open after ~2s without leaking email/domain', async () => {

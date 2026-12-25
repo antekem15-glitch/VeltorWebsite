@@ -3,7 +3,10 @@
 
 export const runtime = 'nodejs';
 
-import { verifyEmailDomainAndMailbox } from './_lib/email-check.js';
+import {
+  verifyEmailDomainAndMailbox,
+  type EmailCheckResult,
+} from './_lib/email-check.js';
 import {
   checkSharedRateLimit,
   extractTrustedClientIp,
@@ -31,6 +34,26 @@ interface VerifyEmailResponse {
 const RATE_WINDOW_SECONDS = 600;
 const RATE_MAX_REQUESTS = 24;
 const MAX_BODY_BYTES = 1_024;
+
+function rejectionMessage(result: EmailCheckResult): string {
+  switch (result.reason) {
+    case 'domain_typo':
+      return result.suggestedEmail
+        ? `Possible typo in the email domain. Did you mean ${result.suggestedEmail}?`
+        : 'Possible typo in the email domain. Please check the spelling.';
+    case 'disposable_domain':
+      return 'Please use a permanent business email address rather than a disposable or placeholder address.';
+    case 'no_mx_records':
+      return 'This email domain has no valid mail server (MX record). Please check the spelling.';
+    case 'mailbox_not_found':
+      return 'This email address does not appear to exist. Please check your spelling.';
+    case 'dns_check_failed':
+      return 'The email domain could not be verified right now. Please try again.';
+    case 'invalid_syntax':
+    default:
+      return 'Please enter a valid email address.';
+  }
+}
 
 export async function handleVerifyEmail(input: VerifyEmailInput): Promise<VerifyEmailResponse> {
   const { headers, body, remoteAddress } = input;
@@ -80,18 +103,45 @@ export async function handleVerifyEmail(input: VerifyEmailInput): Promise<Verify
   const email = body.email.trim().toLowerCase().slice(0, 160);
   const result = await verifyEmailDomainAndMailbox(email);
 
+  if (!result.valid) {
+    return {
+      status: 400,
+      corsOrigin,
+      payload: {
+        ok: false,
+        valid: false,
+        reason: result.reason ?? 'invalid_syntax',
+        error: rejectionMessage(result),
+        suggestedEmail: result.suggestedEmail ?? null,
+        suggestedDomain: result.suggestedDomain ?? null,
+        mxFound: result.mxFound,
+        dnsStatus: result.dnsStatus,
+        mailboxChecked: result.mailboxChecked,
+        mailboxExists: result.mailboxExists,
+      },
+    };
+  }
+
   return {
     status: 200,
     corsOrigin,
     payload: {
       ok: true,
-      valid: result.valid,
-      reason: result.reason ?? null,
-      suggestedEmail: result.suggestedEmail ?? null,
+      valid: true,
+      reason: null,
+      error: null,
+      suggestedEmail: null,
+      suggestedDomain: null,
       mxFound: result.mxFound,
       dnsStatus: result.dnsStatus,
       mailboxChecked: result.mailboxChecked,
       mailboxExists: result.mailboxExists,
+      ...(result.dnsStatus === 'temp_error_fail_open'
+        ? {
+            warning:
+              'DNS verification is temporarily unavailable; the email was accepted provisionally.',
+          }
+        : {}),
     },
   };
 }
