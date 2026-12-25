@@ -1,9 +1,9 @@
 import { OPERATOR, type ContentBundle } from './shared';
 
 export const DACH_CONTENT: ContentBundle = {
-  metaTitle: 'VELTOR | Schnelle B2B-Websites, Landingpages & automatische Anfrage-Prüfung (AT / DE)',
+  metaTitle: 'VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik',
   metaDescription:
-    'Schnelle B2B-Websites (unter 1,5 s), Landingpages für Google & Meta Ads und Anfrage-Automatik in unter 60 Sek. ab €4.900.',
+    'Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Landingpages und automatische Anfrage-Prüfung in unter 60 Sek. ab €4.900.',
   skipToContent: 'Direkt zum Inhalt springen',
   nav: {
     sectors: 'Branchen',

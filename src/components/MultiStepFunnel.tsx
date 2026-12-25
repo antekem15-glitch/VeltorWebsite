@@ -15,6 +15,7 @@ import type { JurisdictionId, VariantId } from '../config/offerVariants';
 import { type ContentBundle, type SectorId, type TierId } from '../i18n/shared';
 import { getAttribution } from '../utils/attribution';
 import { pushFunnelEvent } from '../utils/consentManager';
+import { suggestCorrectedEmail } from '../../api/_lib/email-domain-typo';
 import type { EstimatorSelection } from './SystemEstimator';
 import { saveLastSubmission, type LeadSubmissionResult } from '../utils/submissionStore';
 
@@ -41,6 +42,7 @@ interface VerifyEmailApiPayload {
   ok?: boolean;
   valid?: boolean;
   error?: string | null;
+  warning?: string | null;
   reason?:
     | 'invalid_syntax'
     | 'domain_typo'
@@ -77,31 +79,8 @@ const FREE_EMAIL_DOMAINS = new Set([
   'protonmail.com',
 ]);
 
-const EMAIL_TYPO_MAP: Record<string, string> = {
-  'gnaol.com': 'gmail.com',
-  'gmaill.com': 'gmail.com',
-  'gmial.com': 'gmail.com',
-  'gmai.com': 'gmail.com',
-  'gmal.com': 'gmail.com',
-  'gnail.com': 'gmail.com',
-  'gmail.con': 'gmail.com',
-  'hotnail.com': 'hotmail.com',
-  'hotmial.com': 'hotmail.com',
-  'outlok.com': 'outlook.com',
-  'yaho.com': 'yahoo.com',
-  'iclod.com': 'icloud.com',
-  't-onlien.de': 't-online.de',
-};
-
 function detectEmailTypo(email: string): string | null {
-  const trimmed = email.trim().toLowerCase();
-  const atIdx = trimmed.indexOf('@');
-  if (atIdx <= 0) return null;
-  const local = trimmed.slice(0, atIdx);
-  const domain = trimmed.slice(atIdx + 1);
-  const fixedDomain = EMAIL_TYPO_MAP[domain];
-  if (!fixedDomain) return null;
-  return `${local}@${fixedDomain}`;
+  return suggestCorrectedEmail(email);
 }
 
 function inferCompanyFromEmail(email: string): { company: string; domain: string } | null {

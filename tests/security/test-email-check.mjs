@@ -56,15 +56,77 @@ beforeEach(() => {
   });
 });
 
-test('Typo: common domain typo is rejected with correction suggestion before DNS', async () => {
+test('Typo with existing MX: domain is accepted with correction suggestion', async () => {
   const result = await emailCheck.verifyEmailDomainAndMailbox('  Max.Mustermann@GNAOL.COM ');
-  assert.equal(result.valid, false);
-  assert.equal(result.reason, 'domain_typo');
+  assert.equal(result.valid, true);
+  assert.equal(result.reason, undefined);
   assert.equal(result.suggestedDomain, 'gmail.com');
   assert.equal(result.suggestedEmail, 'max.mustermann@gmail.com');
-  assert.equal(result.dnsStatus, 'skipped');
-  assert.equal(result.mxFound, false);
-  assert.equal(resolverCalls.length, 0);
+  assert.equal(result.dnsStatus, 'ok');
+  assert.equal(result.mxFound, true);
+  assert.deepEqual(resolverCalls, ['gnaol.com']);
+});
+
+test('Typo without MX: domain is rejected as domain_typo with correction suggestion after DNS', async () => {
+  const cases = [
+    ['test@gnaol.com', 'test@gmail.com'],
+    ['max@gmail.co', 'max@gmail.com'],
+    ['max@gmail.cm', 'max@gmail.com'],
+    ['max@gamil.com', 'max@gmail.com'],
+    ['max@hotmial.com', 'max@hotmail.com'],
+  ];
+  for (const [email, suggestedEmail] of cases) {
+    resolverCalls = [];
+    emailCheck.setMxResolverForTesting(async (domain) => {
+      resolverCalls.push(domain);
+      throw dnsError('ENOTFOUND');
+    });
+    const result = await emailCheck.verifyEmailDomainAndMailbox(email);
+    assert.equal(result.valid, false, email);
+    assert.equal(result.reason, 'domain_typo', email);
+    assert.equal(result.suggestedEmail, suggestedEmail, email);
+    assert.equal(result.dnsStatus, 'missing', email);
+    assert.equal(result.mxFound, false, email);
+    assert.equal(resolverCalls.length, 1, email);
+  }
+});
+
+test('Typo fuzzy: near-miss domains with MX are accepted with suggestion (incl. gil.com)', async () => {
+  const cases = [
+    ['ante.katic18@gil.com', 'ante.katic18@gmail.com'],
+    ['max@gmail.co', 'max@gmail.com'],
+    ['max@gmail.cm', 'max@gmail.com'],
+    ['max@gamil.com', 'max@gmail.com'],
+    ['max@hotmial.com', 'max@hotmail.com'],
+  ];
+  for (const [email, suggestedEmail] of cases) {
+    const result = await emailCheck.verifyEmailDomainAndMailbox(email);
+    assert.equal(result.valid, true, email);
+    assert.equal(result.reason, undefined, email);
+    assert.equal(result.suggestedEmail, suggestedEmail, email);
+    assert.equal(result.mxFound, true, email);
+    assert.equal(result.dnsStatus, 'ok', email);
+  }
+  assert.ok(resolverCalls.length > 0);
+});
+
+test('Typo fuzzy: real mailbox providers and unrelated domains are not misflagged', async () => {
+  for (const email of [
+    'a@gmail.com',
+    'a@googlemail.com',
+    'a@gmx.de',
+    'a@gmx.com',
+    'a@web.de',
+    'a@mail.com',
+    'a@aol.com',
+    'a@bol.com',
+    'a@gmail.de',
+  ]) {
+    const result = await emailCheck.verifyEmailDomainAndMailbox(email);
+    assert.equal(result.reason, undefined, `${email} must not be a typo`);
+    assert.equal(result.valid, true, email);
+    assert.equal(result.dnsStatus, 'ok', email);
+  }
 });
 
 test('Missing MX: definitive DNS errors are rejected as no_mx_records', async () => {
@@ -159,15 +221,47 @@ test('Unknown resolver error: fails closed instead of silently accepting the add
   assert.doesNotMatch(logText, /secret-domain|person@/i);
 });
 
-test('HTTP route: typo returns 400 with correction hint and never touches DNS', async () => {
+test('HTTP route: typo domain with MX (gnaol.com) returns 200 with suggestion warning', async () => {
+  const res = await postVerify('test@gnaol.com');
+  assert.equal(res.status, 200);
+  assert.equal(res.payload.ok, true);
+  assert.equal(res.payload.valid, true);
+  assert.equal(res.payload.reason, null);
+  assert.equal(res.payload.suggestedEmail, 'test@gmail.com');
+  assert.equal(res.payload.mxFound, true);
+  assert.equal(res.payload.dnsStatus, 'ok');
+  assert.match(String(res.payload.warning), /Did you mean test@gmail\.com\?/);
+  assert.match(String(res.payload.warning), /accepted/i);
+  assert.deepEqual(resolverCalls, ['gnaol.com']);
+});
+
+test('HTTP route: gil.com typo with MX returns 200 with gmail.com suggestion warning', async () => {
+  const res = await postVerify('ante.katic18@gil.com');
+  assert.equal(res.status, 200);
+  assert.equal(res.payload.ok, true);
+  assert.equal(res.payload.valid, true);
+  assert.equal(res.payload.reason, null);
+  assert.equal(res.payload.suggestedEmail, 'ante.katic18@gmail.com');
+  assert.equal(res.payload.mxFound, true);
+  assert.equal(res.payload.dnsStatus, 'ok');
+  assert.match(String(res.payload.warning), /Did you mean ante\.katic18@gmail\.com\?/);
+  assert.deepEqual(resolverCalls, ['gil.com']);
+});
+
+test('HTTP route: typo domain without MX returns 400 with correction hint', async () => {
+  emailCheck.setMxResolverForTesting(async (domain) => {
+    resolverCalls.push(domain);
+    throw dnsError('ENOTFOUND');
+  });
   const res = await postVerify('test@gnaol.com');
   assert.equal(res.status, 400);
   assert.equal(res.payload.ok, false);
   assert.equal(res.payload.valid, false);
   assert.equal(res.payload.reason, 'domain_typo');
   assert.equal(res.payload.suggestedEmail, 'test@gmail.com');
+  assert.equal(res.payload.dnsStatus, 'missing');
   assert.match(String(res.payload.error), /Did you mean test@gmail\.com\?/);
-  assert.equal(resolverCalls.length, 0);
+  assert.deepEqual(resolverCalls, ['gnaol.com']);
 });
 
 test('HTTP route: missing MX (ENOTFOUND / ENODATA) returns 400 with clear error', async () => {

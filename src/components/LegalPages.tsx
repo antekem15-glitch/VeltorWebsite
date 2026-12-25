@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
-import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
+import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import CookieBanner from './CookieBanner';
 import Header from './Header';
@@ -28,7 +28,6 @@ export default function LegalPages({
   variant,
   onJumpToFunnel,
 }: LegalPagesProps) {
-  const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
   const [cookieOpenCount, setCookieOpenCount] = useState(0);
 
   const title =
@@ -44,11 +43,6 @@ export default function LegalPages({
       : pageType === 'privacy'
       ? t.legal.privacyBlocks
       : t.legal.accessibilityBlocks;
-
-  useEffect(() => {
-    document.documentElement.lang = activeJur.lang;
-    document.title = `${title} | ${OPERATOR.brand}`;
-  }, [activeJur.lang, title]);
 
   return (
     <div className="min-h-screen bg-ivory text-ink">

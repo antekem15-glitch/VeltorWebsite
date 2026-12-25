@@ -1,9 +1,9 @@
 import { OPERATOR, type ContentBundle } from './shared';
 
 export const IE_CONTENT: ContentBundle = {
-  metaTitle: 'VELTOR | Fast B2B Websites, Landing Pages & Automated Enquiry Filtering (Ireland)',
+  metaTitle: 'VELTOR | Fast B2B Websites & Enquiry Filtering (IE)',
   metaDescription:
-    'Fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated enquiry filtering in under 60 seconds from €4,900 one-time build for Irish firms.',
+    'Fast mobile B2B websites (under 1.5 s), Google & Meta Ads landing pages, and automated enquiry filtering in under 60 sec from €4,900.',
   skipToContent: 'Skip to main content',
   nav: {
     sectors: 'Sectors',

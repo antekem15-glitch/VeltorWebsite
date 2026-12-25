@@ -32,7 +32,7 @@ export default function Header({
       <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
         <div className="mx-auto flex min-h-[66px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
           <a
-            href={`/?region=${jurisdiction}`}
+            href={jurisdiction === 'dach' ? '/' : `/?region=${jurisdiction}`}
             aria-label={`${OPERATOR.brand} Home`}
             className="flex min-h-[44px] min-w-0 items-center gap-3 text-chalk no-underline transition-opacity duration-150 hover:opacity-90"
           >

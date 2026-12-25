@@ -1,5 +1,6 @@
 // VELTOR Funnel Email Verification Endpoint (/api/verify-email)
-// Performs 3-stage validation: typo check, disposable hygiene, and DNS MX lookup.
+// Performs 3-stage validation: typo hint, disposable hygiene, and DNS MX lookup.
+// Typo-like domains are accepted when they exist with valid MX records.
 
 export const runtime = 'nodejs';
 
@@ -122,6 +123,20 @@ export async function handleVerifyEmail(input: VerifyEmailInput): Promise<Verify
     };
   }
 
+  const warnings: string[] = [];
+  if (result.dnsStatus === 'temp_error_fail_open') {
+    warnings.push(
+      'DNS verification is temporarily unavailable; the email was accepted provisionally.'
+    );
+  }
+  if (result.suggestedEmail) {
+    warnings.push(
+      result.dnsStatus === 'ok'
+        ? `Possible typo in the email domain. Did you mean ${result.suggestedEmail}? The domain has valid mail servers and was accepted.`
+        : `Possible typo in the email domain. Did you mean ${result.suggestedEmail}?`
+    );
+  }
+
   return {
     status: 200,
     corsOrigin,
@@ -130,18 +145,13 @@ export async function handleVerifyEmail(input: VerifyEmailInput): Promise<Verify
       valid: true,
       reason: null,
       error: null,
-      suggestedEmail: null,
-      suggestedDomain: null,
+      suggestedEmail: result.suggestedEmail ?? null,
+      suggestedDomain: result.suggestedDomain ?? null,
       mxFound: result.mxFound,
       dnsStatus: result.dnsStatus,
       mailboxChecked: result.mailboxChecked,
       mailboxExists: result.mailboxExists,
-      ...(result.dnsStatus === 'temp_error_fail_open'
-        ? {
-            warning:
-              'DNS verification is temporarily unavailable; the email was accepted provisionally.',
-          }
-        : {}),
+      ...(warnings.length > 0 ? { warning: warnings.join(' ') } : {}),
     },
   };
 }

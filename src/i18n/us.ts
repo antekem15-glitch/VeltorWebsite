@@ -134,9 +134,9 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
 };
 
 export const US_CONTENT: ContentBundle = {
-  metaTitle: 'VELTOR | Fast B2B Websites, Landing Pages & Automated Inquiry Filtering (USA)',
+  metaTitle: 'VELTOR | Fast B2B Websites & Inquiry Filtering (US)',
   metaDescription:
-    'Fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated inquiry filtering in under 60 seconds from $4,900 one-time build for US firms.',
+    'Fast mobile B2B websites (under 1.5 s), Google & Meta Ads landing pages, and automated inquiry filtering in under 60 sec from $4,900.',
   skipToContent: 'Skip to main content',
   nav: {
     sectors: 'Sectors',

@@ -36,7 +36,7 @@ export default function Hero({
             <div className="flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-7 lg:border-r lg:border-basalt-rule lg:p-9">
               <div className="min-w-0">
                 <h1 className="max-w-3xl break-words text-[clamp(1.75rem,3.9vw,3.3rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-chalk">
-                  {variant.heroTitle}
+                  {mode === 'CAMPAIGN_LANDING_PAGE' ? variant.campaignHeroTitle : variant.heroTitle}
                 </h1>
 
                 <p className="font-editorial mt-4 max-w-[60ch] text-base leading-relaxed text-chalk-muted sm:mt-5 sm:text-[1.16rem]">

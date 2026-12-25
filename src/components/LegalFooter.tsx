@@ -151,7 +151,7 @@ export default function LegalFooter({
 
               <div>
                 <a
-                  href={`/apply?region=${jurisdiction}`}
+                  href={jurisdiction === 'dach' ? '/apply' : `/apply?region=${jurisdiction}`}
                   className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-brass underline hover:text-brass-hover"
                 >
                   <span>{t.footer.directAdRouteLabel}</span>

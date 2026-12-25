@@ -26,6 +26,7 @@ export interface OfferVariantCopy {
   variantId: VariantId;
   authoritySubline: string;
   heroTitle: string;
+  campaignHeroTitle: string;
   heroSubtitle: string;
   primaryCta: string;
   primaryCtaBridge: string;
@@ -39,9 +40,10 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
       authoritySubline: 'Schnelle B2B-Websites & Anfrage-Prüfung | AT/DE, US & IE',
-      heroTitle: 'Passende B2B-Anfragen in unter 60 Sekunden vorprüfen und direkt in Ihren Kalender leiten.',
+      heroTitle: 'Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.',
+      campaignHeroTitle: 'Kostenloser Website-Check für schnellere B2B-Anfragen.',
       heroSubtitle:
-        'VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in Österreich, Deutschland, den USA und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
+        'Direkt in Ihren Kalender statt im Postfach: VELTOR baut schnelle Websites (unter 1,5 s am Handy), eigene Google- und Meta-Ads-Seiten und eine automatische Anfrage-Prüfung für Betriebe in Österreich, Deutschland, den USA und Irland. Einmaliger Festpreis ab €4.900 mit vollem Code-Eigentum.',
       primaryCta: 'Kostenlosen Website-Check anfordern',
       primaryCtaBridge: '4 Klicks (ca. 45 Sek.) · Persönliche Einschätzung von Ante Katic innerhalb von 1 Werktag',
       secondaryCta: 'Pakete & Festpreise ansehen',
@@ -52,9 +54,10 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
       authoritySubline: 'Schnelle Landingpages & Anfrage-Filter | AT & DE',
-      heroTitle: 'Bezahlte Anfragen gehen verloren, wenn Ihre Website am Handy 4 Sekunden lädt oder erst morgen jemand antwortet.',
+      heroTitle: 'Keine bezahlten B2B-Anfragen mehr an langsame Seiten verlieren.',
+      campaignHeroTitle: 'Kostenloser Website-Check für schnellere B2B-Anfragen.',
       heroSubtitle:
-        'Wir ersetzen langsame Seiten und offene Freitext-Formulare durch eine schnelle Website (unter 1,5 s) mit automatischer Vorprüfung in unter 60 Sekunden. Einmaliges Festpreis-Projekt ab €4.900 ohne laufendes Agentur-Abo.',
+        'Wenn Ihre Website am Handy 4 Sekunden lädt oder erst morgen jemand antwortet, springen Interessenten ab. Wir ersetzen langsame Seiten und offene Freitext-Formulare durch eine schnelle Website (unter 1,5 s) mit automatischer Vorprüfung in unter 60 Sekunden – als Einmal-Setup ab €4.900 ohne Agentur-Abo.',
       primaryCta: 'Website-Check & 15-Min-Termin sichern',
       primaryCtaBridge: '4 Klicks zum passenden Paket · Direkte Antwort innerhalb von 1 Werktag',
       secondaryCta: 'Pakete & Festpreise ansehen',
@@ -67,9 +70,10 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
       authoritySubline: 'Fast B2B Websites & Enquiry Filtering | Republic of Ireland',
-      heroTitle: 'Turn website visitors into qualified booked calls in under 60 seconds.',
+      heroTitle: 'Turn website visitors into booked calls in 60 seconds.',
+      campaignHeroTitle: 'Free B2B Website Audit for Faster Qualified Enquiries.',
       heroSubtitle:
-        'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated enquiry filtering for Irish B2B and local service firms. One-time fixed build from €4,900 with full code ownership.',
+        'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated enquiry filtering that turns visitors into qualified booked calls for Irish B2B and local service firms. One-time fixed build from €4,900 with full code ownership.',
       primaryCta: 'Get My Free Website Audit',
       primaryCtaBridge: '4 quick clicks (45 sec) · Direct review from Ante Katic within 1 working day',
       secondaryCta: 'See Packages & Prices',
@@ -80,9 +84,10 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
       authoritySubline: 'Sub-1.5 s Landing Pages & Enquiry Filtering | Ireland',
-      heroTitle: 'Stop losing paid enquiries to a slow mobile site or a blank contact box.',
+      heroTitle: 'Stop losing paid enquiries to slow mobile sites.',
+      campaignHeroTitle: 'Free B2B Website Audit for Faster Qualified Enquiries.',
       heroSubtitle:
-        'We replace slow pages and unstructured contact forms with a sub-1.5 s website that checks scope, Eircode, and timing in under 60 seconds. Fixed one-time build from €4,900 aligned with EU GDPR and Irish ePrivacy rules.',
+        'We replace slow pages and blank, unstructured contact forms with a sub-1.5 s website that checks scope, Eircode, and timing in under 60 seconds. Fixed one-time build from €4,900 aligned with EU GDPR and Irish ePrivacy rules.',
       primaryCta: 'Request Website Audit & Call',
       primaryCtaBridge: '4 clicks for tier and build window · Reply within 1 working day',
       secondaryCta: 'See Packages & Prices',
@@ -90,14 +95,15 @@ export const OFFER_VARIANTS: Record<JurisdictionId, Record<VariantId, OfferVaria
         'Honest scope fit: designed for Irish firms with an established offer and team capacity to handle qualified calls.',
     },
   },
-us: {
+  us: {
     A: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'A',
       authoritySubline: 'Fast B2B Websites & Inquiry Filtering | United States',
-      heroTitle: 'Turn website visitors into qualified booked calls in under 60 seconds.',
+      heroTitle: 'Turn website visitors into booked calls in 60 seconds.',
+      campaignHeroTitle: 'Free B2B Website Audit for Faster Qualified Inquiries.',
       heroSubtitle:
-        'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated inquiry filtering for US B2B and local service firms. One-time fixed build from $4,900 with full code ownership.',
+        'VELTOR builds fast mobile websites (under 1.5 s), dedicated Google and Meta Ads landing pages, and automated inquiry filtering that turns visitors into qualified booked calls for US B2B and local service firms. One-time fixed build from $4,900 with full code ownership.',
       primaryCta: 'Get My Free Website Audit',
       primaryCtaBridge: '4 quick clicks (45 sec) · Direct review from Ante Katic within 1 business day',
       secondaryCta: 'See Packages & Pricing',
@@ -108,9 +114,10 @@ us: {
       offerId: 'veltor_high_ticket_setup',
       variantId: 'B',
       authoritySubline: 'Sub-1.5 s Landing Pages & Inquiry Filtering | United States',
-      heroTitle: 'Stop losing paid inquiries to a slow mobile site or a blank contact box.',
+      heroTitle: 'Stop losing paid inquiries to slow mobile sites.',
+      campaignHeroTitle: 'Free B2B Website Audit for Faster Qualified Inquiries.',
       heroSubtitle:
-        'We replace slow pages and unstructured contact forms with a sub-1.5 s website that checks scope, ZIP code, and timing in under 60 seconds. Fixed one-time build from $4,900 aligned with CAN-SPAM & US B2B standards.',
+        'We replace slow pages and blank, unstructured contact forms with a sub-1.5 s website that checks scope, ZIP code, and timing in under 60 seconds. Fixed one-time build from $4,900 aligned with CAN-SPAM & US B2B standards.',
       primaryCta: 'Request Website Audit & Call',
       primaryCtaBridge: '4 clicks for tier and build window · Reply within 1 business day',
       secondaryCta: 'See Packages & Pricing',

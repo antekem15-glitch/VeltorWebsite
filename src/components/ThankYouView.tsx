@@ -3,6 +3,7 @@ import { ArrowLeft, Calendar, CheckCircle2, ExternalLink, Mail, ShieldCheck } fr
 import type { JurisdictionId } from '../config/offerVariants';
 import { JURISDICTIONS, OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LeadSubmissionResult } from '../utils/submissionStore';
+import { applyDocumentSeoMeta } from '../utils/seoMeta';
 import CookieBanner from './CookieBanner';
 import ExternalEmbedGate from './ExternalEmbedGate';
 import JurisdictionSwitcher from './JurisdictionSwitcher';
@@ -57,8 +58,16 @@ export default function ThankYouView({
   const calEmbedUrl = resolveSafeCalEmbedUrl(OPERATOR.calLink);
 
   useEffect(() => {
-    document.documentElement.lang = activeJur.lang;
-    document.title = ty.pageTitle;
+    const thankYouPath = jurisdiction === 'dach' ? '/danke' : '/thank-you';
+    applyDocumentSeoMeta({
+      lang: activeJur.lang,
+      title: ty.pageTitle,
+      description:
+        jurisdiction === 'dach'
+          ? 'Bestätigung Ihrer VELTOR Website-Check-Anfrage und direkte Buchung Ihres 15-Minuten-Termins.'
+          : 'Confirmation of your VELTOR website audit request and direct 15-minute discovery call booking.',
+      canonicalUrl: `${OPERATOR.domain}${thankYouPath}`,
+    });
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
@@ -76,7 +85,7 @@ export default function ThankYouView({
         robotsEl.setAttribute('content', 'index, follow');
       }
     };
-  }, [activeJur.lang, ty.pageTitle]);
+  }, [activeJur.lang, jurisdiction, ty.pageTitle]);
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
@@ -86,7 +95,7 @@ export default function ThankYouView({
         <div className="mx-auto flex min-h-[64px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <a
-              href={`/?region=${jurisdiction}`}
+              href={jurisdiction === 'dach' ? '/' : `/?region=${jurisdiction}`}
               onClick={(e) => {
                 e.preventDefault();
                 onReturnHome();

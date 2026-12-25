@@ -5,11 +5,12 @@ import {
   type JurisdictionId,
   type VariantId,
 } from './config/offerVariants';
-import { JURISDICTIONS, type ContentBundle, type SectorId, type TierId } from './i18n/shared';
+import { type ContentBundle, type SectorId, type TierId } from './i18n/shared';
 import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
 import { normalizeJurisdictionPath, REGION_STORAGE_KEY, resolveInitialJurisdiction } from './utils/detectJurisdiction';
 import { scrollToSection } from './utils/scrollToSection';
+import { applyDocumentSeoMeta, getRouteSeoMeta } from './utils/seoMeta';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import SkipLink from './components/SkipLink';
@@ -151,7 +152,6 @@ export default function App() {
   const [cookieOpenCount, setCookieOpenCount] = useState(0);
   const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
 
-  const activeJur = JURISDICTIONS.find((j) => j.id === jurisdiction) || JURISDICTIONS[0];
   const t = contentBundle;
   const activeVariant = OFFER_VARIANTS[jurisdiction][variantId];
 
@@ -219,14 +219,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (legalPageType || isThankYouPage || pathname.startsWith('/audit/')) return;
-    document.documentElement.lang = activeJur.lang;
-    document.title = t.metaTitle;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', t.metaDescription);
-    }
-  }, [activeJur.lang, t.metaTitle, t.metaDescription, legalPageType, isThankYouPage, pathname]);
+    if (isThankYouPage || pathname.startsWith('/audit/')) return;
+    applyDocumentSeoMeta(getRouteSeoMeta(pathname, jurisdiction, legalPageType));
+  }, [jurisdiction, legalPageType, isThankYouPage, pathname]);
 
   if (pathname.startsWith('/audit/')) {
     const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');

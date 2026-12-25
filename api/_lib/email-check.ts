@@ -1,10 +1,11 @@
 // Server-side 3-Stage Email Domain & Hygiene Verification
-// Stage 1: Syntax & Typo-Check (0 ms, before DNS)
+// Stage 1: Syntax & Typo Detection (0 ms; typo-like domains are still DNS-verified and accepted when MX exists)
 // Stage 2: Disposable / Placeholder Domain Hygiene (0 ms, before DNS)
 // Stage 3: DNS MX-Record Check (node:dns/promises with 2s hard timeout + explicit temp-error fail-open)
 // Optional Stage 4: External Mailbox Existence Check (when API key is configured)
 import { resolveMx } from 'node:dns/promises';
 import { safeServerFetch } from './security.js';
+import { detectEmailDomainTypo } from './email-domain-typo.js';
 
 export type EmailCheckReason =
   | 'invalid_syntax'
@@ -29,22 +30,6 @@ export interface EmailCheckResult {
 
 const MX_LOOKUP_TIMEOUT_MS = 2_000;
 const API_CHECK_TIMEOUT_MS = 3_000;
-
-const EMAIL_DOMAIN_TYPO_MAP = new Map<string, string>([
-  ['gnaol.com', 'gmail.com'],
-  ['gmaill.com', 'gmail.com'],
-  ['gmial.com', 'gmail.com'],
-  ['gmai.com', 'gmail.com'],
-  ['gmal.com', 'gmail.com'],
-  ['gnail.com', 'gmail.com'],
-  ['gmail.con', 'gmail.com'],
-  ['hotnail.com', 'hotmail.com'],
-  ['hotmial.com', 'hotmail.com'],
-  ['outlok.com', 'outlook.com'],
-  ['yaho.com', 'yahoo.com'],
-  ['iclod.com', 'icloud.com'],
-  ['t-onlien.de', 't-online.de'],
-]);
 
 const DISPOSABLE_OR_PLACEHOLDER_DOMAINS = new Set([
   'example.com',
@@ -196,7 +181,8 @@ async function checkMailboxExistenceOptional(
 
 /**
  * 3-stage email validation:
- * 1) Syntax & common domain typo check (0 ms, before DNS)
+ * 1) Syntax & domain typo detection (0 ms). A typo-like domain is only rejected
+ *    if it has no MX records; existing domains are accepted with a suggestion hint.
  * 2) Disposable / placeholder domain hygiene (0 ms, before DNS)
  * 3) DNS MX lookup with hard timeout & explicit temporary-error fail-open
  * Note: Never logs plaintext email addresses or domains.
@@ -218,22 +204,17 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
   const local = email.slice(0, atIdx);
   const domain = email.slice(atIdx + 1).trim().toLowerCase();
 
-  // Stage 1: Fast 0ms domain typo check
-  const fixedDomain = EMAIL_DOMAIN_TYPO_MAP.get(domain);
-  if (fixedDomain) {
-    return {
-      valid: false,
-      reason: 'domain_typo',
-      suggestedDomain: fixedDomain,
-      suggestedEmail: `${local}@${fixedDomain}`,
-      mxFound: false,
-      dnsStatus: 'skipped',
-      mailboxChecked: false,
-      mailboxExists: null,
-    };
-  }
+  // Stage 1: Fast 0ms domain typo detection (curated + conservative fuzzy near-misses).
+  // We keep the suggestion, but the domain is only rejected if DNS proves it has no MX.
+  const fixedDomain = detectEmailDomainTypo(domain);
+  const typoFields: Pick<EmailCheckResult, 'suggestedDomain' | 'suggestedEmail'> = fixedDomain
+    ? {
+        suggestedDomain: fixedDomain,
+        suggestedEmail: `${local}@${fixedDomain}`,
+      }
+    : {};
 
-  // Stage 2: Disposable & placeholder domain hygiene
+  // Stage 2: Disposable & placeholder domain hygiene (always blocks, even if MX exists)
   if (isDisposableOrPlaceholderDomain(domain)) {
     return {
       valid: false,
@@ -254,6 +235,17 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
       return ex.length > 0 && ex !== '.';
     });
     if (activeMx.length === 0) {
+      if (fixedDomain) {
+        return {
+          valid: false,
+          reason: 'domain_typo',
+          ...typoFields,
+          mxFound: false,
+          dnsStatus: 'missing',
+          mailboxChecked: false,
+          mailboxExists: null,
+        };
+      }
       return {
         valid: false,
         reason: 'no_mx_records',
@@ -267,6 +259,17 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
   } catch (err) {
     const code = sanitizeErrorTag(err);
     if (DEFINITIVE_DNS_ERRORS.has(code)) {
+      if (fixedDomain) {
+        return {
+          valid: false,
+          reason: 'domain_typo',
+          ...typoFields,
+          mxFound: false,
+          dnsStatus: 'missing',
+          mailboxChecked: false,
+          mailboxExists: null,
+        };
+      }
       return {
         valid: false,
         reason: 'no_mx_records',
@@ -282,6 +285,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
       console.warn(`[email-check] DNS temporary failure (fail-open): code=${code}`);
       return {
         valid: true,
+        ...typoFields,
         mxFound: false,
         dnsStatus: 'temp_error_fail_open',
         mailboxChecked: false,
@@ -293,6 +297,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
     return {
       valid: false,
       reason: 'dns_check_failed',
+      ...typoFields,
       mxFound: false,
       dnsStatus: 'error',
       mailboxChecked: false,
@@ -300,11 +305,14 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
     };
   }
 
+  // An existing domain with valid MX is accepted even if its name looks like a typo;
+  // the suggestion is still returned so the UI can offer the correction.
   const mailbox = await checkMailboxExistenceOptional(email);
   if (mailbox.checked && mailbox.exists === false) {
     return {
       valid: false,
       reason: 'mailbox_not_found',
+      ...typoFields,
       mxFound,
       dnsStatus: 'ok',
       mailboxChecked: true,
@@ -314,6 +322,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
 
   return {
     valid: true,
+    ...typoFields,
     mxFound,
     dnsStatus: 'ok',
     mailboxChecked: mailbox.checked,
