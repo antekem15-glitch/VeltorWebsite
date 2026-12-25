@@ -448,6 +448,10 @@ export const DACH_CONTENT: ContentBundle = {
       company: 'Bitte geben Sie Ihren Unternehmensnamen ein.',
       phone: 'Bitte prüfen Sie das Nummernformat oder lassen Sie das Feld frei.',
       workEmail: 'Bitte geben Sie eine gültige geschäftliche E-Mail ein (z. B. name@unternehmen.at).',
+      workEmailDomainInvalid:
+        'Diese E-Mail-Domain hat keinen gültigen Mailserver (MX-Eintrag). Bitte prüfen Sie die Schreibweise.',
+      workEmailNotFound:
+        'Diese E-Mail-Adresse scheint nicht zu existieren. Bitte prüfen Sie Ihre Eingabe.',
       privacyAccepted: 'Bitte bestätigen Sie die Kenntnisnahme der Datenschutzerklärung.',
     },
     privacyTextBeforeLink: 'Ich habe die ',

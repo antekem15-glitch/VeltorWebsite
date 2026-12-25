@@ -271,6 +271,8 @@ export interface ContentBundle {
       company: string;
       phone: string;
       workEmail: string;
+      workEmailDomainInvalid: string;
+      workEmailNotFound: string;
       privacyAccepted: string;
     };
     privacyTextBeforeLink: string;

@@ -177,8 +177,18 @@ export default function MultiStepFunnel({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [emailCheckStatus, setEmailCheckStatus] = useState<'idle' | 'checking' | 'valid' | 'invalid'>('idle');
+  const [emailCheckError, setEmailCheckError] = useState<string | null>(null);
+  const emailCheckAbortRef = useRef<AbortController | null>(null);
+  const emailCheckTargetRef = useRef<string>('');
 
   const emailTypo = detectEmailTypo(workEmail);
+
+  useEffect(() => {
+    return () => {
+      emailCheckAbortRef.current?.abort();
+    };
+  }, []);
 
   // Persist non-PII funnel progress only after the visitor actually starts filling the funnel
   useEffect(() => {
@@ -304,7 +314,9 @@ export default function MultiStepFunnel({
         /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(
           normalized
         );
-      return valid ? undefined : f.fieldErrorMessages.workEmail;
+      if (!valid) return f.fieldErrorMessages.workEmail;
+      if (emailCheckStatus === 'invalid' && emailCheckError) return emailCheckError;
+      return undefined;
     }
     if (field === 'fullName') {
       const len = fullName.trim().length;
@@ -327,6 +339,55 @@ export default function MultiStepFunnel({
     return undefined;
   };
 
+  const verifyEmailRemote = async (rawEmail: string) => {
+    const trimmed = rawEmail.trim().toLowerCase();
+    if (!trimmed) return;
+    emailCheckAbortRef.current?.abort();
+    const controller = new AbortController();
+    emailCheckAbortRef.current = controller;
+    emailCheckTargetRef.current = trimmed;
+    setEmailCheckStatus('checking');
+    setEmailCheckError(null);
+
+    try {
+      const res = await fetch('/api/verify-email', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed }),
+        signal: controller.signal,
+      });
+      if (emailCheckTargetRef.current !== trimmed) return;
+      if (!res.ok) {
+        setEmailCheckStatus('valid');
+        return;
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        valid?: boolean;
+        reason?: 'invalid_syntax' | 'no_mx_records' | 'mailbox_not_found' | null;
+      };
+      if (emailCheckTargetRef.current !== trimmed) return;
+      if (data.ok && data.valid === false) {
+        const msg =
+          data.reason === 'no_mx_records'
+            ? f.fieldErrorMessages.workEmailDomainInvalid
+            : data.reason === 'mailbox_not_found'
+            ? f.fieldErrorMessages.workEmailNotFound
+            : f.fieldErrorMessages.workEmail;
+        setEmailCheckStatus('invalid');
+        setEmailCheckError(msg);
+        setFieldErrors((prev) => ({ ...prev, workEmail: msg }));
+        return;
+      }
+      setEmailCheckStatus('valid');
+      setEmailCheckError(null);
+    } catch {
+      if (controller.signal.aborted || emailCheckTargetRef.current !== trimmed) return;
+      setEmailCheckStatus('valid');
+    }
+  };
+
   const handleBlurField = (field: keyof FieldErrors) => {
     setTouchedFields((prev) => ({ ...prev, [field]: true }));
 
@@ -346,6 +407,10 @@ export default function MultiStepFunnel({
 
     const err = validateSingleField(field);
     setFieldErrors((prev) => ({ ...prev, [field]: err }));
+
+    if (field === 'workEmail' && !err) {
+      void verifyEmailRemote(workEmail);
+    }
 
     if (err) {
       pushFunnelEvent('form_validation_error', {
@@ -992,6 +1057,10 @@ export default function MultiStepFunnel({
                               onFocus={() => trackFirstFieldFocus('workEmail')}
                               onBlur={() => handleBlurField('workEmail')}
                               onChange={(e) => {
+                                emailCheckAbortRef.current?.abort();
+                                emailCheckTargetRef.current = '';
+                                setEmailCheckStatus('idle');
+                                setEmailCheckError(null);
                                 setWorkEmail(e.target.value);
                                 if (fieldErrors.workEmail) {
                                   setFieldErrors((prev) => ({ ...prev, workEmail: undefined }));
@@ -1004,16 +1073,23 @@ export default function MultiStepFunnel({
                               className={`min-h-[50px] w-full border bg-white px-3.5 pr-10 text-base text-ink placeholder:text-muted sm:text-sm ${
                                 fieldErrors.workEmail
                                   ? 'border-loss'
-                                  : isEmailValid
+                                  : isEmailValid && emailCheckStatus !== 'checking'
                                   ? 'border-signal'
                                   : 'border-muted'
                               }`}
                             />
-                            {isEmailValid && (
-                              <CheckCircle2
-                                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-signal"
+                            {emailCheckStatus === 'checking' ? (
+                              <Loader2
+                                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin text-muted"
                                 aria-hidden="true"
                               />
+                            ) : (
+                              isEmailValid && (
+                                <CheckCircle2
+                                  className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-signal"
+                                  aria-hidden="true"
+                                />
+                              )
                             )}
                           </div>
                           {emailTypo && (
@@ -1022,7 +1098,10 @@ export default function MultiStepFunnel({
                                 type="button"
                                 onClick={() => {
                                   setWorkEmail(emailTypo);
+                                  setEmailCheckStatus('idle');
+                                  setEmailCheckError(null);
                                   setFieldErrors((prev) => ({ ...prev, workEmail: undefined }));
+                                  void verifyEmailRemote(emailTypo);
                                 }}
                                 className="font-bold text-brass-ink underline hover:text-ink"
                               >

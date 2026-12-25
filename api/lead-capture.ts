@@ -28,6 +28,7 @@ import {
   signWebhookPayload,
   type ApiHeaderMap,
 } from './_lib/security.js';
+import { verifyEmailDomainAndMailbox } from './_lib/email-check.js';
 import { parseServerConsentCookie } from './consent-state.js';
 
 interface LeadRequestInput {
@@ -1032,6 +1033,23 @@ export async function handleLeadCapture({
     }
     if (!isValidEmail(workEmail)) {
       fieldErrors.workEmail = 'Please enter a valid business email address.';
+    } else {
+      const emailCheck = await verifyEmailDomainAndMailbox(workEmail);
+      if (!emailCheck.valid) {
+        if (emailCheck.reason === 'no_mx_records') {
+          fieldErrors.workEmail =
+            jurisdiction === 'dach'
+              ? 'Diese E-Mail-Domain hat keinen gültigen Mailserver (MX-Eintrag). Bitte prüfen Sie die Schreibweise.'
+              : 'This email domain has no valid mail server (MX record). Please check for typos.';
+        } else if (emailCheck.reason === 'mailbox_not_found') {
+          fieldErrors.workEmail =
+            jurisdiction === 'dach'
+              ? 'Diese E-Mail-Adresse scheint nicht zu existieren. Bitte prüfen Sie Ihre Eingabe.'
+              : 'This email address does not appear to exist. Please check your spelling.';
+        } else {
+          fieldErrors.workEmail = 'Please enter a valid business email address.';
+        }
+      }
     }
     if (!privacyAccepted) {
       fieldErrors.privacyAccepted = 'Privacy Policy acknowledgement is required.';

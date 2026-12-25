@@ -129,6 +129,40 @@ function localApiPlugin(): Plugin {
         }
       });
 
+      server.middlewares.use('/api/verify-email', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed.' }));
+          return;
+        }
+        try {
+          const body = await readJsonBody(req, 1_024);
+          const mod = await server.ssrLoadModule('/api/verify-email.ts');
+          const result = await mod.handleVerifyEmail({
+            headers: req.headers,
+            body,
+            remoteAddress: req.socket?.remoteAddress,
+          });
+          res.statusCode = result.status;
+          if (result.corsOrigin) {
+            res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          }
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
+          res.end(JSON.stringify(result.payload));
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : msg === 'INVALID_JSON' || err instanceof SyntaxError ? 400 : 500;
+          res.end(JSON.stringify({ ok: false, error: 'Email verification request could not be processed.' }));
+        }
+      });
+
       server.middlewares.use('/api/lead-capture', async (req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-store, max-age=0');

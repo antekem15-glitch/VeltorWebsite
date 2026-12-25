@@ -25,7 +25,7 @@ export default function Header({
   onJumpToFunnel,
   navHrefPrefix = '',
 }: HeaderProps) {
-  const regionShort = jurisdiction === 'dach' ? 'AT/DE' : jurisdiction === 'ie' ? 'IE' : 'US';
+  const regionShort = jurisdiction === 'dach' ? 'DE' : jurisdiction === 'ie' ? 'IE' : 'US';
 
   if (mode === 'CAMPAIGN_LANDING_PAGE') {
     return (
@@ -166,7 +166,7 @@ export default function Header({
         aria-label="Mobile section navigation"
         className="flex h-[45px] items-center justify-between gap-2 border-t border-basalt-rule bg-basalt-plaque px-3 sm:px-4 md:hidden"
       >
-        <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
+        <div className="flex min-w-0 items-center gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5">
           <a
             href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}

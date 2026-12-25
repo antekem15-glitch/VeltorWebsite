@@ -581,6 +581,10 @@ export const US_CONTENT: ContentBundle = {
       company: 'Please enter your company name.',
       phone: 'Please check the phone format or leave this optional field blank.',
       workEmail: 'Please enter a valid work email (e.g. name@company.com).',
+      workEmailDomainInvalid:
+        'This email domain has no valid mail server (MX record). Please check for typos.',
+      workEmailNotFound:
+        'This email address does not appear to exist. Please check your spelling.',
       privacyAccepted: 'Please confirm you have read the Privacy Policy.',
     },
     privacyTextBeforeLink: 'I have read and understood the ',
