@@ -5,6 +5,8 @@
 // 4. Deliverability: Reply-To founder inbox + Signed RFC-8058 One-Click Unsubscribe (/api/unsubscribe)
 
 import { randomBytes, timingSafeEqual } from 'node:crypto';
+
+export const runtime = 'nodejs';
 import {
   buildSupabaseServerHeaders,
   checkSharedRateLimit,
@@ -1036,7 +1038,17 @@ export async function handleLeadCapture({
     } else {
       const emailCheck = await verifyEmailDomainAndMailbox(workEmail);
       if (!emailCheck.valid) {
-        if (emailCheck.reason === 'no_mx_records') {
+        if (emailCheck.reason === 'domain_typo' && emailCheck.suggestedEmail) {
+          fieldErrors.workEmail =
+            jurisdiction === 'dach'
+              ? `Tippfehler erkannt. Meinten Sie ${emailCheck.suggestedEmail}?`
+              : `Possible typo detected. Did you mean ${emailCheck.suggestedEmail}?`;
+        } else if (emailCheck.reason === 'disposable_domain') {
+          fieldErrors.workEmail =
+            jurisdiction === 'dach'
+              ? 'Bitte verwenden Sie eine dauerhafte geschäftliche E-Mail-Adresse statt einer Wegwerf- oder Platzhalter-Adresse.'
+              : 'Please use a permanent business email address rather than a disposable or placeholder address.';
+        } else if (emailCheck.reason === 'no_mx_records') {
           fieldErrors.workEmail =
             jurisdiction === 'dach'
               ? 'Diese E-Mail-Domain hat keinen gültigen Mailserver (MX-Eintrag). Bitte prüfen Sie die Schreibweise.'

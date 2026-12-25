@@ -1,30 +1,69 @@
-// Server-side Email Syntax, DNS MX Record & Optional Mailbox Existence Verification
+// Server-side 3-Stage Email Domain & Hygiene Verification
+// Stage 1: Syntax & Typo-Check (0 ms, before DNS)
+// Stage 2: Disposable / Placeholder Domain Hygiene (0 ms, before DNS)
+// Stage 3: DNS MX-Record Check (node:dns/promises with 2s hard timeout + explicit temp-error fail-open)
+// Optional Stage 4: External Mailbox Existence Check (when API key is configured)
 import { resolveMx } from 'node:dns/promises';
 import { safeServerFetch } from './security.js';
 
 export type EmailCheckReason =
   | 'invalid_syntax'
+  | 'domain_typo'
+  | 'disposable_domain'
   | 'no_mx_records'
   | 'mailbox_not_found';
+
+export type EmailDnsStatus = 'skipped' | 'ok' | 'missing' | 'temp_error_fail_open';
 
 export interface EmailCheckResult {
   valid: boolean;
   reason?: EmailCheckReason;
+  suggestedEmail?: string;
+  suggestedDomain?: string;
   mxFound: boolean;
+  dnsStatus: EmailDnsStatus;
   mailboxChecked: boolean;
   mailboxExists: boolean | null;
 }
 
-const MX_LOOKUP_TIMEOUT_MS = 2_500;
+const MX_LOOKUP_TIMEOUT_MS = 2_000;
 const API_CHECK_TIMEOUT_MS = 3_000;
 
-const RESERVED_INVALID_DOMAINS = new Set([
+const EMAIL_DOMAIN_TYPO_MAP: Record<string, string> = {
+  'gnaol.com': 'gmail.com',
+  'gmaill.com': 'gmail.com',
+  'gmial.com': 'gmail.com',
+  'gmai.com': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'hotnail.com': 'hotmail.com',
+  'hotmial.com': 'hotmail.com',
+  'outlok.com': 'outlook.com',
+  'yaho.com': 'yahoo.com',
+  'iclod.com': 'icloud.com',
+  't-onlien.de': 't-online.de',
+};
+
+const DISPOSABLE_OR_PLACEHOLDER_DOMAINS = new Set([
   'example.com',
   'example.org',
   'example.net',
   'test.com',
   'localhost',
   'invalid',
+  'mailinator.com',
+  'guerrillamail.com',
+  'tempmail.com',
+  'temp-mail.org',
+  '10minutemail.com',
+  'yopmail.com',
+  'trashmail.com',
+  'throwawaymail.com',
+  'sharklasers.com',
+  'getnada.com',
+  'dispostable.com',
+  'fakeinbox.com',
 ]);
 
 const RESERVED_INVALID_TLDS = new Set(['local', 'internal', 'invalid', 'test', 'localhost']);
@@ -40,7 +79,9 @@ export function isValidEmailSyntax(email: string): boolean {
   );
 }
 
-async function resolveMxWithTimeout(domain: string): Promise<Array<{ exchange: string; priority: number }>> {
+async function resolveMxWithTimeout(
+  domain: string
+): Promise<Array<{ exchange: string; priority: number }>> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
@@ -103,9 +144,11 @@ async function checkMailboxExistenceOptional(
 }
 
 /**
- * Verifies email syntax, DNS MX records (rejecting non-existent domains and RFC 7505 Null MX),
- * and optionally checks mailbox existence when an external verifier API key is configured.
- * Transient DNS/network errors fail-open so legitimate leads are never blocked.
+ * 3-stage email validation:
+ * 1) Syntax & common domain typo check (0 ms, before DNS)
+ * 2) Disposable / placeholder domain hygiene (0 ms, before DNS)
+ * 3) DNS MX lookup with hard timeout & explicit temporary-error fail-open
+ * Note: Never logs plaintext email addresses or domains.
  */
 export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<EmailCheckResult> {
   const email = rawEmail.trim().toLowerCase();
@@ -114,23 +157,45 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
       valid: false,
       reason: 'invalid_syntax',
       mxFound: false,
+      dnsStatus: 'skipped',
       mailboxChecked: false,
       mailboxExists: null,
     };
   }
 
-  const domain = email.slice(email.indexOf('@') + 1);
-  const tld = domain.split('.').pop() || '';
-  if (RESERVED_INVALID_DOMAINS.has(domain) || RESERVED_INVALID_TLDS.has(tld)) {
+  const atIdx = email.indexOf('@');
+  const local = email.slice(0, atIdx);
+  const domain = email.slice(atIdx + 1).trim().toLowerCase();
+
+  // Stage 1: Fast 0ms domain typo check
+  const fixedDomain = EMAIL_DOMAIN_TYPO_MAP[domain];
+  if (fixedDomain) {
     return {
       valid: false,
-      reason: 'no_mx_records',
+      reason: 'domain_typo',
+      suggestedDomain: fixedDomain,
+      suggestedEmail: `${local}@${fixedDomain}`,
       mxFound: false,
+      dnsStatus: 'skipped',
       mailboxChecked: false,
       mailboxExists: null,
     };
   }
 
+  // Stage 2: Disposable & placeholder domain hygiene
+  const tld = domain.split('.').pop() || '';
+  if (DISPOSABLE_OR_PLACEHOLDER_DOMAINS.has(domain) || RESERVED_INVALID_TLDS.has(tld)) {
+    return {
+      valid: false,
+      reason: 'disposable_domain',
+      mxFound: false,
+      dnsStatus: 'skipped',
+      mailboxChecked: false,
+      mailboxExists: null,
+    };
+  }
+
+  // Stage 3: DNS MX lookup with hard timeout
   let mxFound = false;
   try {
     const records = await resolveMxWithTimeout(domain);
@@ -143,26 +208,31 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
         valid: false,
         reason: 'no_mx_records',
         mxFound: false,
+        dnsStatus: 'missing',
         mailboxChecked: false,
         mailboxExists: null,
       };
     }
     mxFound = true;
   } catch (err) {
-    const code = (err as { code?: string } | null)?.code || '';
+    const code = (err as { code?: string } | null)?.code || 'UNKNOWN';
     if (DEFINITIVE_DNS_ERRORS.has(code)) {
       return {
         valid: false,
         reason: 'no_mx_records',
         mxFound: false,
+        dnsStatus: 'missing',
         mailboxChecked: false,
         mailboxExists: null,
       };
     }
-    // Transient DNS error (timeout, EAI_AGAIN, etc.): fail-open
+    // Explicit handling of temporary DNS failures (SERVFAIL, ETIMEOUT, EAI_AGAIN, etc.):
+    // Fail-open without logging plaintext email or domain.
+    console.warn(`[email-check] DNS temporary failure (fail-open): code=${code}`);
     return {
       valid: true,
       mxFound: false,
+      dnsStatus: 'temp_error_fail_open',
       mailboxChecked: false,
       mailboxExists: null,
     };
@@ -174,6 +244,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
       valid: false,
       reason: 'mailbox_not_found',
       mxFound,
+      dnsStatus: 'ok',
       mailboxChecked: true,
       mailboxExists: false,
     };
@@ -182,6 +253,7 @@ export async function verifyEmailDomainAndMailbox(rawEmail: string): Promise<Ema
   return {
     valid: true,
     mxFound,
+    dnsStatus: 'ok',
     mailboxChecked: mailbox.checked,
     mailboxExists: mailbox.exists,
   };

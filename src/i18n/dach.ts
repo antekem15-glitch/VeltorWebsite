@@ -10,9 +10,9 @@ export const DACH_CONTENT: ContentBundle = {
     solutions: 'Pakete & Preise',
     process: 'Ablauf',
     proof: 'Nachweis',
-    proofMobile: 'Zum Nachweis',
-    sectorsMobile: 'Zu den Branchen',
-    solutionsMobile: 'Zu Paketen & Preisen',
+    proofMobile: 'Nachweis',
+    sectorsMobile: 'Branchen',
+    solutionsMobile: 'Pakete & Preise',
     auditCta: 'Audit anfordern',
     auditCtaShort: 'Gratis-Check',
     campaignTopBarCta: 'Check starten',
@@ -450,6 +450,8 @@ export const DACH_CONTENT: ContentBundle = {
       workEmail: 'Bitte geben Sie eine gültige geschäftliche E-Mail ein (z. B. name@unternehmen.at).',
       workEmailDomainInvalid:
         'Diese E-Mail-Domain hat keinen gültigen Mailserver (MX-Eintrag). Bitte prüfen Sie die Schreibweise.',
+      workEmailDisposable:
+        'Bitte verwenden Sie eine dauerhafte geschäftliche E-Mail-Adresse statt einer Wegwerf- oder Platzhalter-Adresse.',
       workEmailNotFound:
         'Diese E-Mail-Adresse scheint nicht zu existieren. Bitte prüfen Sie Ihre Eingabe.',
       privacyAccepted: 'Bitte bestätigen Sie die Kenntnisnahme der Datenschutzerklärung.',

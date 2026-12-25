@@ -42,17 +42,17 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                 }`}
               >
                 <div className="p-6 sm:p-7">
-                  <div className="flex items-start justify-between gap-3 border-b pb-4 border-current/15">
-                    <div>
+                  <div className="flex flex-wrap items-start justify-between gap-2.5 border-b pb-4 border-current/15">
+                    <div className="min-w-0 flex-1">
                       <h4
-                        className={`text-lg font-extrabold tracking-tight ${
+                        className={`min-w-0 break-words text-lg font-extrabold tracking-tight ${
                           tier.recommended ? 'text-ink' : 'text-chalk'
                         }`}
                       >
                         {tier.name}
                       </h4>
                       <p
-                        className={`mt-1.5 font-display text-2xl font-extrabold tracking-tight tabular-nums ${
+                        className={`mt-1.5 font-display text-xl font-extrabold tracking-tight tabular-nums sm:text-2xl ${
                           tier.recommended ? 'text-ink' : 'text-brass'
                         }`}
                       >
@@ -60,7 +60,7 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                       </p>
                     </div>
                     {tier.badge && (
-                      <span className="bg-basalt px-2.5 py-1 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-brass">
+                      <span className="shrink-0 whitespace-nowrap bg-basalt px-2.5 py-1 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-brass sm:text-[11px]">
                         {tier.badge}
                       </span>
                     )}

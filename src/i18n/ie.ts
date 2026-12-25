@@ -10,9 +10,9 @@ export const IE_CONTENT: ContentBundle = {
     solutions: 'Packages & Prices',
     process: 'How It Works',
     proof: 'Proof',
-    proofMobile: 'View Proof',
-    sectorsMobile: 'Explore Sectors',
-    solutionsMobile: 'See Packages & Prices',
+    proofMobile: 'Proof',
+    sectorsMobile: 'Sectors',
+    solutionsMobile: 'Packages',
     auditCta: 'Get Free Website Audit',
     auditCtaShort: 'Free Audit',
     campaignTopBarCta: 'Start Audit',
@@ -450,6 +450,8 @@ export const IE_CONTENT: ContentBundle = {
       workEmail: 'Please enter a valid work email (e.g. name@company.ie).',
       workEmailDomainInvalid:
         'This email domain has no valid mail server (MX record). Please check for typos.',
+      workEmailDisposable:
+        'Please use a permanent business email address rather than a disposable or placeholder address.',
       workEmailNotFound:
         'This email address does not appear to exist. Please check your spelling.',
       privacyAccepted: 'Please confirm you have read the Privacy Policy.',

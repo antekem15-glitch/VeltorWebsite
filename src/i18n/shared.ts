@@ -272,6 +272,7 @@ export interface ContentBundle {
       phone: string;
       workEmail: string;
       workEmailDomainInvalid: string;
+      workEmailDisposable: string;
       workEmailNotFound: string;
       privacyAccepted: string;
     };

@@ -63,13 +63,16 @@ const FREE_EMAIL_DOMAINS = new Set([
 ]);
 
 const EMAIL_TYPO_MAP: Record<string, string> = {
+  'gnaol.com': 'gmail.com',
+  'gmaill.com': 'gmail.com',
   'gmial.com': 'gmail.com',
   'gmai.com': 'gmail.com',
   'gmal.com': 'gmail.com',
   'gnail.com': 'gmail.com',
   'gmail.con': 'gmail.com',
-  'outlok.com': 'outlook.com',
+  'hotnail.com': 'hotmail.com',
   'hotmial.com': 'hotmail.com',
+  'outlok.com': 'outlook.com',
   'yaho.com': 'yahoo.com',
   'iclod.com': 'icloud.com',
   't-onlien.de': 't-online.de',
@@ -365,12 +368,23 @@ export default function MultiStepFunnel({
       const data = (await res.json()) as {
         ok?: boolean;
         valid?: boolean;
-        reason?: 'invalid_syntax' | 'no_mx_records' | 'mailbox_not_found' | null;
+        reason?:
+          | 'invalid_syntax'
+          | 'domain_typo'
+          | 'disposable_domain'
+          | 'no_mx_records'
+          | 'mailbox_not_found'
+          | null;
+        suggestedEmail?: string | null;
       };
       if (emailCheckTargetRef.current !== trimmed) return;
       if (data.ok && data.valid === false) {
         const msg =
-          data.reason === 'no_mx_records'
+          data.reason === 'domain_typo' && data.suggestedEmail
+            ? f.emailTypoSuggestion(data.suggestedEmail)
+            : data.reason === 'disposable_domain'
+            ? f.fieldErrorMessages.workEmailDisposable
+            : data.reason === 'no_mx_records'
             ? f.fieldErrorMessages.workEmailDomainInvalid
             : data.reason === 'mailbox_not_found'
             ? f.fieldErrorMessages.workEmailNotFound

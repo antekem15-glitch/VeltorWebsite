@@ -1,5 +1,7 @@
 // VELTOR Funnel Email Verification Endpoint (/api/verify-email)
-// Performs syntax validation, DNS MX record lookup, and optional mailbox existence check.
+// Performs 3-stage validation: typo check, disposable hygiene, and DNS MX lookup.
+
+export const runtime = 'nodejs';
 
 import { verifyEmailDomainAndMailbox } from './_lib/email-check.js';
 import {
@@ -85,7 +87,9 @@ export async function handleVerifyEmail(input: VerifyEmailInput): Promise<Verify
       ok: true,
       valid: result.valid,
       reason: result.reason ?? null,
+      suggestedEmail: result.suggestedEmail ?? null,
       mxFound: result.mxFound,
+      dnsStatus: result.dnsStatus,
       mailboxChecked: result.mailboxChecked,
       mailboxExists: result.mailboxExists,
     },
