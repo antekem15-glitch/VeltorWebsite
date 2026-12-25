@@ -61,7 +61,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
                         {pm.mechanismLabel}
                       </dt>
-                      <dd className="font-bold text-ink @sm/sector:text-right">
+                      <dd className="min-w-0 break-words font-bold text-ink @sm/sector:text-right">
                         {sector.mechanism}
                       </dd>
                     </div>
@@ -69,7 +69,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
                         {pm.timingLabel}
                       </dt>
-                      <dd className="font-semibold text-body tabular-nums @sm/sector:text-right">
+                      <dd className="min-w-0 break-words font-semibold text-body tabular-nums @sm/sector:text-right">
                         {sector.operationalTiming}
                       </dd>
                     </div>
@@ -77,7 +77,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
                         {pm.complianceLabel}
                       </dt>
-                      <dd className="font-medium text-body @sm/sector:text-right">
+                      <dd className="min-w-0 break-words font-medium text-body @sm/sector:text-right">
                         {sector.complianceFocus}
                       </dd>
                     </div>
@@ -85,7 +85,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
                         {pm.tierLabel}
                       </dt>
-                      <dd className="font-extrabold text-brass-ink tabular-nums @sm/sector:text-right">
+                      <dd className="min-w-0 break-words font-extrabold text-brass-ink tabular-nums @sm/sector:text-right">
                         {sector.tierBadge}
                       </dd>
                     </div>

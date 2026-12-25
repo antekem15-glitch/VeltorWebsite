@@ -684,7 +684,7 @@ export default function MultiStepFunnel({
                     </span>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-4 gap-1.5">
+                  <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     {f.stepTitles.map((label, idx) => {
                       const stepNum = (idx + 1) as 1 | 2 | 3 | 4;
                       const isDone = stepNum < step;
@@ -705,7 +705,7 @@ export default function MultiStepFunnel({
                           }`}
                         >
                           {isDone && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
-                          <span className="truncate">{label}</span>
+                          <span className="min-w-0 break-words text-center">{label}</span>
                         </button>
                       );
                     })}

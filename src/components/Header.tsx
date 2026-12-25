@@ -164,27 +164,27 @@ export default function Header({
 
       <nav
         aria-label="Mobile section navigation"
-        className="flex h-[45px] items-center justify-between gap-2 border-t border-basalt-rule bg-basalt-plaque px-3 sm:px-4 md:hidden"
+        className="flex h-[45px] items-center justify-between gap-1.5 border-t border-basalt-rule bg-basalt-plaque px-2.5 sm:gap-2 sm:px-4 md:hidden"
       >
-        <div className="flex min-w-0 items-center gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5">
+        <div className="flex min-w-0 items-center gap-2.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5">
           <a
             href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
-            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-chalk-muted hover:text-chalk sm:text-xs"
           >
             {t.nav.proofMobile}
           </a>
           <a
             href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
-            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-chalk-muted hover:text-chalk sm:text-xs"
           >
             {t.nav.sectorsMobile}
           </a>
           <a
             href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
-            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-semibold text-chalk-muted hover:text-chalk"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-chalk-muted hover:text-chalk sm:text-xs"
           >
             {t.nav.solutionsMobile}
           </a>
