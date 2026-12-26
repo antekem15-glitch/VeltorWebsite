@@ -121,21 +121,21 @@ export default function Header({
           <a
             href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
-            className="inline-flex min-h-[24px] shrink-0 items-center whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
+            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.proof}
           </a>
           <a
             href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
-            className="inline-flex min-h-[24px] shrink-0 items-center whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
+            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.sectors}
           </a>
           <a
             href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
-            className="inline-flex min-h-[24px] shrink-0 items-center whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
+            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.solutions}
           </a>
