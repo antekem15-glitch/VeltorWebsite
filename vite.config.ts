@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -133,18 +134,36 @@ function renderStaticRouteHtml(baseHtml: string, route: StaticSeoRoute): string 
 }
 
 /**
- * Post-build plugin: keeps the compiled stylesheet as a same-origin <link rel="stylesheet">
- * (required by strict CSP `style-src 'self'` without `'unsafe-inline'`), preloads module
- * scripts, places module script tags at the end of <body>, and emits per-route static HTML
- * entrypoints under dist/__routes/ with unique title, meta description, and self-referencing
- * canonical tags for non-JS crawlers.
+ * Post-build plugin: inlines compiled CSS directly into <head> for zero render-blocking
+ * CSS requests (Sub-1.0s FCP/LCP), computes its exact SHA-256 CSP hash so strict
+ * `style-src 'self' 'sha256-...'` works without `'unsafe-inline'`, places module scripts
+ * at the end of <body>, and emits per-route static HTML entrypoints under dist/__routes/.
  */
 function optimizeHtmlAssetsPlugin(): Plugin {
+  let lastCssHash = '';
   return {
     name: 'veltor-optimize-html-assets',
     enforce: 'post',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
+      const bundle = ctx.bundle;
       let output = html;
+
+      if (bundle) {
+        let cssText = '';
+        for (const [fileName, asset] of Object.entries(bundle)) {
+          if (fileName.endsWith('.css') && asset.type === 'asset') {
+            cssText += String(asset.source);
+            delete bundle[fileName];
+          }
+        }
+        if (cssText) {
+          lastCssHash = `sha256-${crypto.createHash('sha256').update(cssText, 'utf8').digest('base64')}`;
+          output = output
+            .replace(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi, '')
+            .replace('</head>', `<style>${cssText}</style></head>`);
+        }
+      }
+
       const moduleScripts: string[] = [];
       const preloadLinks: string[] = [];
       output = output.replace(
@@ -183,6 +202,17 @@ function optimizeHtmlAssetsPlugin(): Plugin {
       for (const route of STATIC_SEO_ROUTES) {
         const html = renderStaticRouteHtml(baseHtml, route);
         fs.writeFileSync(path.join(routesDir, route.file), html, 'utf8');
+      }
+      if (lastCssHash) {
+        const vercelJsonPath = path.resolve('vercel.json');
+        if (fs.existsSync(vercelJsonPath)) {
+          const vercelContent = fs.readFileSync(vercelJsonPath, 'utf8');
+          if (!vercelContent.includes(lastCssHash)) {
+            throw new Error(
+              `CSP style hash mismatch! Update vercel.json style-src to include '${lastCssHash}'.`
+            );
+          }
+        }
       }
     },
   };

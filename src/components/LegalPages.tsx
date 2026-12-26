@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
@@ -29,6 +29,21 @@ export default function LegalPages({
   onJumpToFunnel,
 }: LegalPagesProps) {
   const [cookieOpenCount, setCookieOpenCount] = useState(0);
+  const [dachLegal, setDachLegal] = useState<Pick<
+    ContentBundle['legal'],
+    'imprintBlocks' | 'privacyBlocks' | 'accessibilityBlocks'
+  > | null>(null);
+
+  useEffect(() => {
+    if (jurisdiction !== 'dach' || dachLegal) return;
+    let active = true;
+    void import('../i18n/dachLegal').then((mod) => {
+      if (active) setDachLegal(mod.DACH_LEGAL_BLOCKS);
+    });
+    return () => {
+      active = false;
+    };
+  }, [jurisdiction, dachLegal]);
 
   const title =
     pageType === 'imprint'
@@ -37,12 +52,13 @@ export default function LegalPages({
       ? t.legal.privacyTitle
       : t.legal.accessibilityTitle;
 
+  const legalSource = jurisdiction === 'dach' && dachLegal ? dachLegal : t.legal;
   const blocks =
     pageType === 'imprint'
-      ? t.legal.imprintBlocks
+      ? legalSource.imprintBlocks
       : pageType === 'privacy'
-      ? t.legal.privacyBlocks
-      : t.legal.accessibilityBlocks;
+      ? legalSource.privacyBlocks
+      : legalSource.accessibilityBlocks;
 
   return (
     <div className="min-h-screen bg-ivory text-ink">
