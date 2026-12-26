@@ -60,6 +60,15 @@
       ]
     },
     {
+      "source": "/__routes/(.*\\.html)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -99,11 +108,11 @@
   "rewrites": [
     {
       "source": "/apply",
-      "destination": "/index.html"
+      "destination": "/__routes/apply.html"
     },
     {
       "source": "/funnel",
-      "destination": "/index.html"
+      "destination": "/__routes/apply.html"
     },
     {
       "source": "/danke",
@@ -115,23 +124,35 @@
     },
     {
       "source": "/impressum",
-      "destination": "/index.html"
+      "destination": "/__routes/impressum.html"
     },
     {
       "source": "/datenschutz",
-      "destination": "/index.html"
+      "destination": "/__routes/datenschutz.html"
     },
     {
       "source": "/legal-notice",
-      "destination": "/index.html"
+      "destination": "/__routes/legal-notice.html"
     },
     {
       "source": "/privacy-policy",
-      "destination": "/index.html"
+      "destination": "/__routes/privacy-policy.html"
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
+      "destination": "/__routes/privacy.html"
+    },
+    {
+      "source": "/privacy/dach",
+      "destination": "/__routes/privacy-dach.html"
+    },
+    {
+      "source": "/privacy/ie",
+      "destination": "/__routes/privacy-ie.html"
+    },
+    {
+      "source": "/privacy/us",
+      "destination": "/__routes/privacy-us.html"
     },
     {
       "source": "/privacy/:region",
@@ -147,7 +168,7 @@
     },
     {
       "source": "/accessibility",
-      "destination": "/index.html"
+      "destination": "/__routes/accessibility.html"
     },
     {
       "source": "/audit/:slug",

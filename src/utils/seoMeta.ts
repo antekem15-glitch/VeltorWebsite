@@ -40,7 +40,7 @@ const ROUTE_SEO_COPY: Record<
         'Gesetzliches Impressum von VELTOR (Ante Katic, Wien): Angaben nach § 5 ECG, § 25 MedienG, § 63 GewO, § 14 UGB und § 5 DDG.',
     },
     privacy: {
-      title: 'Datenschutzerklärung (DSGVO Art. 13 & 14) | VELTOR',
+      title: 'Datenschutzerklärung AT & DE (EU-DSGVO) | VELTOR',
       description:
         'Datenschutzhinweise von VELTOR nach EU-DSGVO Art. 13 & 14 für AT/DE: Datenkategorien, Rechtsgrundlagen, Cookies, Speicherdauer & Betroffenenrechte.',
     },
@@ -63,12 +63,12 @@ const ROUTE_SEO_COPY: Record<
         'Complete our 45-second B2B website check for Irish firms: get a fixed-price build recommendation, delivery window, and 15-min review call.',
     },
     imprint: {
-      title: 'Legal Notice & Operator Information (IE) | VELTOR',
+      title: 'Legal Notice & Operator Disclosures (EN) | VELTOR',
       description:
-        'Statutory legal notice and operator disclosures for VELTOR (Ante Katic, Vienna) serving Irish B2B clients under EU and Austrian law.',
+        'Statutory legal notice and operator disclosures for VELTOR (Ante Katic, Vienna) serving Irish and US B2B clients under EU and Austrian law.',
     },
     privacy: {
-      title: 'Privacy Policy (EU GDPR & Irish DPA 2018) | VELTOR',
+      title: 'Privacy Policy Ireland (EU GDPR & DPA 2018) | VELTOR',
       description:
         'Privacy notice for VELTOR under EU GDPR and the Irish Data Protection Act 2018: data categories, cookies, processors, retention, and DPC rights.',
     },
@@ -96,7 +96,7 @@ const ROUTE_SEO_COPY: Record<
         'Operator disclosures, business address, trade registration, and commercial B2B scope for VELTOR (Ante Katic, Vienna) serving US firms.',
     },
     privacy: {
-      title: 'Privacy Policy (GDPR, CAN-SPAM & US B2B) | VELTOR',
+      title: 'Privacy Policy USA (GDPR, CAN-SPAM & B2B) | VELTOR',
       description:
         'Privacy notice for VELTOR covering EU GDPR, US B2B inquiries, CAN-SPAM compliance, CCPA/CPRA assessment, service providers, and your rights.',
     },
@@ -146,6 +146,33 @@ export function getRouteSeoMeta(
     };
   }
   if (legalPageType === 'privacy') {
+    if (canonicalPath === '/privacy') {
+      return {
+        title: 'Privacy Policy & Datenschutz-Übersicht | VELTOR',
+        description:
+          'Übersicht der Datenschutzhinweise von VELTOR für AT/DE (DSGVO), Irland (DPA 2018 & ePrivacy) und USA (CAN-SPAM & B2B-Hinweise).',
+        canonicalUrl,
+        lang: copy.lang,
+      };
+    }
+    if (canonicalPath === '/datenschutz') {
+      return {
+        title: 'Datenschutzhinweise Österreich & Deutschland | VELTOR',
+        description:
+          'Vollständige DSGVO-Datenschutzinformationen von VELTOR für Besucher und Geschäftskunden in Österreich und Deutschland inklusive Widerspruchsrecht.',
+        canonicalUrl,
+        lang: 'de-AT',
+      };
+    }
+    if (canonicalPath === '/privacy-policy') {
+      return {
+        title: 'Privacy Policy & Data Protection Notice | VELTOR',
+        description:
+          'International privacy policy for VELTOR detailing EU GDPR lawful bases, cookies, cloud processors, data retention, and data subject rights.',
+        canonicalUrl,
+        lang: 'en',
+      };
+    }
     return {
       title: copy.privacy.title,
       description: copy.privacy.description,

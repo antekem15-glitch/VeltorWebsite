@@ -1,11 +1,143 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+interface StaticSeoRoute {
+  file: string;
+  canonical: string;
+  lang: string;
+  title: string;
+  description: string;
+}
+
+const STATIC_SEO_ROUTES: readonly StaticSeoRoute[] = [
+  {
+    file: 'apply.html',
+    canonical: 'https://www.veltorcore.com/apply',
+    lang: 'de-AT',
+    title: 'Kostenloser B2B Website-Check & Paket-Rechner | VELTOR',
+    description:
+      'Starten Sie den 45-Sekunden Website-Check: Mobile Ladezeit, Ads-Landingpage & Anfrage-Filter prüfen und direkt Festpreis-Empfehlung erhalten.',
+  },
+  {
+    file: 'impressum.html',
+    canonical: 'https://www.veltorcore.com/impressum',
+    lang: 'de-AT',
+    title: 'Impressum & Anbieterkennzeichnung (AT / DE) | VELTOR',
+    description:
+      'Gesetzliches Impressum von VELTOR (Ante Katic, Wien): Angaben nach § 5 ECG, § 25 MedienG, § 63 GewO, § 14 UGB und § 5 DDG.',
+  },
+  {
+    file: 'legal-notice.html',
+    canonical: 'https://www.veltorcore.com/legal-notice',
+    lang: 'en',
+    title: 'Legal Notice & Operator Disclosures (EN) | VELTOR',
+    description:
+      'Statutory legal notice and operator disclosures for VELTOR (Ante Katic, Vienna) serving Irish and US B2B clients under EU and Austrian law.',
+  },
+  {
+    file: 'privacy.html',
+    canonical: 'https://www.veltorcore.com/privacy',
+    lang: 'de-AT',
+    title: 'Privacy Policy & Datenschutz-Übersicht | VELTOR',
+    description:
+      'Übersicht der Datenschutzhinweise von VELTOR für AT/DE (DSGVO), Irland (DPA 2018 & ePrivacy) und USA (CAN-SPAM & B2B-Hinweise).',
+  },
+  {
+    file: 'privacy-dach.html',
+    canonical: 'https://www.veltorcore.com/privacy/dach',
+    lang: 'de-AT',
+    title: 'Datenschutzerklärung AT & DE (EU-DSGVO) | VELTOR',
+    description:
+      'Datenschutzhinweise von VELTOR nach EU-DSGVO Art. 13 & 14 für AT/DE: Datenkategorien, Rechtsgrundlagen, Cookies, Speicherdauer & Betroffenenrechte.',
+  },
+  {
+    file: 'privacy-ie.html',
+    canonical: 'https://www.veltorcore.com/privacy/ie',
+    lang: 'en-IE',
+    title: 'Privacy Policy Ireland (EU GDPR & DPA 2018) | VELTOR',
+    description:
+      'Privacy notice for VELTOR under EU GDPR and the Irish Data Protection Act 2018: data categories, cookies, processors, retention, and DPC rights.',
+  },
+  {
+    file: 'privacy-us.html',
+    canonical: 'https://www.veltorcore.com/privacy/us',
+    lang: 'en-US',
+    title: 'Privacy Policy USA (GDPR, CAN-SPAM & B2B) | VELTOR',
+    description:
+      'Privacy notice for VELTOR covering EU GDPR, US B2B inquiries, CAN-SPAM compliance, CCPA/CPRA assessment, service providers, and your rights.',
+  },
+  {
+    file: 'datenschutz.html',
+    canonical: 'https://www.veltorcore.com/datenschutz',
+    lang: 'de-AT',
+    title: 'Datenschutzhinweise Österreich & Deutschland | VELTOR',
+    description:
+      'Vollständige DSGVO-Datenschutzinformationen von VELTOR für Besucher und Geschäftskunden in Österreich und Deutschland inklusive Widerspruchsrecht.',
+  },
+  {
+    file: 'privacy-policy.html',
+    canonical: 'https://www.veltorcore.com/privacy-policy',
+    lang: 'en',
+    title: 'Privacy Policy & Data Protection Notice | VELTOR',
+    description:
+      'International privacy policy for VELTOR detailing EU GDPR lawful bases, cookies, cloud processors, data retention, and data subject rights.',
+  },
+  {
+    file: 'accessibility.html',
+    canonical: 'https://www.veltorcore.com/accessibility',
+    lang: 'de-AT',
+    title: 'Erklärung zur Barrierefreiheit (WCAG 2.2) | VELTOR',
+    description:
+      'Barrierefreiheitserklärung von VELTOR gemäß EAA, BaFG, BFSG und WCAG 2.2 AA: umgesetzte Maßnahmen, bekannte Grenzen und Kontakt für Feedback.',
+  },
+];
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function renderStaticRouteHtml(baseHtml: string, route: StaticSeoRoute): string {
+  const safeTitle = escapeHtmlAttr(route.title);
+  const safeDesc = escapeHtmlAttr(route.description);
+  const safeCanonical = escapeHtmlAttr(route.canonical);
+  return baseHtml
+    .replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtmlAttr(route.lang)}"`)
+    .replace(/<title>[^<]*<\/title>/i, `<title>${safeTitle}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${safeDesc}">`
+    )
+    .replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+      `<link rel="canonical" href="${safeCanonical}">`
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${safeTitle}">`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${safeDesc}">`
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:url" content="${safeCanonical}">`
+    );
+}
+
 /**
  * Post-build plugin: keeps the compiled stylesheet as a same-origin <link rel="stylesheet">
  * (required by strict CSP `style-src 'self'` without `'unsafe-inline'`), preloads module
- * scripts, and places module script tags at the end of <body>.
+ * scripts, places module script tags at the end of <body>, and emits per-route static HTML
+ * entrypoints under dist/__routes/ with unique title, meta description, and self-referencing
+ * canonical tags for non-JS crawlers.
  */
 function optimizeHtmlAssetsPlugin(): Plugin {
   return {
@@ -40,6 +172,18 @@ function optimizeHtmlAssetsPlugin(): Plugin {
       }
 
       return output;
+    },
+    writeBundle(outputOptions) {
+      const outDir = outputOptions.dir || path.resolve('dist');
+      const indexPath = path.join(outDir, 'index.html');
+      if (!fs.existsSync(indexPath)) return;
+      const baseHtml = fs.readFileSync(indexPath, 'utf8');
+      const routesDir = path.join(outDir, '__routes');
+      fs.mkdirSync(routesDir, { recursive: true });
+      for (const route of STATIC_SEO_ROUTES) {
+        const html = renderStaticRouteHtml(baseHtml, route);
+        fs.writeFileSync(path.join(routesDir, route.file), html, 'utf8');
+      }
     },
   };
 }
