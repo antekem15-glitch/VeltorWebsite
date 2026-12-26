@@ -135,7 +135,7 @@ export default function CookieBanner({
                 href={`/privacy/${jurisdiction}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-brass-ink underline hover:text-ink"
+                className="inline-flex min-h-[24px] items-center font-semibold text-brass-ink underline hover:text-ink"
               >
                 {t.cookie.privacyLinkLabel}
               </a>
@@ -188,7 +188,7 @@ export default function CookieBanner({
                   >
                     {t.cookie.essentialTitle}
                   </label>
-                  <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-signal">
+                  <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-signal">
                     {t.cookie.alwaysActive}
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export default function CookieBanner({
                   disabled
                   className="sr-only"
                 />
-                <p className="mt-1.5 text-[11px] leading-relaxed text-body">
+                <p className="mt-1.5 text-xs leading-relaxed text-body">
                   {t.cookie.essentialDesc}
                 </p>
               </div>
@@ -221,7 +221,7 @@ export default function CookieBanner({
                       className="h-5 w-5 shrink-0 accent-basalt"
                     />
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-body">
+                  <p className="mt-1.5 text-xs leading-relaxed text-body">
                     {t.cookie.analyticsDesc}
                   </p>
                 </div>
@@ -244,7 +244,7 @@ export default function CookieBanner({
                       className="h-5 w-5 shrink-0 accent-basalt"
                     />
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-body">
+                  <p className="mt-1.5 text-xs leading-relaxed text-body">
                     {t.cookie.marketingDesc}
                   </p>
                 </div>

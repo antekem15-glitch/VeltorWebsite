@@ -1,0 +1,753 @@
+{
+  "tool": "seo_check.py",
+  "version": "2.0.0",
+  "schema": "seo_check.multipage/2.0",
+  "generatedAt": "2026-12-26T00:04:03+00:00",
+  "timestamp": "2026-12-26-00-04-03",
+  "domain": "veltorcore.com",
+  "scope": "Multi-Page-On-Page- & Technik-Audit (Standard-Bibliothek, optional Playwright). Keine Traffic-, Backlink- oder Conversion-Prognosen. Ohne --render-js wird das statische HTML bewertet; mit --render-js das gerenderte DOM (nur Same-Origin-Requests). INP wird nicht gemessen.",
+  "startUrl": "https://www.veltorcore.com",
+  "finalUrl": "https://www.veltorcore.com/",
+  "config": {
+    "mode": "default",
+    "maxPages": 10,
+    "maxDepth": 3,
+    "timeoutSeconds": 10.0,
+    "renderJs": false,
+    "checkLinks": false,
+    "maxLinks": 10,
+    "reportsDir": "reports",
+    "thresholds": {
+      "title_min": 30,
+      "title_max": 60,
+      "meta_desc_min": 70,
+      "meta_desc_max": 160,
+      "h1_min": 1,
+      "h1_max": 1,
+      "h1_length_min": 20,
+      "h1_length_max": 70,
+      "word_count_thin": 300,
+      "image_alt_min": 5,
+      "image_alt_max": 125,
+      "image_size_webp_kb": 200,
+      "image_size_avif_kb": 150,
+      "lcp_seconds": 2.5,
+      "cls": 0.1,
+      "ttfb_ms": 800,
+      "total_bytes_kb": 2000,
+      "redirect_chain_max": 1,
+      "crawl_depth_max": 3,
+      "sitemap_url_count_min": 1,
+      "canonical_url_max_length": 100
+    },
+    "severityPenalties": {
+      "critical": 10,
+      "high": 5,
+      "medium": 2,
+      "low": 1
+    }
+  },
+  "summary": {
+    "overall": 95.0,
+    "perPage": {
+      "median": 98.0,
+      "min": 98,
+      "max": 100,
+      "evaluated": 7,
+      "penalty": 12,
+      "scoreCapped": false,
+      "scores": [
+        98,
+        98,
+        98,
+        98,
+        98,
+        98,
+        100
+      ]
+    },
+    "siteWide": {
+      "score": 93,
+      "rawScore": 93,
+      "penalty": 7,
+      "scoreCapped": false,
+      "findings": 2
+    },
+    "formula": "overall = median(perPageScores) * 0.4 + siteWideScore * 0.6",
+    "weights": {
+      "perPageMedian": 0.4,
+      "siteWide": 0.6
+    },
+    "severityPenalties": {
+      "critical": 10,
+      "high": 5,
+      "medium": 2,
+      "low": 1
+    },
+    "severityCounts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 7,
+      "low": 0
+    },
+    "findingCounts": {
+      "siteWide": 2,
+      "perPage": 6,
+      "total": 8
+    },
+    "issueCount": 8,
+    "moneyPageCount": 7,
+    "noPagesEvaluated": false,
+    "exitRelevant": true,
+    "baselinePlaceholder": "[PLACEHOLDER: Baseline vor Test messen]"
+  },
+  "findings": [
+    {
+      "id": "658085ca48887b7306c143c0c2af4e4ab444ddb4d38710e28a5743ea596c5f8c",
+      "ruleId": "duplicate_title",
+      "scope": "site",
+      "scopeKey": "site",
+      "title": "Title mehrfach verwendet",
+      "severity": "high",
+      "category": "Meta-Tags",
+      "penalty": 5,
+      "detail": "1 Title-Gruppe(n) mit identischem Text, insgesamt 7 Seiten: „VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik“ auf 7 Seiten",
+      "fix": "[LLM-FIX] Jede Seite braucht einen einzigartigen Title (30–60 Zeichen), der Seitenthema und Suchintention konkret benennt (keine Serien-Titel mit nur ausgetauschtem Ortsnamen ohne inhaltliche Unterschiede).",
+      "fixType": "llm",
+      "affectedUrls": [
+        "https://www.veltorcore.com/",
+        "https://www.veltorcore.com/privacy",
+        "https://www.veltorcore.com/privacy/dach",
+        "https://www.veltorcore.com/privacy/ie",
+        "https://www.veltorcore.com/privacy/us",
+        "https://www.veltorcore.com/impressum",
+        "https://www.veltorcore.com/accessibility"
+      ],
+      "affectedCount": 7,
+      "issues": [
+        {
+          "ruleId": "duplicate_title",
+          "severity": "high",
+          "category": "Meta-Tags",
+          "title": "Title mehrfach verwendet",
+          "detail": "1 Title-Gruppe(n) mit identischem Text, insgesamt 7 Seiten: „VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik“ auf 7 Seiten",
+          "fix": "[LLM-FIX] Jede Seite braucht einen einzigartigen Title (30–60 Zeichen), der Seitenthema und Suchintention konkret benennt (keine Serien-Titel mit nur ausgetauschtem Ortsnamen ohne inhaltliche Unterschiede).",
+          "fixType": "llm",
+          "evidence": {
+            "groups": [
+              {
+                "text": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+                "urls": [
+                  "https://www.veltorcore.com/",
+                  "https://www.veltorcore.com/privacy",
+                  "https://www.veltorcore.com/privacy/dach",
+                  "https://www.veltorcore.com/privacy/ie",
+                  "https://www.veltorcore.com/privacy/us",
+                  "https://www.veltorcore.com/impressum",
+                  "https://www.veltorcore.com/accessibility"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "groups": [
+          {
+            "text": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+            "urls": [
+              "https://www.veltorcore.com/",
+              "https://www.veltorcore.com/privacy",
+              "https://www.veltorcore.com/privacy/dach",
+              "https://www.veltorcore.com/privacy/ie",
+              "https://www.veltorcore.com/privacy/us",
+              "https://www.veltorcore.com/impressum",
+              "https://www.veltorcore.com/accessibility"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "5b7dc7c2d9a33c4f97bdcd1a6d0402b507cee487844a4d3dbfd8cbd694c9daec",
+      "ruleId": "duplicate_meta_description",
+      "scope": "site",
+      "scopeKey": "site",
+      "title": "Meta-Description mehrfach verwendet",
+      "severity": "medium",
+      "category": "Meta-Tags",
+      "penalty": 2,
+      "detail": "1 Meta-Description-Gruppe(n) mit identischem Text, insgesamt 7 Seiten: „Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Lan…“ auf 7 Seiten",
+      "fix": "[LLM-FIX] Jede Seite braucht eine eigene Description (70–160 Zeichen), die genau den Inhalt dieser Seite zusammenfasst.",
+      "fixType": "llm",
+      "affectedUrls": [
+        "https://www.veltorcore.com/",
+        "https://www.veltorcore.com/privacy",
+        "https://www.veltorcore.com/privacy/dach",
+        "https://www.veltorcore.com/privacy/ie",
+        "https://www.veltorcore.com/privacy/us",
+        "https://www.veltorcore.com/impressum",
+        "https://www.veltorcore.com/accessibility"
+      ],
+      "affectedCount": 7,
+      "issues": [
+        {
+          "ruleId": "duplicate_meta_description",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Meta-Description mehrfach verwendet",
+          "detail": "1 Meta-Description-Gruppe(n) mit identischem Text, insgesamt 7 Seiten: „Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Lan…“ auf 7 Seiten",
+          "fix": "[LLM-FIX] Jede Seite braucht eine eigene Description (70–160 Zeichen), die genau den Inhalt dieser Seite zusammenfasst.",
+          "fixType": "llm",
+          "evidence": {
+            "groups": [
+              {
+                "text": "Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Landingpages und automatische Anfrage-Prüfung in unter 60 Sek. ab €4.900.",
+                "urls": [
+                  "https://www.veltorcore.com/",
+                  "https://www.veltorcore.com/privacy",
+                  "https://www.veltorcore.com/privacy/dach",
+                  "https://www.veltorcore.com/privacy/ie",
+                  "https://www.veltorcore.com/privacy/us",
+                  "https://www.veltorcore.com/impressum",
+                  "https://www.veltorcore.com/accessibility"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "groups": [
+          {
+            "text": "Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Landingpages und automatische Anfrage-Prüfung in unter 60 Sek. ab €4.900.",
+            "urls": [
+              "https://www.veltorcore.com/",
+              "https://www.veltorcore.com/privacy",
+              "https://www.veltorcore.com/privacy/dach",
+              "https://www.veltorcore.com/privacy/ie",
+              "https://www.veltorcore.com/privacy/us",
+              "https://www.veltorcore.com/impressum",
+              "https://www.veltorcore.com/accessibility"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "8a2ba6c18f277c8abae6a3414d6361f1e538b9b0e0d2bcb93ce3a17ac32ff1ae",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/accessibility",
+      "title": "Seitenbefunde: /accessibility",
+      "url": "https://www.veltorcore.com/accessibility",
+      "severity": "medium",
+      "category": "Per-Page",
+      "penalty": 2,
+      "score": 98,
+      "rawScore": 98,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_path",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Pfad",
+          "detail": "Canonical zeigt auf https://www.veltorcore.com/ statt auf https://www.veltorcore.com/accessibility",
+          "fix": "Canonical auf die ausgelieferte URL abstimmen oder die ausgelieferte URL entsprechend umleiten: <link rel=\"canonical\" href=\"https://www.veltorcore.com/accessibility\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "affectedUrls": [
+        "https://www.veltorcore.com/accessibility"
+      ]
+    },
+    {
+      "id": "c1be4550d88fa0fed5b06ac9b20d8e2e5a56962137966afe97fdaec3c40aa925",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/impressum",
+      "title": "Seitenbefunde: /impressum",
+      "url": "https://www.veltorcore.com/impressum",
+      "severity": "medium",
+      "category": "Per-Page",
+      "penalty": 2,
+      "score": 98,
+      "rawScore": 98,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_path",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Pfad",
+          "detail": "Canonical zeigt auf https://www.veltorcore.com/ statt auf https://www.veltorcore.com/impressum",
+          "fix": "Canonical auf die ausgelieferte URL abstimmen oder die ausgelieferte URL entsprechend umleiten: <link rel=\"canonical\" href=\"https://www.veltorcore.com/impressum\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "affectedUrls": [
+        "https://www.veltorcore.com/impressum"
+      ]
+    },
+    {
+      "id": "20c86b2728a3c2e852d3c4c7026e419ef7110eaad971513df34f68fb8035e499",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/privacy",
+      "title": "Seitenbefunde: /privacy",
+      "url": "https://www.veltorcore.com/privacy",
+      "severity": "medium",
+      "category": "Per-Page",
+      "penalty": 2,
+      "score": 98,
+      "rawScore": 98,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_path",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Pfad",
+          "detail": "Canonical zeigt auf https://www.veltorcore.com/ statt auf https://www.veltorcore.com/privacy",
+          "fix": "Canonical auf die ausgelieferte URL abstimmen oder die ausgelieferte URL entsprechend umleiten: <link rel=\"canonical\" href=\"https://www.veltorcore.com/privacy\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "affectedUrls": [
+        "https://www.veltorcore.com/privacy"
+      ]
+    },
+    {
+      "id": "9c698f4a36f71163bc9a9c12ed07b9f84b1e6f786bd1cbacfaefe8284b073ef1",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/privacy/dach",
+      "title": "Seitenbefunde: /privacy/dach",
+      "url": "https://www.veltorcore.com/privacy/dach",
+      "severity": "medium",
+      "category": "Per-Page",
+      "penalty": 2,
+      "score": 98,
+      "rawScore": 98,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_path",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Pfad",
+          "detail": "Canonical zeigt auf https://www.veltorcore.com/ statt auf https://www.veltorcore.com/privacy/dach",
+          "fix": "Canonical auf die ausgelieferte URL abstimmen oder die ausgelieferte URL entsprechend umleiten: <link rel=\"canonical\" href=\"https://www.veltorcore.com/privacy/dach\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "affectedUrls": [
+        "https://www.veltorcore.com/privacy/dach"
+      ]
+    },
+    {
+      "id": "bf61bfb78169a564b148e2438c5026ae88b1939f206e10e6887120f8a8cf1028",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/privacy/ie",
+      "title": "Seitenbefunde: /privacy/ie",
+      "url": "https://www.veltorcore.com/privacy/ie",
+      "severity": "medium",
+      "category": "Per-Page",
+      "penalty": 2,
+      "score": 98,
+      "rawScore": 98,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_path",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Pfad",
+          "detail": "Canonical zeigt auf https://www.veltorcore.com/ statt auf https://www.veltorcore.com/privacy/ie",
+          "fix": "Canonical auf die ausgelieferte URL abstimmen oder die ausgelieferte URL entsprechend umleiten: <link rel=\"canonical\" href=\"https://www.veltorcore.com/privacy/ie\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "affectedUrls": [
+        "https://www.veltorcore.com/privacy/ie"
+      ]
+    },
+    {
+      "id": "48743b59f71d74e0f8e7cad47025af12008cfeec22acca8e5f832b32ad5de391",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/privacy/us",
+      "title": "Seitenbefunde: /privacy/us",
+      "url": "https://www.veltorcore.com/privacy/us",
+      "severity": "medium",
+      "category": "Per-Page",
+      "penalty": 2,
+      "score": 98,
+      "rawScore": 98,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_path",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Pfad",
+          "detail": "Canonical zeigt auf https://www.veltorcore.com/ statt auf https://www.veltorcore.com/privacy/us",
+          "fix": "Canonical auf die ausgelieferte URL abstimmen oder die ausgelieferte URL entsprechend umleiten: <link rel=\"canonical\" href=\"https://www.veltorcore.com/privacy/us\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "affectedUrls": [
+        "https://www.veltorcore.com/privacy/us"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://www.veltorcore.com/accessibility",
+      "requestedUrl": "https://www.veltorcore.com/accessibility",
+      "scopeKey": "/accessibility",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (439)",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 98,
+      "rawScore": 98,
+      "penalty": 2,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "ttfbMs": 171.6,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    },
+    {
+      "url": "https://www.veltorcore.com/impressum",
+      "requestedUrl": "https://www.veltorcore.com/impressum",
+      "scopeKey": "/impressum",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (439)",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 98,
+      "rawScore": 98,
+      "penalty": 2,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "ttfbMs": 174.6,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    },
+    {
+      "url": "https://www.veltorcore.com/privacy",
+      "requestedUrl": "https://www.veltorcore.com/privacy",
+      "scopeKey": "/privacy",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (439)",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 98,
+      "rawScore": 98,
+      "penalty": 2,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "ttfbMs": 506.4,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    },
+    {
+      "url": "https://www.veltorcore.com/privacy/dach",
+      "requestedUrl": "https://www.veltorcore.com/privacy/dach",
+      "scopeKey": "/privacy/dach",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (439)",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 98,
+      "rawScore": 98,
+      "penalty": 2,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "ttfbMs": 290.9,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    },
+    {
+      "url": "https://www.veltorcore.com/privacy/ie",
+      "requestedUrl": "https://www.veltorcore.com/privacy/ie",
+      "scopeKey": "/privacy/ie",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (439)",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 98,
+      "rawScore": 98,
+      "penalty": 2,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "ttfbMs": 252.6,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    },
+    {
+      "url": "https://www.veltorcore.com/privacy/us",
+      "requestedUrl": "https://www.veltorcore.com/privacy/us",
+      "scopeKey": "/privacy/us",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (439)",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 98,
+      "rawScore": 98,
+      "penalty": 2,
+      "scoreCapped": false,
+      "issueCount": 1,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "ttfbMs": 314.2,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    },
+    {
+      "url": "https://www.veltorcore.com/",
+      "requestedUrl": "https://www.veltorcore.com",
+      "scopeKey": "/",
+      "status": 200,
+      "depth": 0,
+      "moneyPage": true,
+      "moneyReason": "Pfad in Money-Page-Liste",
+      "words": 439,
+      "title": "VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik",
+      "h1": "Passende B2B-Anfragen in unter 60 Sekunden vorprüfen.",
+      "score": 100,
+      "rawScore": 100,
+      "penalty": 0,
+      "scoreCapped": false,
+      "issueCount": 0,
+      "issueSeverityCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "ttfbMs": 452.9,
+      "htmlBytes": 16189,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": false,
+      "canonical": "https://www.veltorcore.com/",
+      "render": null
+    }
+  ],
+  "crawl": {
+    "mode": "default",
+    "maxPages": 10,
+    "maxDepth": 3,
+    "pagesCrawled": 7,
+    "pagesQueued": 7,
+    "skippedDepth": 0,
+    "skippedNonHtml": 0,
+    "budgetExhausted": false,
+    "circuitBreaker": {
+      "threshold": 3,
+      "failures": 0,
+      "tripped": false
+    },
+    "errors": [],
+    "stopReason": "queue_empty",
+    "linksRegistered": 7,
+    "linksProbed": 0,
+    "brokenLinks": 0,
+    "probedImages": 0,
+    "startStatus": 200,
+    "startIsRoot": true,
+    "unfetchedQueued": [],
+    "unfetchedCount": 0
+  },
+  "render": {
+    "requested": false,
+    "available": false,
+    "error": null,
+    "engine": null,
+    "note": null,
+    "pagesRendered": 0,
+    "pagesRenderFailed": 0,
+    "inpMeasured": false
+  },
+  "site": {
+    "origin": "https://www.veltorcore.com",
+    "robots": {
+      "url": "https://www.veltorcore.com/robots.txt",
+      "status": 200,
+      "state": "ok",
+      "error": null,
+      "rules": 1,
+      "sitemaps": [
+        "https://www.veltorcore.com/sitemap.xml"
+      ],
+      "bytes": 72,
+      "disallowAll": false
+    },
+    "sitemap": {
+      "primary": {
+        "url": "https://www.veltorcore.com/sitemap.xml",
+        "status": 200,
+        "state": "ok",
+        "error": null,
+        "urlCount": 11,
+        "kind": "urlset",
+        "preview": ""
+      },
+      "used": {
+        "url": "https://www.veltorcore.com/sitemap.xml",
+        "status": 200,
+        "state": "ok",
+        "error": null,
+        "urlCount": 11,
+        "kind": "urlset",
+        "preview": ""
+      },
+      "fallbacks": []
+    },
+    "httpRedirect": {
+      "checked": true,
+      "redirectsToHttps": true,
+      "httpStatus": 200,
+      "hops": 1,
+      "error": null
+    }
+  },
+  "fetchError": null,
+  "diff": null
+}

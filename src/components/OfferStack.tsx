@@ -45,7 +45,7 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                   <div className="border-b border-current/15 pb-5 text-center">
                     <div className="flex min-h-[26px] items-center justify-center">
                       {tier.badge && (
-                        <span className="inline-flex items-center whitespace-nowrap bg-basalt px-3 py-1 font-mono-num text-[10px] font-semibold uppercase tracking-wider text-brass sm:text-[11px]">
+                        <span className="inline-flex items-center whitespace-nowrap bg-basalt px-3 py-1 font-mono-num text-xs font-semibold uppercase tracking-wider text-brass sm:text-xs">
                           {tier.badge}
                         </span>
                       )}
@@ -65,7 +65,7 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                       {tier.priceRange}
                     </p>
                     <p
-                      className={`mt-3 font-mono-num text-[11px] font-semibold ${
+                      className={`mt-3 font-mono-num text-xs font-semibold ${
                         tier.recommended ? 'text-brass-ink' : 'text-chalk-dim'
                       }`}
                     >
@@ -169,7 +169,7 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                   <h4 className="text-lg font-extrabold tracking-tight text-ink">
                     {os.setupCard.title}
                   </h4>
-                  <span className="bg-basalt px-2.5 py-1 font-mono-num text-[11px] font-semibold text-brass">
+                  <span className="bg-basalt px-2.5 py-1 font-mono-num text-xs font-semibold text-brass">
                     {os.setupCard.badge}
                   </span>
                 </div>
@@ -206,7 +206,7 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                   <h4 className="text-lg font-extrabold tracking-tight text-chalk">
                     {os.maintenanceCard.title}
                   </h4>
-                  <span className="border border-basalt-rule bg-basalt px-2.5 py-1 font-mono-num text-[11px] font-semibold text-chalk-muted">
+                  <span className="border border-basalt-rule bg-basalt px-2.5 py-1 font-mono-num text-xs font-semibold text-chalk-muted">
                     {os.maintenanceCard.badge}
                   </span>
                 </div>
@@ -226,13 +226,13 @@ export default function OfferStack({ t, onStartAudit }: OfferStackProps) {
                 </ul>
               </div>
 
-              <p className="mt-7 border-t border-basalt-rule pt-4 font-mono-num text-[11px] leading-relaxed text-chalk-dim">
+              <p className="mt-7 border-t border-basalt-rule pt-4 font-mono-num text-xs leading-relaxed text-chalk-dim">
                 {os.maintenanceCard.note}
               </p>
             </div>
           </div>
 
-          <p className="mt-6 border border-basalt-rule bg-basalt-plaque px-5 py-3.5 font-mono-num text-[11px] leading-relaxed text-chalk-muted">
+          <p className="mt-6 border border-basalt-rule bg-basalt-plaque px-5 py-3.5 font-mono-num text-xs leading-relaxed text-chalk-muted">
             {os.highTicketNotice}
           </p>
         </div>

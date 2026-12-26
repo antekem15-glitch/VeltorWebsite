@@ -60,7 +60,7 @@ export default function ExternalEmbedGate({
       </span>
 
       <p
-        className={`mt-4 font-mono-num text-[11px] font-semibold uppercase tracking-wider ${
+        className={`mt-4 font-mono-num text-xs font-semibold uppercase tracking-wider ${
           isDark ? 'text-brass' : 'text-brass-ink'
         }`}
       >

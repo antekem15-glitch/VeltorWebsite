@@ -1,0 +1,407 @@
+{
+  "domain": "www.veltorcore.com",
+  "timestamp": "2026-12-26-00-08-00",
+  "groups": {
+    "ux": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—"
+        }
+      ],
+      "checks": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—"
+        }
+      ]
+    },
+    "seo": {
+      "status": "fail",
+      "blockers": [
+        {
+          "id": "seo::broken_internal_links",
+          "title": "Defekte interne Links",
+          "status": "BLOCKER",
+          "detail": "1 interne(s) Linkziel(e) nicht erreichbar oder fehlerhaft: https://www.veltorcore.com/privacy/ie (Zeitüberschreitung (>10s))",
+          "fix": "Interne Links auf erreichbare Ziele (HTTP 200) korrigieren oder entfernen; Ziele direkt verlinken: https://www.veltorcore.com/privacy/ie"
+        },
+        {
+          "id": "seo::duplicate_title",
+          "title": "Title mehrfach verwendet",
+          "status": "BLOCKER",
+          "detail": "1 Title-Gruppe(n) mit identischem Text, insgesamt 6 Seiten: „VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik“ auf 6 Seiten",
+          "fix": "[LLM-FIX] Jede Seite braucht einen einzigartigen Title (30–60 Zeichen), der Seitenthema und Suchintention konkret benennt (keine Serien-Titel mit nur ausgetauschtem Ortsnamen ohne inhaltliche Unterschiede)."
+        }
+      ],
+      "warnings": [
+        {
+          "id": "seo::duplicate_meta_description",
+          "title": "Meta-Description mehrfach verwendet",
+          "status": "WARN",
+          "detail": "1 Meta-Description-Gruppe(n) mit identischem Text, insgesamt 6 Seiten: „Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Lan…“ auf 6 Seiten",
+          "fix": "[LLM-FIX] Jede Seite braucht eine eigene Description (70–160 Zeichen), die genau den Inhalt dieser Seite zusammenfasst."
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /accessibility",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /impressum",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /privacy",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /privacy/dach",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /privacy/us",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        }
+      ],
+      "checks": [
+        {
+          "id": "seo::broken_internal_links",
+          "title": "Defekte interne Links",
+          "status": "BLOCKER",
+          "detail": "1 interne(s) Linkziel(e) nicht erreichbar oder fehlerhaft: https://www.veltorcore.com/privacy/ie (Zeitüberschreitung (>10s))",
+          "fix": "Interne Links auf erreichbare Ziele (HTTP 200) korrigieren oder entfernen; Ziele direkt verlinken: https://www.veltorcore.com/privacy/ie"
+        },
+        {
+          "id": "seo::duplicate_title",
+          "title": "Title mehrfach verwendet",
+          "status": "BLOCKER",
+          "detail": "1 Title-Gruppe(n) mit identischem Text, insgesamt 6 Seiten: „VELTOR | B2B-Websites, Landingpages & Anfrage-Automatik“ auf 6 Seiten",
+          "fix": "[LLM-FIX] Jede Seite braucht einen einzigartigen Title (30–60 Zeichen), der Seitenthema und Suchintention konkret benennt (keine Serien-Titel mit nur ausgetauschtem Ortsnamen ohne inhaltliche Unterschiede)."
+        },
+        {
+          "id": "seo::duplicate_meta_description",
+          "title": "Meta-Description mehrfach verwendet",
+          "status": "WARN",
+          "detail": "1 Meta-Description-Gruppe(n) mit identischem Text, insgesamt 6 Seiten: „Schnelle B2B-Websites (unter 1,5 s), Google- & Meta-Ads-Lan…“ auf 6 Seiten",
+          "fix": "[LLM-FIX] Jede Seite braucht eine eigene Description (70–160 Zeichen), die genau den Inhalt dieser Seite zusammenfasst."
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /accessibility",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /impressum",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /privacy",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /privacy/dach",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /privacy/us",
+          "status": "WARN",
+          "detail": "",
+          "fix": "—"
+        }
+      ]
+    },
+    "sec": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "sec::cert_check",
+          "title": "Zertifikatprüfung",
+          "status": "WARN",
+          "detail": "Zertifikatprüfung nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_san_coverage",
+          "title": "Zertifikat: SAN/Domain-Coverage",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_key_strength",
+          "title": "Zertifikat: Schlüsselstärke/Signatur",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::hsts_preload",
+          "title": "HSTS-Preload-Signal",
+          "status": "WARN",
+          "detail": "HSTS gesetzt, aber nicht preload-tauglich (fehlend: preload).",
+          "fix": "Für Preload: max-age>=31536000; includeSubDomains; preload setzen (nur bewusst einsetzen)."
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Set-Cookie fehlt",
+          "status": "WARN",
+          "detail": "Kein Set-Cookie-Header.",
+          "fix": "Cookies nur bei Bedarf setzen."
+        },
+        {
+          "id": "sec::cors",
+          "title": "CORS wildcard ohne credentials",
+          "status": "WARN",
+          "detail": "Access-Control-Allow-Origin: * ohne credentials.",
+          "fix": "Konkrete Origin setzen."
+        },
+        {
+          "id": "sec::ratelimit",
+          "title": "Rate-Limit-Signale",
+          "status": "WARN",
+          "detail": "Keine Rate-Limit-Header.",
+          "fix": "Rate-Limit-Header setzen (Retry-After, X-RateLimit-*, ...)."
+        },
+        {
+          "id": "sec::spf",
+          "title": "SPF",
+          "status": "WARN",
+          "detail": "Kein SPF-Record.",
+          "fix": "SPF-Record mit v=spf1 setzen."
+        },
+        {
+          "id": "sec::dmarc",
+          "title": "DMARC",
+          "status": "WARN",
+          "detail": "Kein DMARC-Record.",
+          "fix": "DMARC-Record unter _dmarc.<domain> setzen."
+        },
+        {
+          "id": "sec::caa",
+          "title": "CAA",
+          "status": "WARN",
+          "detail": "Kein CAA-Record.",
+          "fix": "CAA-Record unter _caa.<domain> setzen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "sec::cert_check",
+          "title": "Zertifikatprüfung",
+          "status": "WARN",
+          "detail": "Zertifikatprüfung nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_san_coverage",
+          "title": "Zertifikat: SAN/Domain-Coverage",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_key_strength",
+          "title": "Zertifikat: Schlüsselstärke/Signatur",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::hsts_preload",
+          "title": "HSTS-Preload-Signal",
+          "status": "WARN",
+          "detail": "HSTS gesetzt, aber nicht preload-tauglich (fehlend: preload).",
+          "fix": "Für Preload: max-age>=31536000; includeSubDomains; preload setzen (nur bewusst einsetzen)."
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Set-Cookie fehlt",
+          "status": "WARN",
+          "detail": "Kein Set-Cookie-Header.",
+          "fix": "Cookies nur bei Bedarf setzen."
+        },
+        {
+          "id": "sec::cors",
+          "title": "CORS wildcard ohne credentials",
+          "status": "WARN",
+          "detail": "Access-Control-Allow-Origin: * ohne credentials.",
+          "fix": "Konkrete Origin setzen."
+        },
+        {
+          "id": "sec::ratelimit",
+          "title": "Rate-Limit-Signale",
+          "status": "WARN",
+          "detail": "Keine Rate-Limit-Header.",
+          "fix": "Rate-Limit-Header setzen (Retry-After, X-RateLimit-*, ...)."
+        },
+        {
+          "id": "sec::spf",
+          "title": "SPF",
+          "status": "WARN",
+          "detail": "Kein SPF-Record.",
+          "fix": "SPF-Record mit v=spf1 setzen."
+        },
+        {
+          "id": "sec::dmarc",
+          "title": "DMARC",
+          "status": "WARN",
+          "detail": "Kein DMARC-Record.",
+          "fix": "DMARC-Record unter _dmarc.<domain> setzen."
+        },
+        {
+          "id": "sec::caa",
+          "title": "CAA",
+          "status": "WARN",
+          "detail": "Kein CAA-Record.",
+          "fix": "CAA-Record unter _caa.<domain> setzen."
+        }
+      ]
+    },
+    "legal": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_missing_mailto",
+          "title": "mailto:-Link",
+          "status": "WARN",
+          "detail": "Kein mailto:-Link gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_missing_tel",
+          "title": "tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—"
+        }
+      ],
+      "checks": [
+        {
+          "id": "legal__impressum",
+          "title": "/impressum erreichbar",
+          "status": "PASS",
+          "detail": "HTTP 200",
+          "fix": "—"
+        },
+        {
+          "id": "legal__privacy",
+          "title": "/privacy erreichbar",
+          "status": "PASS",
+          "detail": "HTTP 200",
+          "fix": "—"
+        },
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_missing_mailto",
+          "title": "mailto:-Link",
+          "status": "WARN",
+          "detail": "Kein mailto:-Link gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_missing_tel",
+          "title": "tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "blockers": 2,
+    "warnings": 23
+  }
+}

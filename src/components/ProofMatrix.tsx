@@ -47,7 +47,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                         {sector.name}
                       </h3>
                     </div>
-                    <span className="shrink-0 whitespace-nowrap border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-[11px] font-semibold text-muted">
+                    <span className="shrink-0 whitespace-nowrap border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-xs font-semibold text-muted">
                       {sector.regionBadge}
                     </span>
                   </div>
@@ -58,7 +58,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
 
                   <dl className="mt-6 space-y-2.5 border-t border-stone-rule pt-4 text-xs">
                     <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
-                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                      <dt className="shrink-0 font-mono-num text-xs font-semibold text-muted">
                         {pm.mechanismLabel}
                       </dt>
                       <dd className="min-w-0 break-words font-bold text-ink @sm/sector:text-right">
@@ -66,7 +66,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       </dd>
                     </div>
                     <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
-                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                      <dt className="shrink-0 font-mono-num text-xs font-semibold text-muted">
                         {pm.timingLabel}
                       </dt>
                       <dd className="min-w-0 break-words font-semibold text-body tabular-nums @sm/sector:text-right">
@@ -74,7 +74,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       </dd>
                     </div>
                     <div className="flex flex-col gap-0.5 @sm/sector:flex-row @sm/sector:justify-between @sm/sector:gap-4">
-                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                      <dt className="shrink-0 font-mono-num text-xs font-semibold text-muted">
                         {pm.complianceLabel}
                       </dt>
                       <dd className="min-w-0 break-words font-medium text-body @sm/sector:text-right">
@@ -82,7 +82,7 @@ export default function ProofMatrix({ t, onSelectSector }: ProofMatrixProps) {
                       </dd>
                     </div>
                     <div className="flex flex-col gap-0.5 border-t border-stone-rule/70 pt-2.5 @sm/sector:flex-row @sm/sector:items-center @sm/sector:justify-between @sm/sector:gap-4">
-                      <dt className="shrink-0 font-mono-num text-[11px] font-semibold text-muted">
+                      <dt className="shrink-0 font-mono-num text-xs font-semibold text-muted">
                         {pm.tierLabel}
                       </dt>
                       <dd className="min-w-0 break-words font-extrabold text-brass-ink tabular-nums @sm/sector:text-right">

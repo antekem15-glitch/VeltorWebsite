@@ -1,0 +1,545 @@
+{
+  "domain": "www.veltorcore.com",
+  "timestamp": "2026-12-26-01-57-28-131919",
+  "groups": {
+    "ux": {
+      "status": "fail",
+      "blockers": [
+        {
+          "id": "ux_console_error",
+          "title": "Console-Errors",
+          "status": "BLOCKER",
+          "detail": "Failed to load resource: the server responded with a status of 403 ()",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "ux_failed_assets",
+          "title": "Fehlgeschlagene Assets",
+          "status": "BLOCKER",
+          "detail": "https://www.veltorcore.com/",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ],
+      "warnings": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite kurz prüfen, ob Telefon-Link/Kontaktweg sichtbar vorhanden ist (Header/Footer/Kontakt)."
+        },
+        {
+          "id": "nav_logo_home",
+          "title": "Logo-Link zur Startseite nicht erkannt",
+          "status": "WARN",
+          "detail": "Kein eindeutiger Logo-/Header-Home-Link erkannt (Heuristik).",
+          "fix": "Logo im Header als Link zur Startseite setzen.",
+          "manual_verify": true,
+          "manual_hint": "Logo oben anklicken und prüfen, ob es zur Startseite führt."
+        },
+        {
+          "id": "nav_skip_link",
+          "title": "Skip-Link fehlt",
+          "status": "WARN",
+          "detail": "Kein Skip-to-content-Link als früher Fokus-Anker erkannt.",
+          "fix": "Skip-Link auf Hauptinhalt als erstes fokussierbares Element ergänzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "error_404_recovery",
+          "title": "404-Recovery prüfen",
+          "status": "WARN",
+          "detail": "Test-Route /__qa_404_check__ lieferte Status 403 (erwartet 404).",
+          "fix": "Sicherstellen, dass unbekannte URLs echten 404 liefern und eine hilfreiche Fehlerseite zeigen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ],
+      "checks": [
+        {
+          "id": "ux_console_error",
+          "title": "Console-Errors",
+          "status": "BLOCKER",
+          "detail": "Failed to load resource: the server responded with a status of 403 ()",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "ux_failed_assets",
+          "title": "Fehlgeschlagene Assets",
+          "status": "BLOCKER",
+          "detail": "https://www.veltorcore.com/",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite kurz prüfen, ob Telefon-Link/Kontaktweg sichtbar vorhanden ist (Header/Footer/Kontakt)."
+        },
+        {
+          "id": "content_html_lang",
+          "title": "html lang gesetzt",
+          "status": "PASS",
+          "detail": "html lang=\"en\".",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "nav_logo_home",
+          "title": "Logo-Link zur Startseite nicht erkannt",
+          "status": "WARN",
+          "detail": "Kein eindeutiger Logo-/Header-Home-Link erkannt (Heuristik).",
+          "fix": "Logo im Header als Link zur Startseite setzen.",
+          "manual_verify": true,
+          "manual_hint": "Logo oben anklicken und prüfen, ob es zur Startseite führt."
+        },
+        {
+          "id": "nav_skip_link",
+          "title": "Skip-Link fehlt",
+          "status": "WARN",
+          "detail": "Kein Skip-to-content-Link als früher Fokus-Anker erkannt.",
+          "fix": "Skip-Link auf Hauptinhalt als erstes fokussierbares Element ergänzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "search_box_present",
+          "title": "Suche nicht erkannt",
+          "status": "INFO",
+          "detail": "Kein Suchfeld erkannt (nur Hinweis, nicht für jede Seite relevant).",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Nur relevant, wenn die Seite Inhalte/Produkte umfangreich anbietet."
+        },
+        {
+          "id": "mobile_overflow_320",
+          "title": "Kein Overflow bei 320px",
+          "status": "PASS",
+          "detail": "Kein horizontaler Overflow bei 320x568 erkannt.",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "error_404_recovery",
+          "title": "404-Recovery prüfen",
+          "status": "WARN",
+          "detail": "Test-Route /__qa_404_check__ lieferte Status 403 (erwartet 404).",
+          "fix": "Sicherstellen, dass unbekannte URLs echten 404 liefern und eine hilfreiche Fehlerseite zeigen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ]
+    },
+    "seo": {
+      "status": "fail",
+      "blockers": [
+        {
+          "id": "seo::start_http_error",
+          "title": "Start-URL liefert Fehlerstatus",
+          "status": "BLOCKER",
+          "detail": "https://www.veltorcore.com antwortet mit HTTP 403 (final: https://www.veltorcore.com/).",
+          "fix": "URL prüfen und die Startseite dauerhaft mit HTTP 200 ausliefern (ggf. per 301 auf die gültige URL).",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ],
+      "warnings": [
+        {
+          "id": "seo::http_redirect_target_error",
+          "title": "HTTP→HTTPS-Weiterleitung endet im Fehler",
+          "status": "WARN",
+          "detail": "http:// leitet auf https:// um, das Ziel antwortet aber mit HTTP 403 (https://www.veltorcore.com/).",
+          "fix": "HTTPS-Ziel prüfen, sodass auch die HTTP-Weiterleitung auf HTTP 200 endet.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "seo::sitemap_missing",
+          "title": "sitemap.xml fehlt",
+          "status": "WARN",
+          "detail": "https://www.veltorcore.com/sitemap.xml antwortet mit HTTP 403 – keine Sitemap unter /sitemap.xml gefunden.",
+          "fix": "Sitemap unter https://www.veltorcore.com/sitemap.xml mit HTTP 200 ausliefern und in robots.txt referenzieren (`Sitemap: https://www.veltorcore.com/sitemap.xml`). Beispiel: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"> <url><loc>https://www.veltorcore.com/</loc></url> </urlset>",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "seo::robots_missing",
+          "title": "robots.txt fehlt",
+          "status": "WARN",
+          "detail": "/robots.txt antwortet mit HTTP 403. Für Google bedeuten die meisten 4xx keine Sperre; Sitemap-Verweis und klare Regeln fehlen jedoch.",
+          "fix": "Optional unter https://www.veltorcore.com/robots.txt anlegen und mit HTTP 200 ausliefern: User-agent: * Allow: / Sitemap: https://www.veltorcore.com/sitemap.xml",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ],
+      "checks": [
+        {
+          "id": "seo::start_http_error",
+          "title": "Start-URL liefert Fehlerstatus",
+          "status": "BLOCKER",
+          "detail": "https://www.veltorcore.com antwortet mit HTTP 403 (final: https://www.veltorcore.com/).",
+          "fix": "URL prüfen und die Startseite dauerhaft mit HTTP 200 ausliefern (ggf. per 301 auf die gültige URL).",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "seo::http_redirect_target_error",
+          "title": "HTTP→HTTPS-Weiterleitung endet im Fehler",
+          "status": "WARN",
+          "detail": "http:// leitet auf https:// um, das Ziel antwortet aber mit HTTP 403 (https://www.veltorcore.com/).",
+          "fix": "HTTPS-Ziel prüfen, sodass auch die HTTP-Weiterleitung auf HTTP 200 endet.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "seo::sitemap_missing",
+          "title": "sitemap.xml fehlt",
+          "status": "WARN",
+          "detail": "https://www.veltorcore.com/sitemap.xml antwortet mit HTTP 403 – keine Sitemap unter /sitemap.xml gefunden.",
+          "fix": "Sitemap unter https://www.veltorcore.com/sitemap.xml mit HTTP 200 ausliefern und in robots.txt referenzieren (`Sitemap: https://www.veltorcore.com/sitemap.xml`). Beispiel: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"> <url><loc>https://www.veltorcore.com/</loc></url> </urlset>",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "seo::robots_missing",
+          "title": "robots.txt fehlt",
+          "status": "WARN",
+          "detail": "/robots.txt antwortet mit HTTP 403. Für Google bedeuten die meisten 4xx keine Sperre; Sitemap-Verweis und klare Regeln fehlen jedoch.",
+          "fix": "Optional unter https://www.veltorcore.com/robots.txt anlegen und mit HTTP 200 ausliefern: User-agent: * Allow: / Sitemap: https://www.veltorcore.com/sitemap.xml",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ]
+    },
+    "sec": {
+      "status": "fail",
+      "blockers": [
+        {
+          "id": "sec::x_content_type_options",
+          "title": "X-Content-Type-Options falsch",
+          "status": "BLOCKER",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf nosniff setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ],
+      "warnings": [
+        {
+          "id": "sec::hsts",
+          "title": "HSTS fehlt",
+          "status": "WARN",
+          "detail": "Kein Strict-Transport-Security-Header.",
+          "fix": "HSTS mit max-age=... hinzufügen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::csp",
+          "title": "CSP fehlt",
+          "status": "WARN",
+          "detail": "Kein Content-Security-Policy-Header.",
+          "fix": "CSP definieren; keine unsafe-inline/unsafe-eval/*.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::referrer_policy",
+          "title": "Referrer-Policy falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf eine der gängigen Werte setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::permissions_policy",
+          "title": "Permissions-Policy fehlt",
+          "status": "WARN",
+          "detail": "Kein Permissions-Policy-Header.",
+          "fix": "Permissions-Policy definieren.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::coop",
+          "title": "COOP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf same-origin setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen.",
+          "manual_verify": true,
+          "manual_hint": "Nur aktivieren, wenn alle eingebetteten Ressourcen/Cross-Origin-Abhängigkeiten getestet wurden."
+        },
+        {
+          "id": "sec::corp",
+          "title": "CORP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf same-origin oder cross-origin setzen.",
+          "manual_verify": true,
+          "manual_hint": "Nur aktivieren, wenn alle eingebetteten Ressourcen/Cross-Origin-Abhängigkeiten getestet wurden."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Set-Cookie fehlt",
+          "status": "WARN",
+          "detail": "Kein Set-Cookie-Header.",
+          "fix": "Cookies nur bei Bedarf setzen.",
+          "manual_verify": true,
+          "manual_hint": "Prüfen, ob die Seite wirklich Cookies setzen muss; fehlendes Set-Cookie ist oft unkritisch."
+        },
+        {
+          "id": "sec::mixed_content",
+          "title": "Mixed Content",
+          "status": "WARN",
+          "detail": "http://-Aufrufe in HTML gefunden.",
+          "fix": "Externen Inhalt auf HTTPS umstellen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::cryptography_missing",
+          "title": "Tooling: cryptography nicht verfügbar",
+          "status": "WARN",
+          "detail": "Zertifikat-Detailchecks übersprungen (fehlendes Python-Paket 'cryptography'). Betroffene Checks: cert_check, cert_key_strength, cert_san_coverage.",
+          "fix": "python3 -m pip install cryptography",
+          "manual_verify": true,
+          "manual_hint": "Optionales Tooling lokal installieren und Check erneut laufen lassen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "sec::hsts",
+          "title": "HSTS fehlt",
+          "status": "WARN",
+          "detail": "Kein Strict-Transport-Security-Header.",
+          "fix": "HSTS mit max-age=... hinzufügen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::csp",
+          "title": "CSP fehlt",
+          "status": "WARN",
+          "detail": "Kein Content-Security-Policy-Header.",
+          "fix": "CSP definieren; keine unsafe-inline/unsafe-eval/*.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::x_content_type_options",
+          "title": "X-Content-Type-Options falsch",
+          "status": "BLOCKER",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf nosniff setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::referrer_policy",
+          "title": "Referrer-Policy falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf eine der gängigen Werte setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::permissions_policy",
+          "title": "Permissions-Policy fehlt",
+          "status": "WARN",
+          "detail": "Kein Permissions-Policy-Header.",
+          "fix": "Permissions-Policy definieren.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::coop",
+          "title": "COOP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf same-origin setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen.",
+          "manual_verify": true,
+          "manual_hint": "Nur aktivieren, wenn alle eingebetteten Ressourcen/Cross-Origin-Abhängigkeiten getestet wurden."
+        },
+        {
+          "id": "sec::corp",
+          "title": "CORP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf same-origin oder cross-origin setzen.",
+          "manual_verify": true,
+          "manual_hint": "Nur aktivieren, wenn alle eingebetteten Ressourcen/Cross-Origin-Abhängigkeiten getestet wurden."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Set-Cookie fehlt",
+          "status": "WARN",
+          "detail": "Kein Set-Cookie-Header.",
+          "fix": "Cookies nur bei Bedarf setzen.",
+          "manual_verify": true,
+          "manual_hint": "Prüfen, ob die Seite wirklich Cookies setzen muss; fehlendes Set-Cookie ist oft unkritisch."
+        },
+        {
+          "id": "sec::mixed_content",
+          "title": "Mixed Content",
+          "status": "WARN",
+          "detail": "http://-Aufrufe in HTML gefunden.",
+          "fix": "Externen Inhalt auf HTTPS umstellen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::cryptography_missing",
+          "title": "Tooling: cryptography nicht verfügbar",
+          "status": "WARN",
+          "detail": "Zertifikat-Detailchecks übersprungen (fehlendes Python-Paket 'cryptography'). Betroffene Checks: cert_check, cert_key_strength, cert_san_coverage.",
+          "fix": "python3 -m pip install cryptography",
+          "manual_verify": true,
+          "manual_hint": "Optionales Tooling lokal installieren und Check erneut laufen lassen."
+        }
+      ]
+    },
+    "legal": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "legal__impressum",
+          "title": "/impressum nicht erreichbar",
+          "status": "WARN",
+          "detail": "HTTP 403",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Kurz manuell im Browser prüfen (Kontext kann vom Scanner abweichen)."
+        },
+        {
+          "id": "legal__privacy",
+          "title": "/privacy nicht erreichbar",
+          "status": "WARN",
+          "detail": "HTTP 403",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Kurz manuell im Browser prüfen (Kontext kann vom Scanner abweichen)."
+        },
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Browser prüfen, ob ein Cookie-Banner/Consent-Dialog erscheint und korrekt funktioniert."
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Footer/Impressum prüfen, ob vollständige Adresse sichtbar ist."
+        },
+        {
+          "id": "legal_missing_mailto",
+          "title": "mailto:-Link",
+          "status": "WARN",
+          "detail": "Kein mailto:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite prüfen, ob eine sichtbare E-Mail-Adresse oder ein mailto:-Link vorhanden ist."
+        }
+      ],
+      "checks": [
+        {
+          "id": "legal__impressum",
+          "title": "/impressum nicht erreichbar",
+          "status": "WARN",
+          "detail": "HTTP 403",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Kurz manuell im Browser prüfen (Kontext kann vom Scanner abweichen)."
+        },
+        {
+          "id": "legal__privacy",
+          "title": "/privacy nicht erreichbar",
+          "status": "WARN",
+          "detail": "HTTP 403",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Kurz manuell im Browser prüfen (Kontext kann vom Scanner abweichen)."
+        },
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Browser prüfen, ob ein Cookie-Banner/Consent-Dialog erscheint und korrekt funktioniert."
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Footer/Impressum prüfen, ob vollständige Adresse sichtbar ist."
+        },
+        {
+          "id": "legal_missing_mailto",
+          "title": "mailto:-Link",
+          "status": "WARN",
+          "detail": "Kein mailto:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite prüfen, ob eine sichtbare E-Mail-Adresse oder ein mailto:-Link vorhanden ist."
+        }
+      ]
+    }
+  },
+  "summary": {
+    "blockers": 4,
+    "warnings": 22,
+    "manual_verify": 12
+  },
+  "report_files": {
+    "json": "2026-12-26-01-57-28-131919.json",
+    "md": "2026-12-26-01-57-28-131919.md"
+  }
+}

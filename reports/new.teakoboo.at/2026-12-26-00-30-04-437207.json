@@ -1,0 +1,431 @@
+{
+  "domain": "new.teakoboo.at",
+  "timestamp": "2026-12-26-00-30-04-437207",
+  "groups": {
+    "ux": {
+      "status": "fail",
+      "blockers": [
+        {
+          "id": "axe::color-contrast",
+          "title": "axe: Elements must meet minimum color contrast ratio thresholds",
+          "status": "BLOCKER",
+          "detail": "Elements must meet minimum color contrast ratio thresholds",
+          "fix": "—"
+        },
+        {
+          "id": "axe::label-content-name-mismatch",
+          "title": "axe: Elements must have their visible text as part of their accessible name",
+          "status": "BLOCKER",
+          "detail": "Elements must have their visible text as part of their accessible name",
+          "fix": "—"
+        }
+      ],
+      "warnings": [],
+      "checks": [
+        {
+          "id": "axe::color-contrast",
+          "title": "axe: Elements must meet minimum color contrast ratio thresholds",
+          "status": "BLOCKER",
+          "detail": "Elements must meet minimum color contrast ratio thresholds",
+          "fix": "—"
+        },
+        {
+          "id": "axe::label-content-name-mismatch",
+          "title": "axe: Elements must have their visible text as part of their accessible name",
+          "status": "BLOCKER",
+          "detail": "Elements must have their visible text as part of their accessible name",
+          "fix": "—"
+        }
+      ]
+    },
+    "seo": {
+      "status": "fail",
+      "blockers": [
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /korb",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /korb",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /deko-naturkunst",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /deko-naturkunst",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /eckbaenke",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /eckbaenke",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /epoxidharz-tische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /epoxidharz-tische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel/gartentische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel/gartentische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel/gartentische/ausziehbare-gartentische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel/gartentische/ausziehbare-gartentische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel/gartentische/quadratische-gartentische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel/gartentische/quadratische-gartentische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /massivholzmoebel",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /massivholzmoebel",
+          "fix": "—"
+        }
+      ],
+      "warnings": [],
+      "checks": [
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /korb",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /korb",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /deko-naturkunst",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /deko-naturkunst",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /eckbaenke",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /eckbaenke",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /epoxidharz-tische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /epoxidharz-tische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel/gartentische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel/gartentische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel/gartentische/ausziehbare-gartentische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel/gartentische/ausziehbare-gartentische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /gartenmoebel/gartentische/quadratische-gartentische",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /gartenmoebel/gartentische/quadratische-gartentische",
+          "fix": "—"
+        },
+        {
+          "id": "seo::page_audit",
+          "title": "Seitenbefunde: /massivholzmoebel",
+          "status": "BLOCKER",
+          "detail": "Seitenbefunde: /massivholzmoebel",
+          "fix": "—"
+        }
+      ]
+    },
+    "sec": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "sec::cert_check",
+          "title": "Zertifikatprüfung",
+          "status": "WARN",
+          "detail": "Zertifikatprüfung nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_san_coverage",
+          "title": "Zertifikat: SAN/Domain-Coverage",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_key_strength",
+          "title": "Zertifikat: Schlüsselstärke/Signatur",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::hsts_preload",
+          "title": "HSTS-Preload-Signal",
+          "status": "WARN",
+          "detail": "HSTS gesetzt, aber nicht preload-tauglich (fehlend: includeSubDomains, preload).",
+          "fix": "Für Preload: max-age>=31536000; includeSubDomains; preload setzen (nur bewusst einsetzen)."
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen."
+        },
+        {
+          "id": "sec::corp",
+          "title": "CORP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf same-origin oder cross-origin setzen."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Cookie teakoboo_session",
+          "status": "WARN",
+          "detail": "__Host-/__Secure- fehlt.  (name=teakoboo_session)",
+          "fix": "— __Host- oder __Secure- Präfix setzen."
+        },
+        {
+          "id": "sec::missing_sri",
+          "title": "SRI fehlt bei https://www.teakoboo.at/",
+          "status": "WARN",
+          "detail": "Externe Subresource https://www.teakoboo.at/ ohne integrity.",
+          "fix": "Subresource mit SRI referenzieren."
+        },
+        {
+          "id": "sec::ratelimit",
+          "title": "Rate-Limit-Signale",
+          "status": "WARN",
+          "detail": "Keine Rate-Limit-Header.",
+          "fix": "Rate-Limit-Header setzen (Retry-After, X-RateLimit-*, ...)."
+        },
+        {
+          "id": "sec::spf",
+          "title": "SPF",
+          "status": "WARN",
+          "detail": "Kein SPF-Record.",
+          "fix": "SPF-Record mit v=spf1 setzen."
+        },
+        {
+          "id": "sec::dmarc",
+          "title": "DMARC",
+          "status": "WARN",
+          "detail": "Kein DMARC-Record.",
+          "fix": "DMARC-Record unter _dmarc.<domain> setzen."
+        },
+        {
+          "id": "sec::caa",
+          "title": "CAA",
+          "status": "WARN",
+          "detail": "Kein CAA-Record.",
+          "fix": "CAA-Record unter _caa.<domain> setzen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "sec::cert_check",
+          "title": "Zertifikatprüfung",
+          "status": "WARN",
+          "detail": "Zertifikatprüfung nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_san_coverage",
+          "title": "Zertifikat: SAN/Domain-Coverage",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::cert_key_strength",
+          "title": "Zertifikat: Schlüsselstärke/Signatur",
+          "status": "WARN",
+          "detail": "Zertifikatdetails nicht verfügbar (cryptography fehlt).",
+          "fix": "cryptography installieren."
+        },
+        {
+          "id": "sec::hsts_preload",
+          "title": "HSTS-Preload-Signal",
+          "status": "WARN",
+          "detail": "HSTS gesetzt, aber nicht preload-tauglich (fehlend: includeSubDomains, preload).",
+          "fix": "Für Preload: max-age>=31536000; includeSubDomains; preload setzen (nur bewusst einsetzen)."
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen."
+        },
+        {
+          "id": "sec::corp",
+          "title": "CORP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf same-origin oder cross-origin setzen."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Cookie teakoboo_session",
+          "status": "WARN",
+          "detail": "__Host-/__Secure- fehlt.  (name=teakoboo_session)",
+          "fix": "— __Host- oder __Secure- Präfix setzen."
+        },
+        {
+          "id": "sec::missing_sri",
+          "title": "SRI fehlt bei https://www.teakoboo.at/",
+          "status": "WARN",
+          "detail": "Externe Subresource https://www.teakoboo.at/ ohne integrity.",
+          "fix": "Subresource mit SRI referenzieren."
+        },
+        {
+          "id": "sec::ratelimit",
+          "title": "Rate-Limit-Signale",
+          "status": "WARN",
+          "detail": "Keine Rate-Limit-Header.",
+          "fix": "Rate-Limit-Header setzen (Retry-After, X-RateLimit-*, ...)."
+        },
+        {
+          "id": "sec::spf",
+          "title": "SPF",
+          "status": "WARN",
+          "detail": "Kein SPF-Record.",
+          "fix": "SPF-Record mit v=spf1 setzen."
+        },
+        {
+          "id": "sec::dmarc",
+          "title": "DMARC",
+          "status": "WARN",
+          "detail": "Kein DMARC-Record.",
+          "fix": "DMARC-Record unter _dmarc.<domain> setzen."
+        },
+        {
+          "id": "sec::caa",
+          "title": "CAA",
+          "status": "WARN",
+          "detail": "Kein CAA-Record.",
+          "fix": "CAA-Record unter _caa.<domain> setzen."
+        }
+      ]
+    },
+    "legal": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "legal__privacy",
+          "title": "/privacy nicht erreichbar",
+          "status": "WARN",
+          "detail": "HTTP 404",
+          "fix": "—"
+        },
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—"
+        }
+      ],
+      "checks": [
+        {
+          "id": "legal__impressum",
+          "title": "/impressum erreichbar",
+          "status": "PASS",
+          "detail": "HTTP 200",
+          "fix": "—"
+        },
+        {
+          "id": "legal__privacy",
+          "title": "/privacy nicht erreichbar",
+          "status": "WARN",
+          "detail": "HTTP 404",
+          "fix": "—"
+        },
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—"
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "blockers": 12,
+    "warnings": 15
+  },
+  "report_files": {
+    "json": "2026-12-26-00-30-04-437207.json",
+    "md": "2026-12-26-00-30-04-437207.md"
+  }
+}

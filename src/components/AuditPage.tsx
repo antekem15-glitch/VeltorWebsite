@@ -140,7 +140,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
               <span className="block font-display text-sm font-extrabold leading-snug tracking-[0.22em] text-chalk">
                 {OPERATOR.brand}
               </span>
-              <span className="hidden text-[11px] leading-snug text-chalk-dim sm:block">
+              <span className="hidden text-xs leading-snug text-chalk-dim sm:block">
                 {isGerman
                   ? 'B2B Web-Infrastruktur & KI-Lead-Automation'
                   : 'B2B Web Infrastructure & AI Lead Automation'}
@@ -174,7 +174,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
             <div className="h-1 w-full bg-brass" aria-hidden="true" />
 
             {/* Engraved Dossier Metadata Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-3 font-mono-num text-[11px] tracking-[0.06em] sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-3 font-mono-num text-xs tracking-[0.06em] sm:px-8">
               <span className="flex items-center gap-2.5 text-brass">
                 <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
                 <span>
@@ -298,7 +298,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
                 {/* Optional Per-Client Audit Highlights Strip */}
                 {audit.highlights && audit.highlights.length > 0 && (
                   <div className="mt-6 border-t border-basalt-rule pt-5">
-                    <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-brass">
+                    <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-brass">
                       {isGerman ? 'Im Video analysierte Schwerpunkte' : 'Key points covered in this walkthrough'}
                     </p>
                     <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -330,7 +330,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
                   </p>
                   <a
                     href="#booking"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 font-mono-num text-[11px] font-bold text-brass underline hover:text-brass-hover"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 font-mono-num text-xs font-bold text-brass underline hover:text-brass-hover"
                   >
                     <span>{isGerman ? 'Direkt zum 15-Min.-Kalender ↓' : 'Jump to 15-min calendar ↓'}</span>
                   </a>
@@ -347,7 +347,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
               {/* Left Context Column */}
               <div className="space-y-6 lg:col-span-4">
                 <div>
-                  <span className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-brass-ink">
+                  <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-brass-ink">
                     {isGerman ? 'NÄCHSTER SCHRITT' : 'NEXT STEP'}
                   </span>
                   <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.025em] text-ink sm:text-3xl">
@@ -437,7 +437,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
                           : `15-Minute Slot for ${audit.companyName}`}
                       </h3>
                     </div>
-                    <span className="font-mono-num text-[11px] font-semibold text-brass">
+                    <span className="font-mono-num text-xs font-semibold text-brass">
                       Cal.com · Direct
                     </span>
                   </div>
@@ -493,7 +493,7 @@ export default function AuditPage({ slug }: AuditPageProps) {
       {/* Minimal Statutory Basalt Footer */}
       <footer className="border-t border-brass/35 bg-basalt text-chalk-muted">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-6 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p className="font-mono-num text-[11px] text-chalk-dim">
+          <p className="font-mono-num text-xs text-chalk-dim">
             {isGerman
               ? `© 2026 ${OPERATOR.brand} · ${OPERATOR.owner}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`
               : `© 2026 ${OPERATOR.brand} · Operated by ${OPERATOR.owner}, Vienna, Austria`}

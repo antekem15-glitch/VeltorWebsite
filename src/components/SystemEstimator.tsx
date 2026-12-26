@@ -70,7 +70,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
             <h2 className="text-base font-extrabold tracking-tight text-ink sm:text-lg">
               {est.title}
             </h2>
-            <span className="shrink-0 font-mono-num text-[11px] font-semibold text-signal">
+            <span className="shrink-0 font-mono-num text-xs font-semibold text-signal">
               {est.hydrationReadyLabel}
             </span>
           </div>
@@ -116,7 +116,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     type="button"
                     onClick={() => setVolumeId(item.id)}
                     aria-pressed={selected}
-                    className={`min-h-[44px] min-w-0 border px-1.5 py-1.5 text-center font-mono-num text-[11px] font-semibold leading-tight transition-colors duration-150 sm:px-2 ${
+                    className={`min-h-[44px] min-w-0 border px-1.5 py-1.5 text-center font-mono-num text-xs font-semibold leading-tight transition-colors duration-150 sm:px-2 ${
                       selected
                         ? 'border-basalt bg-basalt text-brass'
                         : 'border-muted bg-ivory-paper text-ink hover:border-basalt'
@@ -140,7 +140,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
                     type="button"
                     onClick={() => setResponseId(item.id)}
                     aria-pressed={selected}
-                    className={`min-h-[44px] min-w-0 border px-1 py-1.5 text-center font-mono-num text-[10px] font-semibold leading-tight transition-colors duration-150 sm:px-2 sm:text-[11px] ${
+                    className={`min-h-[44px] min-w-0 border px-1 py-1.5 text-center font-mono-num text-xs font-semibold leading-tight transition-colors duration-150 sm:px-2 sm:text-xs ${
                       selected
                         ? 'border-basalt bg-basalt text-brass'
                         : 'border-muted bg-ivory-paper text-ink hover:border-basalt'
@@ -160,17 +160,17 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
           className="mx-4 border border-basalt bg-ivory-paper p-3.5 sm:mx-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-rule pb-2">
-            <span className="font-mono-num text-[11px] font-semibold text-muted">
+            <span className="font-mono-num text-xs font-semibold text-muted">
               {est.deltaLabel}
             </span>
-            <span className="font-mono-num text-[11px] font-semibold text-signal">
+            <span className="font-mono-num text-xs font-semibold text-signal">
               {activeResponse.label.replace(' Stunden', ' Std.').replace(' hours', ' hrs')} &rarr; &lt; 60 s
             </span>
           </div>
 
           <div className="mt-2.5 space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-[74px] shrink-0 font-mono-num text-[10px] font-semibold text-loss">
+              <span className="w-[88px] shrink-0 font-mono-num text-xs font-semibold text-loss">
                 {activeResponse.label.replace(' Stunden', ' Std.').replace(' hours', ' hrs')}
               </span>
               <div className="h-1.5 flex-1 bg-stone" aria-hidden="true">
@@ -180,7 +180,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="w-[74px] shrink-0 font-mono-num text-[10px] font-semibold text-signal">
+              <span className="w-[88px] shrink-0 font-mono-num text-xs font-semibold text-signal">
                 VELTOR
               </span>
               <div className="h-1.5 flex-1 bg-stone" aria-hidden="true">
@@ -191,7 +191,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
 
           <dl className="mt-3 grid grid-cols-1 gap-2 border-t border-stone-rule/80 pt-2.5 text-sm @sm/estimator:grid-cols-2">
             <div className="@sm/estimator:col-span-2">
-              <dt className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <dt className="font-mono-num text-xs font-semibold uppercase tracking-wider text-muted">
                 {est.tierLabelHeading}
               </dt>
               <dd className="mt-0.5 text-sm font-extrabold leading-snug text-ink tabular-nums sm:text-base">
@@ -200,7 +200,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
               <dd className="mt-0.5 text-xs font-medium text-body">{result.architectureName}</dd>
             </div>
             <div className="border-t border-stone-rule/80 pt-2">
-              <dt className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <dt className="font-mono-num text-xs font-semibold uppercase tracking-wider text-muted">
                 {est.responseTargetLabel}
               </dt>
               <dd className="mt-0.5 text-xs font-bold text-signal tabular-nums">
@@ -208,7 +208,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
               </dd>
             </div>
             <div className="border-t border-stone-rule/80 pt-2">
-              <dt className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <dt className="font-mono-num text-xs font-semibold uppercase tracking-wider text-muted">
                 {est.deliveryWindowLabel}
               </dt>
               <dd className="mt-0.5 text-xs font-bold text-ink tabular-nums">
@@ -227,7 +227,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
         >
           {est.auditCta}
         </button>
-        <p className="mt-1.5 text-center font-mono-num text-[11px] text-muted">{est.auditCtaNote}</p>
+        <p className="mt-1.5 text-center font-mono-num text-xs text-muted">{est.auditCtaNote}</p>
       </div>
     </div>
   );

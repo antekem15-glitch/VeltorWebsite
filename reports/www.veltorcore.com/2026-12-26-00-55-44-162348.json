@@ -1,0 +1,288 @@
+{
+  "domain": "www.veltorcore.com",
+  "timestamp": "2026-12-26-00-55-44-162348",
+  "groups": {
+    "ux": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite kurz prüfen, ob Telefon-Link/Kontaktweg sichtbar vorhanden ist (Header/Footer/Kontakt)."
+        }
+      ],
+      "checks": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite kurz prüfen, ob Telefon-Link/Kontaktweg sichtbar vorhanden ist (Header/Footer/Kontakt)."
+        }
+      ]
+    },
+    "seo": {
+      "status": "pass",
+      "blockers": [],
+      "warnings": [],
+      "checks": []
+    },
+    "sec": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "sec::hsts_preload",
+          "title": "HSTS-Preload-Signal",
+          "status": "WARN",
+          "detail": "HSTS gesetzt, aber nicht preload-tauglich (fehlend: preload).",
+          "fix": "Für Preload: max-age>=31536000; includeSubDomains; preload setzen (nur bewusst einsetzen).",
+          "manual_verify": true,
+          "manual_hint": "Preload nur setzen, wenn alle Subdomains dauerhaft HTTPS können; sonst Sperr-Risiko."
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen.",
+          "manual_verify": true,
+          "manual_hint": "Nur aktivieren, wenn alle eingebetteten Ressourcen/Cross-Origin-Abhängigkeiten getestet wurden."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Set-Cookie fehlt",
+          "status": "WARN",
+          "detail": "Kein Set-Cookie-Header.",
+          "fix": "Cookies nur bei Bedarf setzen.",
+          "manual_verify": true,
+          "manual_hint": "Prüfen, ob die Seite wirklich Cookies setzen muss; fehlendes Set-Cookie ist oft unkritisch."
+        },
+        {
+          "id": "sec::ratelimit",
+          "title": "Rate-Limit-Signale",
+          "status": "WARN",
+          "detail": "Keine Rate-Limit-Header.",
+          "fix": "Rate-Limit-Header setzen (Retry-After, X-RateLimit-*, ...).",
+          "manual_verify": true,
+          "manual_hint": "API/Forms manuell mit wenigen schnellen Requests testen; Header können fehlen, obwohl Limits aktiv sind."
+        },
+        {
+          "id": "sec::spf",
+          "title": "SPF",
+          "status": "WARN",
+          "detail": "Kein SPF-Record.",
+          "fix": "SPF-Record mit v=spf1 setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::dmarc",
+          "title": "DMARC",
+          "status": "WARN",
+          "detail": "Kein DMARC-Record.",
+          "fix": "DMARC-Record unter _dmarc.<domain> setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::caa",
+          "title": "CAA",
+          "status": "WARN",
+          "detail": "Kein CAA-Record.",
+          "fix": "CAA-Record unter _caa.<domain> setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::cryptography_missing",
+          "title": "Tooling: cryptography nicht verfügbar",
+          "status": "WARN",
+          "detail": "Zertifikat-Detailchecks übersprungen (fehlendes Python-Paket 'cryptography'). Betroffene Checks: cert_check, cert_key_strength, cert_san_coverage.",
+          "fix": "python3 -m pip install cryptography",
+          "manual_verify": true,
+          "manual_hint": "Optionales Tooling lokal installieren und Check erneut laufen lassen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "sec::hsts_preload",
+          "title": "HSTS-Preload-Signal",
+          "status": "WARN",
+          "detail": "HSTS gesetzt, aber nicht preload-tauglich (fehlend: preload).",
+          "fix": "Für Preload: max-age>=31536000; includeSubDomains; preload setzen (nur bewusst einsetzen).",
+          "manual_verify": true,
+          "manual_hint": "Preload nur setzen, wenn alle Subdomains dauerhaft HTTPS können; sonst Sperr-Risiko."
+        },
+        {
+          "id": "sec::coep",
+          "title": "COEP falsch/fehlt",
+          "status": "WARN",
+          "detail": "aktuell: fehlt",
+          "fix": "Auf require-corp oder credentialless setzen.",
+          "manual_verify": true,
+          "manual_hint": "Nur aktivieren, wenn alle eingebetteten Ressourcen/Cross-Origin-Abhängigkeiten getestet wurden."
+        },
+        {
+          "id": "sec::cookies",
+          "title": "Set-Cookie fehlt",
+          "status": "WARN",
+          "detail": "Kein Set-Cookie-Header.",
+          "fix": "Cookies nur bei Bedarf setzen.",
+          "manual_verify": true,
+          "manual_hint": "Prüfen, ob die Seite wirklich Cookies setzen muss; fehlendes Set-Cookie ist oft unkritisch."
+        },
+        {
+          "id": "sec::cors",
+          "title": "CORS wildcard ohne credentials",
+          "status": "INFO",
+          "detail": "Access-Control-Allow-Origin: * ohne credentials.",
+          "fix": "Konkrete Origin setzen.",
+          "manual_verify": true,
+          "manual_hint": "Prüfen, ob der Endpoint wirklich öffentlich sein soll; Wildcard ohne Credentials ist oft bewusst."
+        },
+        {
+          "id": "sec::ratelimit",
+          "title": "Rate-Limit-Signale",
+          "status": "WARN",
+          "detail": "Keine Rate-Limit-Header.",
+          "fix": "Rate-Limit-Header setzen (Retry-After, X-RateLimit-*, ...).",
+          "manual_verify": true,
+          "manual_hint": "API/Forms manuell mit wenigen schnellen Requests testen; Header können fehlen, obwohl Limits aktiv sind."
+        },
+        {
+          "id": "sec::spf",
+          "title": "SPF",
+          "status": "WARN",
+          "detail": "Kein SPF-Record.",
+          "fix": "SPF-Record mit v=spf1 setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::dmarc",
+          "title": "DMARC",
+          "status": "WARN",
+          "detail": "Kein DMARC-Record.",
+          "fix": "DMARC-Record unter _dmarc.<domain> setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::caa",
+          "title": "CAA",
+          "status": "WARN",
+          "detail": "Kein CAA-Record.",
+          "fix": "CAA-Record unter _caa.<domain> setzen.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "sec::cryptography_missing",
+          "title": "Tooling: cryptography nicht verfügbar",
+          "status": "WARN",
+          "detail": "Zertifikat-Detailchecks übersprungen (fehlendes Python-Paket 'cryptography'). Betroffene Checks: cert_check, cert_key_strength, cert_san_coverage.",
+          "fix": "python3 -m pip install cryptography",
+          "manual_verify": true,
+          "manual_hint": "Optionales Tooling lokal installieren und Check erneut laufen lassen."
+        }
+      ]
+    },
+    "legal": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Browser prüfen, ob ein Cookie-Banner/Consent-Dialog erscheint und korrekt funktioniert."
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Footer/Impressum prüfen, ob vollständige Adresse sichtbar ist."
+        },
+        {
+          "id": "legal_missing_mailto",
+          "title": "mailto:-Link",
+          "status": "WARN",
+          "detail": "Kein mailto:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite prüfen, ob eine sichtbare E-Mail-Adresse oder ein mailto:-Link vorhanden ist."
+        }
+      ],
+      "checks": [
+        {
+          "id": "legal__impressum",
+          "title": "/impressum erreichbar",
+          "status": "PASS",
+          "detail": "HTTP 200",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Kurz manuell im Browser prüfen (Kontext kann vom Scanner abweichen)."
+        },
+        {
+          "id": "legal__privacy",
+          "title": "/privacy erreichbar",
+          "status": "PASS",
+          "detail": "HTTP 200",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Kurz manuell im Browser prüfen (Kontext kann vom Scanner abweichen)."
+        },
+        {
+          "id": "legal_cookie_banner",
+          "title": "Cookie-Banner",
+          "status": "WARN",
+          "detail": "Kein Cookie-Banner gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Browser prüfen, ob ein Cookie-Banner/Consent-Dialog erscheint und korrekt funktioniert."
+        },
+        {
+          "id": "legal_footer_address",
+          "title": "Footer-Adresse",
+          "status": "WARN",
+          "detail": "Adresse fehlt.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Im Footer/Impressum prüfen, ob vollständige Adresse sichtbar ist."
+        },
+        {
+          "id": "legal_missing_mailto",
+          "title": "mailto:-Link",
+          "status": "WARN",
+          "detail": "Kein mailto:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite prüfen, ob eine sichtbare E-Mail-Adresse oder ein mailto:-Link vorhanden ist."
+        }
+      ]
+    }
+  },
+  "summary": {
+    "blockers": 0,
+    "warnings": 12,
+    "manual_verify": 10
+  },
+  "report_files": {
+    "json": "2026-12-26-00-55-44-162348.json",
+    "md": "2026-12-26-00-55-44-162348.md"
+  }
+}

@@ -133,6 +133,63 @@ function renderStaticRouteHtml(baseHtml: string, route: StaticSeoRoute): string 
     );
 }
 
+const NOT_FOUND_TITLE = 'Seite nicht gefunden (404) | VELTOR';
+const NOT_FOUND_DESCRIPTION =
+  'Die aufgerufene Seite wurde nicht gefunden. Zurück zur Startseite von VELTOR.';
+
+function renderNotFoundHtml(baseHtml: string): string {
+  const title = escapeHtmlAttr(NOT_FOUND_TITLE);
+  const description = escapeHtmlAttr(NOT_FOUND_DESCRIPTION);
+  const html = baseHtml
+    .replace(/<html\s+lang="[^"]*"/i, '<html lang="de-AT"')
+    .replace(/<title>[^<]*<\/title>/i, `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${description}">`
+    )
+    .replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      '<meta name="robots" content="noindex, follow">'
+    )
+    .replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${title}">`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${description}">`
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+      '<meta property="og:url" content="https://www.veltorcore.com/">'
+    );
+
+  const rootStart = html.indexOf('<div id="root">');
+  const scriptStart =
+    rootStart >= 0 ? html.indexOf('<script type="module"', rootStart) : -1;
+  if (rootStart < 0 || scriptStart < 0) return html;
+
+  const fallback = `
+      <div class="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-basalt text-chalk">
+        <main id="main-content" class="flex flex-1 items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
+          <div class="shadow-plaque-plate w-full max-w-xl border border-brass/55 bg-basalt-plaque p-6 sm:p-10">
+            <p class="font-mono-num text-xs font-semibold uppercase tracking-[0.12em] text-brass">Fehler 404 · Seite nicht gefunden</p>
+            <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-chalk sm:text-4xl">Diese Seite existiert nicht.</h1>
+            <p class="mt-4 text-sm leading-relaxed text-chalk-muted">Die aufgerufene Adresse ist ungültig oder wurde verschoben. Nutzen Sie die Startseite oder kontaktieren Sie uns direkt.</p>
+            <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <a href="/" class="inline-flex min-h-[48px] items-center justify-center bg-brass px-6 text-sm font-extrabold text-basalt">Zur Startseite</a>
+              <a href="mailto:info@veltorweb.com" class="inline-flex min-h-[48px] items-center justify-center border border-chalk-dim/55 px-6 text-sm font-bold text-chalk">info@veltorweb.com</a>
+            </div>
+            <p class="mt-5 text-xs leading-relaxed text-chalk-dim">Oder direkt weiter zu <a href="/#packages" class="inline-flex min-h-[24px] items-center font-semibold text-brass underline">Pakete &amp; Preise</a>.</p>
+          </div>
+        </main>
+      </div>
+    `;
+
+  return `${html.slice(0, rootStart)}<div id="root">${fallback}</div>\n    ${html.slice(scriptStart)}`;
+}
+
 /**
  * Post-build plugin: inlines compiled CSS directly into <head> for zero render-blocking
  * CSS requests (Sub-1.0s FCP/LCP), computes its exact SHA-256 CSP hash so strict
@@ -203,6 +260,7 @@ function optimizeHtmlAssetsPlugin(): Plugin {
         const html = renderStaticRouteHtml(baseHtml, route);
         fs.writeFileSync(path.join(routesDir, route.file), html, 'utf8');
       }
+      fs.writeFileSync(path.join(outDir, '404.html'), renderNotFoundHtml(baseHtml), 'utf8');
       if (lastCssHash) {
         const vercelJsonPath = path.resolve('vercel.json');
         if (fs.existsSync(vercelJsonPath)) {

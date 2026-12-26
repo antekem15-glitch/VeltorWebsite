@@ -224,6 +224,26 @@ function upsertCanonical(href: string): void {
   el.setAttribute('href', href);
 }
 
+export function applyNotFoundSeoMeta(): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = 'de-AT';
+  document.title = 'Seite nicht gefunden (404) | VELTOR';
+  upsertMeta(
+    'name',
+    'description',
+    'Die aufgerufene Seite wurde nicht gefunden. Zurück zur Startseite von VELTOR.'
+  );
+  upsertMeta('name', 'robots', 'noindex, follow');
+  upsertMeta('property', 'og:title', 'Seite nicht gefunden (404) | VELTOR');
+  upsertMeta(
+    'property',
+    'og:description',
+    'Die aufgerufene Seite wurde nicht gefunden. Zurück zur Startseite von VELTOR.'
+  );
+  upsertMeta('property', 'og:url', `${ORIGIN}/`);
+  document.querySelector('link[rel="canonical"]')?.remove();
+}
+
 export function applyDocumentSeoMeta(meta: RouteSeoMeta): void {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = meta.lang;

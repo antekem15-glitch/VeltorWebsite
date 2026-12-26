@@ -37,7 +37,7 @@ export default function LegalFooter({
               <p className="mt-1">
                 <a
                   href={`mailto:${OPERATOR.email}`}
-                  className="text-brass underline hover:text-brass-hover"
+                  className="inline-flex min-h-[24px] items-center text-brass underline hover:text-brass-hover"
                 >
                   {OPERATOR.email}
                 </a>
@@ -104,7 +104,7 @@ export default function LegalFooter({
                 <Mail className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
                 <a
                   href={`mailto:${OPERATOR.email}`}
-                  className="font-mono-num text-chalk underline hover:text-brass"
+                  className="inline-flex min-h-[24px] items-center font-mono-num text-chalk underline hover:text-brass"
                 >
                   {OPERATOR.email}
                 </a>
@@ -113,7 +113,7 @@ export default function LegalFooter({
                 <Phone className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
                 <a
                   href={OPERATOR.phoneHref}
-                  className="font-mono-num text-chalk underline hover:text-brass"
+                  className="inline-flex min-h-[24px] items-center font-mono-num text-chalk underline hover:text-brass"
                 >
                   {OPERATOR.phoneDisplay}
                 </a>
@@ -124,7 +124,7 @@ export default function LegalFooter({
                   href={OPERATOR.calLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-chalk underline hover:text-brass"
+                  className="inline-flex min-h-[24px] items-center text-chalk underline hover:text-brass"
                 >
                   {t.founderSlot.directCallLabel}
                 </a>
@@ -136,7 +136,7 @@ export default function LegalFooter({
             <h2 className="text-sm font-extrabold tracking-wide text-chalk">{t.footer.col2Title}</h2>
             <div className="mt-4 space-y-4">
               <div>
-                <p className="font-mono-num text-[11px] font-semibold text-chalk-dim">
+                <p className="font-mono-num text-xs font-semibold text-chalk-dim">
                   {t.footer.jurisdictionSwitchLabel}
                 </p>
                 <div className="mt-2">
@@ -209,7 +209,7 @@ export default function LegalFooter({
           </div>
         </div>
 
-        <div className="mt-10 border-t border-basalt-rule pt-6 font-mono-num text-[11px] text-chalk-dim">
+        <div className="mt-10 border-t border-basalt-rule pt-6 font-mono-num text-xs text-chalk-dim">
           {t.footer.rightsNote}
         </div>
       </div>

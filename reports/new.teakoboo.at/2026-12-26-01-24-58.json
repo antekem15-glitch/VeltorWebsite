@@ -1,0 +1,1388 @@
+{
+  "tool": "seo_check.py",
+  "version": "2.0.0",
+  "schema": "seo_check.multipage/2.0",
+  "generatedAt": "2026-12-26T01:24:58+00:00",
+  "timestamp": "2026-12-26-01-24-58",
+  "domain": "new.teakoboo.at",
+  "scope": "Multi-Page-On-Page- & Technik-Audit (Standard-Bibliothek, optional Playwright). Keine Traffic-, Backlink- oder Conversion-Prognosen. Ohne --render-js wird das statische HTML bewertet; mit --render-js das gerenderte DOM (nur Same-Origin-Requests). INP wird nicht gemessen.",
+  "startUrl": "https://new.teakoboo.at/",
+  "finalUrl": "https://new.teakoboo.at/",
+  "config": {
+    "mode": "default",
+    "maxPages": 10,
+    "maxDepth": 3,
+    "timeoutSeconds": 10.0,
+    "renderJs": false,
+    "checkLinks": false,
+    "maxLinks": 10,
+    "reportsDir": "reports",
+    "thresholds": {
+      "title_min": 30,
+      "title_max": 60,
+      "meta_desc_min": 70,
+      "meta_desc_max": 160,
+      "h1_min": 1,
+      "h1_max": 1,
+      "h1_length_min": 20,
+      "h1_length_max": 70,
+      "word_count_thin": 300,
+      "image_alt_min": 5,
+      "image_alt_max": 125,
+      "image_size_webp_kb": 200,
+      "image_size_avif_kb": 150,
+      "lcp_seconds": 2.5,
+      "cls": 0.1,
+      "ttfb_ms": 800,
+      "total_bytes_kb": 2000,
+      "redirect_chain_max": 1,
+      "crawl_depth_max": 3,
+      "sitemap_url_count_min": 1,
+      "canonical_url_max_length": 100
+    },
+    "severityPenalties": {
+      "critical": 10,
+      "high": 5,
+      "medium": 2,
+      "low": 1
+    }
+  },
+  "summary": {
+    "overall": 94.4,
+    "perPage": {
+      "median": 86.0,
+      "min": 80,
+      "max": 86,
+      "evaluated": 10,
+      "penalty": 148,
+      "scoreCapped": false,
+      "scores": [
+        80,
+        84,
+        86,
+        86,
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+      ]
+    },
+    "siteWide": {
+      "score": 100,
+      "rawScore": 100,
+      "penalty": 0,
+      "scoreCapped": false,
+      "findings": 0
+    },
+    "formula": "overall = median(perPageScores) * 0.4 + siteWideScore * 0.6",
+    "weights": {
+      "perPageMedian": 0.4,
+      "siteWide": 0.6
+    },
+    "severityPenalties": {
+      "critical": 10,
+      "high": 5,
+      "medium": 2,
+      "low": 1
+    },
+    "severityCounts": {
+      "critical": 10,
+      "high": 0,
+      "medium": 12,
+      "low": 24
+    },
+    "findingCounts": {
+      "siteWide": 0,
+      "perPage": 10,
+      "total": 10
+    },
+    "issueCount": 46,
+    "moneyPageCount": 10,
+    "noPagesEvaluated": false,
+    "exitRelevant": true,
+    "baselinePlaceholder": "[PLACEHOLDER: Baseline vor Test messen]"
+  },
+  "findings": [
+    {
+      "id": "2c6590a0258b521645db6f92544f23e1bbcd42b3e27c94842b0fa833e4197d6f",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/korb",
+      "title": "Seitenbefunde: /korb",
+      "url": "https://new.teakoboo.at/korb",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 20,
+      "score": 80,
+      "rawScore": 80,
+      "scoreCapped": false,
+      "issueCount": 8,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 3,
+        "low": 4
+      },
+      "issues": [
+        {
+          "ruleId": "title_too_short",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Title zu kurz",
+          "detail": "9 Zeichen (Minimum 30): „Warenkorb“",
+          "fix": "[LLM-FIX] Title auf 30–60 Zeichen erweitern (Hauptthema + konkretes Angebot/Marke).",
+          "fixType": "llm",
+          "evidence": {
+            "length": 9,
+            "min": 30,
+            "max": 60
+          }
+        },
+        {
+          "ruleId": "meta_description_too_long",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Meta-Description zu lang",
+          "detail": "169 Zeichen (Maximum 160)",
+          "fix": "[LLM-FIX] Description auf 70–160 Zeichen kürzen, damit sie vollständig angezeigt wird.",
+          "fixType": "llm",
+          "evidence": {
+            "length": 169,
+            "min": 70,
+            "max": 160
+          }
+        },
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/korb statt auf https://new.teakoboo.at/korb",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/korb\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "h1_too_short",
+          "severity": "low",
+          "category": "Struktur & Inhalt",
+          "title": "H1 zu kurz",
+          "detail": "9 Zeichen (Minimum 20): „Warenkorb“",
+          "fix": "[LLM-FIX] H1 auf 20–70 Zeichen ausbauen: konkrete Leistung + Nutzen, kein Keyword-Stuffing.",
+          "fixType": "llm",
+          "evidence": {
+            "length": 9
+          }
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 41 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 41
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "jsonld_without_type",
+          "severity": "low",
+          "category": "Strukturierte Daten",
+          "title": "JSON-LD ohne @type",
+          "detail": "1 valide JSON-LD-Blöcke, aber kein @type erkannt.",
+          "fix": "Jedem JSON-LD-Objekt einen passenden @type geben (nur real vorhandene Inhalte).",
+          "fixType": "deterministic",
+          "evidence": {
+            "types": []
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (<meta name=\"robots\">): noindex, nofollow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "noindex, nofollow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/korb"
+      ]
+    },
+    {
+      "id": "4180f925d613a433dd921b990e308302514923495d7ddbfc840b06bdbb659549",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/",
+      "title": "Seitenbefunde: /",
+      "url": "https://new.teakoboo.at/",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 16,
+      "score": 84,
+      "rawScore": 84,
+      "scoreCapped": false,
+      "issueCount": 6,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 4
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/ statt auf https://new.teakoboo.at/",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "h1_too_long",
+          "severity": "low",
+          "category": "Struktur & Inhalt",
+          "title": "H1 zu lang",
+          "detail": "87 Zeichen (Maximum 70): „Teak Gartenmöbel und Massivholzmöbel bei Wien, von der Eckbank bis zum Epoxidha…“",
+          "fix": "[LLM-FIX] H1 auf 20–70 Zeichen verdichten und Zusatzinfos in Unterüberschriften/Text verschieben.",
+          "fixType": "llm",
+          "evidence": {
+            "length": 87
+          }
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 95 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 95
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "jsonld_without_type",
+          "severity": "low",
+          "category": "Strukturierte Daten",
+          "title": "JSON-LD ohne @type",
+          "detail": "1 valide JSON-LD-Blöcke, aber kein @type erkannt.",
+          "fix": "Jedem JSON-LD-Objekt einen passenden @type geben (nur real vorhandene Inhalte).",
+          "fixType": "deterministic",
+          "evidence": {
+            "types": []
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/"
+      ]
+    },
+    {
+      "id": "896e3a402045ff5b7d984532a28dc8e31cea571326d036381ba8317cada5c74c",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/deko-naturkunst",
+      "title": "Seitenbefunde: /deko-naturkunst",
+      "url": "https://new.teakoboo.at/deko-naturkunst",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/deko-naturkunst statt auf https://new.teakoboo.at/deko-naturkunst",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/deko-naturkunst\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 56 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 56
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/deko-naturkunst"
+      ]
+    },
+    {
+      "id": "ee3c2f2810f79f690166a71b3fd9da09efad633a8b3c1688ac8e2b2a6a4f64b1",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/eckbaenke",
+      "title": "Seitenbefunde: /eckbaenke",
+      "url": "https://new.teakoboo.at/eckbaenke",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/eckbaenke statt auf https://new.teakoboo.at/eckbaenke",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/eckbaenke\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 72 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 72
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/eckbaenke"
+      ]
+    },
+    {
+      "id": "c3f49e0cfeadb96b1f25826939c59f098290b96a9a4162a10aa97bb7f29e989d",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/epoxidharz-tische",
+      "title": "Seitenbefunde: /epoxidharz-tische",
+      "url": "https://new.teakoboo.at/epoxidharz-tische",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/epoxidharz-tische statt auf https://new.teakoboo.at/epoxidharz-tische",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/epoxidharz-tische\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 78 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 78
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/epoxidharz-tische"
+      ]
+    },
+    {
+      "id": "fc924e64158b5e6be18a0027173dc2c3d38bd7e908cee145b10462bb88845547",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/gartenmoebel",
+      "title": "Seitenbefunde: /gartenmoebel",
+      "url": "https://new.teakoboo.at/gartenmoebel",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/gartenmoebel statt auf https://new.teakoboo.at/gartenmoebel",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/gartenmoebel\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 108 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 108
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/gartenmoebel"
+      ]
+    },
+    {
+      "id": "8fa7813da5364d165b311e859bc0527f349ac812bb9a700a66a2679cff37b670",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/gartenmoebel/gartentische",
+      "title": "Seitenbefunde: /gartenmoebel/gartentische",
+      "url": "https://new.teakoboo.at/gartenmoebel/gartentische",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/gartenmoebel/gartentische statt auf https://new.teakoboo.at/gartenmoebel/gartentische",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/gartenmoebel/gartentische\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 108 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 108
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/gartenmoebel/gartentische"
+      ]
+    },
+    {
+      "id": "6b2ac8e02b4b7514c203b4f63963822edd91705f488ca26a8820e2396fa631e5",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/gartenmoebel/gartentische/ausziehbare-gartentische",
+      "title": "Seitenbefunde: /gartenmoebel/gartentische/ausziehbare-gartentische",
+      "url": "https://new.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische statt auf https://new.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 88 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 88
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische"
+      ]
+    },
+    {
+      "id": "dcac32566ca71dace6b8676c9d984b50ee3d18ba11eb78f97d371385e34d1ce7",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/gartenmoebel/gartentische/quadratische-gartentische",
+      "title": "Seitenbefunde: /gartenmoebel/gartentische/quadratische-gartentische",
+      "url": "https://new.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische statt auf https://new.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 74 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 74
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische"
+      ]
+    },
+    {
+      "id": "c1c27421407a0bb7a133f033fb1660d0930c6f7e1ed1f56feac70eb11398b59a",
+      "ruleId": "page_audit",
+      "scope": "page",
+      "scopeKey": "/massivholzmoebel",
+      "title": "Seitenbefunde: /massivholzmoebel",
+      "url": "https://new.teakoboo.at/massivholzmoebel",
+      "severity": "critical",
+      "category": "Per-Page",
+      "penalty": 14,
+      "score": 86,
+      "rawScore": 86,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "issues": [
+        {
+          "ruleId": "canonical_other_host",
+          "severity": "medium",
+          "category": "Meta-Tags",
+          "title": "Canonical zeigt auf anderen Host",
+          "detail": "Canonical zeigt auf https://www.teakoboo.at/massivholzmoebel statt auf https://new.teakoboo.at/massivholzmoebel",
+          "fix": "Canonical bewusst bestätigen oder auf die eigene HTTPS-URL setzen: <link rel=\"canonical\" href=\"https://new.teakoboo.at/massivholzmoebel\">",
+          "fixType": "deterministic",
+          "evidence": {}
+        },
+        {
+          "ruleId": "image_dimensions_missing",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Bildmaße nicht reserviert (CLS-Risiko)",
+          "detail": "1 von 105 Bild(ern) ohne width- und height-Attribut: https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "width und height (bzw. CSS aspect-ratio) für jedes <img> setzen, damit der Browser Platz reserviert: <img src=\"…\" width=\"800\" height=\"600\" alt=\"…\">.",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 1,
+            "total": 105
+          }
+        },
+        {
+          "ruleId": "image_format_legacy",
+          "severity": "low",
+          "category": "Bilder & Medien",
+          "title": "Legacy-Bildformate ohne WebP/AVIF",
+          "detail": "3 Bild(er) als JPEG/PNG/GIF ohne moderne Quelle (WebP-Ziel ≤200 KB, AVIF-Ziel ≤150 KB): https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo.png, https://new.teakoboo.at/assets/front/logo/logo_white.png",
+          "fix": "Bilder zusätzlich als WebP und AVIF ausliefern, z. B.: <picture><source srcset=\"logo.avif\" type=\"image/avif\"><source srcset=\"logo.webp\" type=\"image/webp\"><img src=\"logo.png\" alt=\"…\" width=\"…\" height=\"…\"></picture>",
+          "fixType": "deterministic",
+          "evidence": {
+            "count": 3,
+            "webpKb": 200.0,
+            "avifKb": 150.0
+          }
+        },
+        {
+          "ruleId": "noindex_page",
+          "severity": "critical",
+          "category": "Crawl-Grundlagen",
+          "title": "Seite ist auf noindex gesetzt",
+          "detail": "noindex/none gefunden (X-Robots-Tag): index, follow",
+          "fix": "noindex/none aus <meta name=\"robots\"> bzw. X-Robots-Tag entfernen, falls die Seite indexierbar sein soll; andernfalls aus Navigation und Sitemap nehmen.",
+          "fixType": "deterministic",
+          "evidence": {
+            "metaRobots": "index, follow",
+            "xRobotsTag": "noindex, nofollow"
+          }
+        }
+      ],
+      "affectedUrls": [
+        "https://new.teakoboo.at/massivholzmoebel"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://new.teakoboo.at/korb",
+      "requestedUrl": "https://new.teakoboo.at/korb",
+      "scopeKey": "/korb",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (324)",
+      "words": 324,
+      "title": "Warenkorb",
+      "h1": "Warenkorb",
+      "score": 80,
+      "rawScore": 80,
+      "penalty": 20,
+      "scoreCapped": false,
+      "issueCount": 8,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 3,
+        "low": 4
+      },
+      "ttfbMs": 184.3,
+      "htmlBytes": 59625,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/korb",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/",
+      "requestedUrl": "https://new.teakoboo.at/",
+      "scopeKey": "/",
+      "status": 200,
+      "depth": 0,
+      "moneyPage": true,
+      "moneyReason": "Pfad in Money-Page-Liste",
+      "words": 1285,
+      "title": "Teak Gartenmöbel & Massivholztische in Wien | Teakoboo",
+      "h1": "Teak Gartenmöbel und Massivholzmöbel bei Wien, von der Eckbank bis zum Epoxidharz Tisch",
+      "score": 84,
+      "rawScore": 84,
+      "penalty": 16,
+      "scoreCapped": false,
+      "issueCount": 6,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 4
+      },
+      "ttfbMs": 267.0,
+      "htmlBytes": 134717,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/deko-naturkunst",
+      "requestedUrl": "https://new.teakoboo.at/deko-naturkunst",
+      "scopeKey": "/deko-naturkunst",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (657)",
+      "words": 657,
+      "title": "Deko aus Holz & Moos: Moosbilder und Bodenvasen | Teakoboo",
+      "h1": "Deko und Naturkunst aus Holz und Moos",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 219.4,
+      "htmlBytes": 80878,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/deko-naturkunst",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/eckbaenke",
+      "requestedUrl": "https://new.teakoboo.at/eckbaenke",
+      "scopeKey": "/eckbaenke",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (674)",
+      "words": 674,
+      "title": "Eckbank aus Holz nach Maß: Esszimmer & Garten | Teakoboo",
+      "h1": "Eckbänke aus Holz für Esszimmer und Garten",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 216.3,
+      "htmlBytes": 93207,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/eckbaenke",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/epoxidharz-tische",
+      "requestedUrl": "https://new.teakoboo.at/epoxidharz-tische",
+      "scopeKey": "/epoxidharz-tische",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (692)",
+      "words": 692,
+      "title": "Epoxidharz Tisch kaufen: Epoxy & River Table | Teakoboo",
+      "h1": "Epoxidharz Tische aus Massivholz",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 233.5,
+      "htmlBytes": 102158,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/epoxidharz-tische",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/gartenmoebel",
+      "requestedUrl": "https://new.teakoboo.at/gartenmoebel",
+      "scopeKey": "/gartenmoebel",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (760)",
+      "words": 760,
+      "title": "Teak Gartenmöbel aus Holz: Tische, Bänke, Lounges | Teakoboo",
+      "h1": "Gartenmöbel aus Teakholz",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 270.1,
+      "htmlBytes": 128020,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/gartenmoebel",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/gartenmoebel/gartentische",
+      "requestedUrl": "https://new.teakoboo.at/gartenmoebel/gartentische",
+      "scopeKey": "/gartenmoebel/gartentische",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (776)",
+      "words": 776,
+      "title": "Gartentisch aus Holz: Teakholz, wetterfest | Teakoboo",
+      "h1": "Gartentische aus Teakholz",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 255.5,
+      "htmlBytes": 129112,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/gartenmoebel/gartentische",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische",
+      "requestedUrl": "https://new.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische",
+      "scopeKey": "/gartenmoebel/gartentische/ausziehbare-gartentische",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (700)",
+      "words": 700,
+      "title": "Gartentisch ausziehbar: Ausziehtisch aus Teakholz | Teakoboo",
+      "h1": "Ausziehbare Gartentische aus Teakholz",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 377.0,
+      "htmlBytes": 107264,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/gartenmoebel/gartentische/ausziehbare-gartentische",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische",
+      "requestedUrl": "https://new.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische",
+      "scopeKey": "/gartenmoebel/gartentische/quadratische-gartentische",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (645)",
+      "words": 645,
+      "title": "Quadratischer Gartentisch aus Teakholz | Teakoboo",
+      "h1": "Quadratische Gartentische aus Teak",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 295.9,
+      "htmlBytes": 92259,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/gartenmoebel/gartentische/quadratische-gartentische",
+      "render": null
+    },
+    {
+      "url": "https://new.teakoboo.at/massivholzmoebel",
+      "requestedUrl": "https://new.teakoboo.at/massivholzmoebel",
+      "scopeKey": "/massivholzmoebel",
+      "status": 200,
+      "depth": 1,
+      "moneyPage": true,
+      "moneyReason": "von / verlinkt und ≥ 50 Wörter (762)",
+      "words": 762,
+      "title": "Massivholzmöbel & Vollholzmöbel bei Wien | Teakoboo",
+      "h1": "Massivholzmöbel und Vollholzmöbel",
+      "score": 86,
+      "rawScore": 86,
+      "penalty": 14,
+      "scoreCapped": false,
+      "issueCount": 4,
+      "issueSeverityCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      },
+      "ttfbMs": 236.5,
+      "htmlBytes": 128593,
+      "bodyTruncated": false,
+      "redirects": 0,
+      "htmlSource": "static",
+      "noindex": true,
+      "canonical": "https://www.teakoboo.at/massivholzmoebel",
+      "render": null
+    }
+  ],
+  "crawl": {
+    "mode": "default",
+    "maxPages": 10,
+    "maxDepth": 3,
+    "pagesCrawled": 10,
+    "pagesQueued": 270,
+    "skippedDepth": 0,
+    "skippedNonHtml": 0,
+    "budgetExhausted": true,
+    "circuitBreaker": {
+      "threshold": 3,
+      "failures": 0,
+      "tripped": false
+    },
+    "errors": [],
+    "stopReason": "page_budget",
+    "linksRegistered": 270,
+    "linksProbed": 0,
+    "brokenLinks": 0,
+    "probedImages": 1,
+    "startStatus": 200,
+    "startIsRoot": true,
+    "unfetchedQueued": [
+      "https://new.teakoboo.at/gartenmoebel/gartentische/rechteckige-gartentische",
+      "https://new.teakoboo.at/gartenmoebel/gartentische/runde-gartentische",
+      "https://new.teakoboo.at/gartenmoebel/gartentische/klappbare-gartentische",
+      "https://new.teakoboo.at/gartenmoebel/garten-beistelltische",
+      "https://new.teakoboo.at/gartenmoebel/gartenbaenke",
+      "https://new.teakoboo.at/gartenmoebel/gartenstuehle",
+      "https://new.teakoboo.at/gartenmoebel/gartenstuehle/stapelbare-gartenstuehle",
+      "https://new.teakoboo.at/gartenmoebel/gartenstuehle/klappbare-gartenstuehle",
+      "https://new.teakoboo.at/gartenmoebel/sonnenliegen-liegestuehle",
+      "https://new.teakoboo.at/gartenmoebel/lounge-ecksofas",
+      "https://new.teakoboo.at/gartenmoebel/garten-daybeds",
+      "https://new.teakoboo.at/gartenmoebel/relaxsessel",
+      "https://new.teakoboo.at/gartenmoebel/gartenkommode-sideboards",
+      "https://new.teakoboo.at/gartenmoebel/barmoebel",
+      "https://new.teakoboo.at/gartenmoebel/gartenmoebel-sets",
+      "https://new.teakoboo.at/massivholzmoebel/esstische",
+      "https://new.teakoboo.at/massivholzmoebel/esstische/baumkantentische",
+      "https://new.teakoboo.at/massivholzmoebel/esstische/geradkantentische",
+      "https://new.teakoboo.at/massivholzmoebel/esstische/walnusstische",
+      "https://new.teakoboo.at/massivholzmoebel/esstische/wildesche-eichentische",
+      "https://new.teakoboo.at/massivholzmoebel/esstische/runde-esstische",
+      "https://new.teakoboo.at/massivholzmoebel/sitzbaenke",
+      "https://new.teakoboo.at/massivholzmoebel/stuehle",
+      "https://new.teakoboo.at/massivholzmoebel/couchtische-beistelltische",
+      "https://new.teakoboo.at/massivholzmoebel/kommoden-sideboards",
+      "https://new.teakoboo.at/massivholzmoebel/vitrinen-schraenke",
+      "https://new.teakoboo.at/massivholzmoebel/buecherregale",
+      "https://new.teakoboo.at/massivholzmoebel/badezimmermoebel",
+      "https://new.teakoboo.at/massivholzmoebel/massivholzspiegel",
+      "https://new.teakoboo.at/massivholzmoebel/tischgestelle",
+      "https://new.teakoboo.at/eckbaenke/eckbank-garten",
+      "https://new.teakoboo.at/eckbaenke/eckbank-esszimmer",
+      "https://new.teakoboo.at/deko-naturkunst/moosbilder",
+      "https://new.teakoboo.at/deko-naturkunst/bodenvasen-amphoren",
+      "https://new.teakoboo.at/mobel-nach-mass",
+      "https://new.teakoboo.at/lieferung",
+      "https://new.teakoboo.at/blog",
+      "https://new.teakoboo.at/uber-uns",
+      "https://new.teakoboo.at/kontakt",
+      "https://new.teakoboo.at/produkte/detail/quadratischer-gartentisch-tokio-aus-teakholz-und-edelstahl",
+      "https://new.teakoboo.at/mobel-nach-mass?product=a35f4312-cccc-46c4-b131-80e6789edecd",
+      "https://new.teakoboo.at/produkte/detail/beistelltisch-mamba-aus-teakholz",
+      "https://new.teakoboo.at/mobel-nach-mass?product=5061f568-c5a2-4238-acdc-425a4915e0a1",
+      "https://new.teakoboo.at/produkte/detail/teakholz-gartentisch-lavi",
+      "https://new.teakoboo.at/mobel-nach-mass?product=516bd6b0-dad2-4f8a-b133-a1f9129f91c5",
+      "https://new.teakoboo.at/produkte/detail/quadratischer-teak-gartentisch-mundo",
+      "https://new.teakoboo.at/mobel-nach-mass?product=2abc9ee7-0d0c-4a16-b25b-ac8b1e26d931",
+      "https://new.teakoboo.at/produkte/detail/massivholz-esstisch-mesche-metall-spider",
+      "https://new.teakoboo.at/mobel-nach-mass?product=5365d5de-27d9-4ce4-aa26-9875b086d4f7",
+      "https://new.teakoboo.at/produkte/detail/massivholz-esstisch-mesche-holz-spider"
+    ],
+    "unfetchedCount": 260
+  },
+  "render": {
+    "requested": false,
+    "available": false,
+    "error": null,
+    "engine": null,
+    "note": null,
+    "pagesRendered": 0,
+    "pagesRenderFailed": 0,
+    "inpMeasured": false
+  },
+  "site": {
+    "origin": "https://new.teakoboo.at",
+    "robots": {
+      "url": "https://new.teakoboo.at/robots.txt",
+      "status": 200,
+      "state": "ok",
+      "error": null,
+      "rules": 4,
+      "sitemaps": [
+        "https://www.teakoboo.at/sitemap.xml"
+      ],
+      "bytes": 135,
+      "disallowAll": false
+    },
+    "sitemap": {
+      "primary": {
+        "url": "https://new.teakoboo.at/sitemap.xml",
+        "status": 200,
+        "state": "ok",
+        "error": null,
+        "urlCount": 281,
+        "kind": "urlset",
+        "preview": ""
+      },
+      "used": {
+        "url": "https://new.teakoboo.at/sitemap.xml",
+        "status": 200,
+        "state": "ok",
+        "error": null,
+        "urlCount": 281,
+        "kind": "urlset",
+        "preview": ""
+      },
+      "fallbacks": []
+    },
+    "httpRedirect": {
+      "checked": true,
+      "redirectsToHttps": true,
+      "httpStatus": 200,
+      "hops": 1,
+      "error": null
+    }
+  },
+  "fetchError": null,
+  "diff": null
+}

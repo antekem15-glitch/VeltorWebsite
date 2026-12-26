@@ -8,7 +8,7 @@ export default function SkipLink({ label, targetId = 'main-content' }: SkipLinkP
   return (
     <a
       href={`#${targetId}`}
-      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-brass focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-basalt"
+      className="pointer-events-none fixed top-2 left-2 z-50 inline-flex min-h-[44px] -translate-y-24 items-center bg-brass px-4 text-sm font-extrabold text-basalt opacity-0 transition-opacity duration-150 focus:pointer-events-auto focus:translate-y-0 focus:opacity-100"
     >
       {label}
     </a>

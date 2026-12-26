@@ -1,0 +1,294 @@
+{
+  "tool": "seo_check.py",
+  "version": "2.0.0",
+  "schema": "seo_check.multipage/2.0",
+  "generatedAt": "2026-12-26T01:57:18+00:00",
+  "timestamp": "2026-12-26-01-57-18",
+  "domain": "veltorcore.com",
+  "scope": "Multi-Page-On-Page- & Technik-Audit (Standard-Bibliothek, optional Playwright). Keine Traffic-, Backlink- oder Conversion-Prognosen. Ohne --render-js wird das statische HTML bewertet; mit --render-js das gerenderte DOM (nur Same-Origin-Requests). INP wird nicht gemessen.",
+  "startUrl": "https://www.veltorcore.com",
+  "finalUrl": "https://www.veltorcore.com/",
+  "config": {
+    "mode": "default",
+    "maxPages": 10,
+    "maxDepth": 3,
+    "timeoutSeconds": 10.0,
+    "renderJs": false,
+    "checkLinks": false,
+    "maxLinks": 10,
+    "reportsDir": "reports",
+    "thresholds": {
+      "title_min": 30,
+      "title_max": 60,
+      "meta_desc_min": 70,
+      "meta_desc_max": 160,
+      "h1_min": 1,
+      "h1_max": 1,
+      "h1_length_min": 20,
+      "h1_length_max": 70,
+      "word_count_thin": 300,
+      "image_alt_min": 5,
+      "image_alt_max": 125,
+      "image_size_webp_kb": 200,
+      "image_size_avif_kb": 150,
+      "lcp_seconds": 2.5,
+      "cls": 0.1,
+      "ttfb_ms": 800,
+      "total_bytes_kb": 2000,
+      "redirect_chain_max": 1,
+      "crawl_depth_max": 3,
+      "sitemap_url_count_min": 1,
+      "canonical_url_max_length": 100
+    },
+    "severityPenalties": {
+      "critical": 10,
+      "high": 5,
+      "medium": 2,
+      "low": 1
+    }
+  },
+  "summary": {
+    "overall": 54.0,
+    "perPage": {
+      "median": 0.0,
+      "min": null,
+      "max": null,
+      "evaluated": 0,
+      "penalty": 0,
+      "scoreCapped": false,
+      "scores": []
+    },
+    "siteWide": {
+      "score": 90,
+      "rawScore": 90,
+      "penalty": 10,
+      "scoreCapped": false,
+      "findings": 4
+    },
+    "formula": "overall = median(perPageScores) * 0.4 + siteWideScore * 0.6",
+    "weights": {
+      "perPageMedian": 0.4,
+      "siteWide": 0.6
+    },
+    "severityPenalties": {
+      "critical": 10,
+      "high": 5,
+      "medium": 2,
+      "low": 1
+    },
+    "severityCounts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 2,
+      "low": 1
+    },
+    "findingCounts": {
+      "siteWide": 4,
+      "perPage": 0,
+      "total": 4
+    },
+    "issueCount": 4,
+    "moneyPageCount": 0,
+    "noPagesEvaluated": true,
+    "exitRelevant": true,
+    "baselinePlaceholder": "[PLACEHOLDER: Baseline vor Test messen]"
+  },
+  "findings": [
+    {
+      "id": "65859837890a2433e5f22dfc3904bbad5af674a09047aea13cd92440e762bc06",
+      "ruleId": "start_http_error",
+      "scope": "site",
+      "scopeKey": "site",
+      "title": "Start-URL liefert Fehlerstatus",
+      "severity": "high",
+      "category": "HTTPS & Weiterleitung",
+      "penalty": 5,
+      "detail": "https://www.veltorcore.com antwortet mit HTTP 403 (final: https://www.veltorcore.com/).",
+      "fix": "URL prüfen und die Startseite dauerhaft mit HTTP 200 ausliefern (ggf. per 301 auf die gültige URL).",
+      "fixType": "deterministic",
+      "affectedUrls": [
+        "https://www.veltorcore.com"
+      ],
+      "affectedCount": 1,
+      "issues": [
+        {
+          "ruleId": "start_http_error",
+          "severity": "high",
+          "category": "HTTPS & Weiterleitung",
+          "title": "Start-URL liefert Fehlerstatus",
+          "detail": "https://www.veltorcore.com antwortet mit HTTP 403 (final: https://www.veltorcore.com/).",
+          "fix": "URL prüfen und die Startseite dauerhaft mit HTTP 200 ausliefern (ggf. per 301 auf die gültige URL).",
+          "fixType": "deterministic",
+          "evidence": {
+            "status": 403
+          }
+        }
+      ],
+      "evidence": {
+        "status": 403
+      }
+    },
+    {
+      "id": "bb9c09b39555bf4e0628769fea1b8b0562430250dae32379a5a75f8f408911a6",
+      "ruleId": "http_redirect_target_error",
+      "scope": "site",
+      "scopeKey": "site",
+      "title": "HTTP→HTTPS-Weiterleitung endet im Fehler",
+      "severity": "medium",
+      "category": "Crawl-Grundlagen",
+      "penalty": 2,
+      "detail": "http:// leitet auf https:// um, das Ziel antwortet aber mit HTTP 403 (https://www.veltorcore.com/).",
+      "fix": "HTTPS-Ziel prüfen, sodass auch die HTTP-Weiterleitung auf HTTP 200 endet.",
+      "fixType": "deterministic",
+      "affectedUrls": [
+        "http://www.veltorcore.com/",
+        "https://www.veltorcore.com/"
+      ],
+      "affectedCount": 2,
+      "issues": [
+        {
+          "ruleId": "http_redirect_target_error",
+          "severity": "medium",
+          "category": "Crawl-Grundlagen",
+          "title": "HTTP→HTTPS-Weiterleitung endet im Fehler",
+          "detail": "http:// leitet auf https:// um, das Ziel antwortet aber mit HTTP 403 (https://www.veltorcore.com/).",
+          "fix": "HTTPS-Ziel prüfen, sodass auch die HTTP-Weiterleitung auf HTTP 200 endet.",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "evidence": {}
+    },
+    {
+      "id": "eb29cddaaf2db7242a29cd1e00af8936f32a8b9b0dece6b6cfd6cd16543e41ca",
+      "ruleId": "sitemap_missing",
+      "scope": "site",
+      "scopeKey": "site",
+      "title": "sitemap.xml fehlt",
+      "severity": "medium",
+      "category": "Crawl-Grundlagen",
+      "penalty": 2,
+      "detail": "https://www.veltorcore.com/sitemap.xml antwortet mit HTTP 403 – keine Sitemap unter /sitemap.xml gefunden.",
+      "fix": "Sitemap unter https://www.veltorcore.com/sitemap.xml mit HTTP 200 ausliefern und in robots.txt referenzieren (`Sitemap: https://www.veltorcore.com/sitemap.xml`). Beispiel: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"> <url><loc>https://www.veltorcore.com/</loc></url> </urlset>",
+      "fixType": "deterministic",
+      "affectedUrls": [
+        "https://www.veltorcore.com/sitemap.xml"
+      ],
+      "affectedCount": 1,
+      "issues": [
+        {
+          "ruleId": "sitemap_missing",
+          "severity": "medium",
+          "category": "Crawl-Grundlagen",
+          "title": "sitemap.xml fehlt",
+          "detail": "https://www.veltorcore.com/sitemap.xml antwortet mit HTTP 403 – keine Sitemap unter /sitemap.xml gefunden.",
+          "fix": "Sitemap unter https://www.veltorcore.com/sitemap.xml mit HTTP 200 ausliefern und in robots.txt referenzieren (`Sitemap: https://www.veltorcore.com/sitemap.xml`). Beispiel: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"> <url><loc>https://www.veltorcore.com/</loc></url> </urlset>",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "evidence": {}
+    },
+    {
+      "id": "aa03f9570137a6f9ef23c80e899e037f7b4786b12cfd2761970f81d20013e17a",
+      "ruleId": "robots_missing",
+      "scope": "site",
+      "scopeKey": "site",
+      "title": "robots.txt fehlt",
+      "severity": "low",
+      "category": "Crawl-Grundlagen",
+      "penalty": 1,
+      "detail": "/robots.txt antwortet mit HTTP 403. Für Google bedeuten die meisten 4xx keine Sperre; Sitemap-Verweis und klare Regeln fehlen jedoch.",
+      "fix": "Optional unter https://www.veltorcore.com/robots.txt anlegen und mit HTTP 200 ausliefern: User-agent: * Allow: / Sitemap: https://www.veltorcore.com/sitemap.xml",
+      "fixType": "deterministic",
+      "affectedUrls": [
+        "https://www.veltorcore.com/robots.txt"
+      ],
+      "affectedCount": 1,
+      "issues": [
+        {
+          "ruleId": "robots_missing",
+          "severity": "low",
+          "category": "Crawl-Grundlagen",
+          "title": "robots.txt fehlt",
+          "detail": "/robots.txt antwortet mit HTTP 403. Für Google bedeuten die meisten 4xx keine Sperre; Sitemap-Verweis und klare Regeln fehlen jedoch.",
+          "fix": "Optional unter https://www.veltorcore.com/robots.txt anlegen und mit HTTP 200 ausliefern: User-agent: * Allow: / Sitemap: https://www.veltorcore.com/sitemap.xml",
+          "fixType": "deterministic",
+          "evidence": {}
+        }
+      ],
+      "evidence": {}
+    }
+  ],
+  "pages": [],
+  "crawl": {
+    "mode": "default",
+    "maxPages": 10,
+    "maxDepth": 3,
+    "pagesCrawled": 0,
+    "pagesQueued": 0,
+    "skippedDepth": 0,
+    "skippedNonHtml": 0,
+    "budgetExhausted": false,
+    "circuitBreaker": {
+      "threshold": 3,
+      "failures": 0,
+      "tripped": false
+    },
+    "errors": [],
+    "stopReason": "start_status_403",
+    "linksRegistered": 0,
+    "linksProbed": 0,
+    "brokenLinks": 0,
+    "probedImages": 0,
+    "startStatus": 403,
+    "startIsRoot": false,
+    "unfetchedQueued": [],
+    "unfetchedCount": 0
+  },
+  "render": {
+    "requested": false,
+    "available": false,
+    "error": null,
+    "engine": null,
+    "note": null,
+    "pagesRendered": 0,
+    "pagesRenderFailed": 0,
+    "inpMeasured": false
+  },
+  "site": {
+    "origin": "https://www.veltorcore.com",
+    "robots": {
+      "url": "https://www.veltorcore.com/robots.txt",
+      "status": 403,
+      "state": "missing",
+      "error": null,
+      "rules": 0,
+      "sitemaps": [],
+      "bytes": 25260,
+      "disallowAll": false
+    },
+    "sitemap": {
+      "primary": {
+        "url": "https://www.veltorcore.com/sitemap.xml",
+        "status": 403,
+        "state": "missing",
+        "error": null,
+        "urlCount": null,
+        "kind": null,
+        "preview": ""
+      },
+      "used": null,
+      "fallbacks": []
+    },
+    "httpRedirect": {
+      "checked": true,
+      "redirectsToHttps": true,
+      "httpStatus": 403,
+      "hops": 1,
+      "error": null
+    }
+  },
+  "fetchError": null,
+  "diff": null
+}

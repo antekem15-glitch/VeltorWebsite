@@ -24,7 +24,7 @@ export default function Hero({
     <>
       <section className="bg-basalt px-3 py-4 text-chalk sm:px-6 sm:py-6 lg:px-8 lg:py-7">
         <div className="mx-auto max-w-7xl border border-brass/55 bg-basalt-plaque">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-2.5 font-mono-num text-[11px] tracking-[0.06em] sm:px-8 lg:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-2.5 font-mono-num text-xs tracking-[0.06em] sm:px-8 lg:px-10">
             <span className="flex items-center gap-2.5 text-brass">
               <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
               <span>{t.heroEyebrow}</span>
@@ -80,7 +80,7 @@ export default function Hero({
                   )}
                 </div>
 
-                <p className="mt-3.5 font-mono-num text-[11px] text-chalk-dim">
+                <p className="mt-3.5 font-mono-num text-xs text-chalk-dim">
                   {variant.primaryCtaBridge}
                 </p>
               </div>
@@ -89,7 +89,7 @@ export default function Hero({
                 <dl className="grid grid-cols-3 gap-3 border-t border-brass/75 pt-5 tabular-nums sm:gap-6">
                   {t.heroProofStrip.map((item, idx) => (
                     <div key={item.label} className="flex min-w-0 flex-col-reverse">
-                      <dt className="mt-1 break-words text-[11px] font-medium leading-snug text-chalk-dim sm:text-xs">
+                      <dt className="mt-1 break-words text-xs font-medium leading-snug text-chalk-dim sm:text-xs">
                         {item.label}
                       </dt>
                       <dd
@@ -109,10 +109,10 @@ export default function Hero({
                     <ShieldCheck className="h-4 w-4 shrink-0 text-brass" aria-hidden="true" />
                     <span className="text-xs font-bold text-chalk">{t.founderSlot.caption}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 font-mono-num text-[11px]">
+                  <div className="flex flex-wrap items-center gap-4 font-mono-num text-xs">
                     <a
                       href={`mailto:${OPERATOR.email}`}
-                      className="inline-flex items-center gap-1.5 text-chalk-muted underline hover:text-chalk"
+                      className="inline-flex min-h-[24px] items-center gap-1.5 py-1 text-chalk-muted underline hover:text-chalk"
                     >
                       <Mail className="h-3.5 w-3.5 shrink-0 text-brass" aria-hidden="true" />
                       <span>{OPERATOR.email}</span>
@@ -121,7 +121,7 @@ export default function Hero({
                       href={OPERATOR.calLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-semibold text-brass underline hover:text-brass-hover"
+                      className="inline-flex min-h-[24px] items-center gap-1.5 py-1 font-semibold text-brass underline hover:text-brass-hover"
                     >
                       <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{t.founderSlot.directCallLabel}</span>
@@ -161,12 +161,12 @@ export default function Hero({
               <h3 className="text-sm font-extrabold tracking-tight text-ink">
                 {t.credibilityBridge.beforeAfterTitle}
               </h3>
-              <span className="font-mono-num text-[11px] font-semibold text-brass-ink">
+              <span className="font-mono-num text-xs font-semibold text-brass-ink">
                 {jurisdiction === 'dach' ? 'LIVE-VERGLEICH' : 'LIVE COMPARISON'}
               </span>
             </div>
 
-            <div className="hidden grid-cols-12 border-b border-stone-rule py-3 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-muted md:grid">
+            <div className="hidden grid-cols-12 border-b border-stone-rule py-3 font-mono-num text-xs font-semibold uppercase tracking-wider text-muted md:grid">
               <div className="col-span-4">{jurisdiction === 'dach' ? 'Kriterium' : 'Metric'}</div>
               <div className="col-span-4">{t.credibilityBridge.beforeLabel}</div>
               <div className="col-span-4 text-signal">{t.credibilityBridge.afterLabel}</div>
@@ -196,7 +196,7 @@ export default function Hero({
           <div className="mt-12 grid grid-cols-1 divide-y divide-stone-rule border-y border-stone-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             {t.credibilityBridge.specs.map((spec) => (
               <div key={spec.label} className="py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0">
-                <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-muted">
                   {spec.label}
                 </p>
                 <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink tabular-nums">
@@ -218,7 +218,7 @@ export default function Hero({
             <dl className="mt-4 grid grid-cols-1 gap-x-10 gap-y-3.5 text-sm sm:grid-cols-2">
               {t.credibilityBridge.registryRows.map((row) => (
                 <div key={row.label} className="border-b border-stone-rule/60 pb-2.5">
-                  <dt className="font-mono-num text-[11px] font-semibold text-muted">{row.label}</dt>
+                  <dt className="font-mono-num text-xs font-semibold text-muted">{row.label}</dt>
                   <dd className="mt-0.5 text-xs font-bold text-ink">{row.value}</dd>
                 </div>
               ))}
@@ -229,7 +229,7 @@ export default function Hero({
 
       <section id="leistungen" className="border-t border-stone-rule bg-ivory px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
-          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-brass-ink">
+          <p className="font-mono-num text-xs font-semibold uppercase tracking-wider text-brass-ink">
             Leistungen im Überblick
           </p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">

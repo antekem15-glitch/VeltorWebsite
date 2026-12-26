@@ -1,0 +1,146 @@
+{
+  "domain": "www.veltorcore.com",
+  "timestamp": "2026-12-26-11-23-38-236819",
+  "groups": {
+    "ux": {
+      "status": "warn",
+      "blockers": [],
+      "warnings": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite kurz prüfen, ob Telefon-Link/Kontaktweg sichtbar vorhanden ist (Header/Footer/Kontakt)."
+        },
+        {
+          "id": "mobile_touch_targets",
+          "title": "Kleine Touch-Targets",
+          "status": "WARN",
+          "detail": "Sichtbare interaktive Elemente <24px: a 1x1, a 1x1, a 139x18, a 172x18 (Viewport 375x812).",
+          "fix": "Touch-Ziele auf mindestens 24x24 CSS px vergrößern oder Abstand schaffen (WCAG 2.5.8).",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "typo_min_font_size",
+          "title": "Sehr kleine Schriftgröße",
+          "status": "WARN",
+          "detail": "12 sichtbare Text-Elemente mit font-size < 12px: a 11.0px 'Nachweis', a 11.0px 'Branchen', a 11.0px 'Pakete & Preise', span 11.0px 'DE', span 11.0px 'Festpreis-Setup ab €4.900', span 11.0px 'Festpreis-Setup ab €4.900'",
+          "fix": "Schriftgröße auf mindestens 12px (besser 16px für Fließtext) anheben.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "error_404_recovery",
+          "title": "404-Seite ohne Recovery",
+          "status": "WARN",
+          "detail": "HTTP 404, aber kein klarer Startseiten-Link/Suchfeld erkannt.",
+          "fix": "404-Seite mit Link zur Startseite und optional Suche ausstatten.",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ],
+      "checks": [
+        {
+          "id": "ux_missing_tel_link",
+          "title": "Mobile tel:-Link",
+          "status": "WARN",
+          "detail": "Kein tel:-Link gefunden.",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Auf der Seite kurz prüfen, ob Telefon-Link/Kontaktweg sichtbar vorhanden ist (Header/Footer/Kontakt)."
+        },
+        {
+          "id": "content_html_lang",
+          "title": "html lang gesetzt",
+          "status": "PASS",
+          "detail": "html lang=\"de-AT\".",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "nav_logo_home",
+          "title": "Logo-Link zur Startseite",
+          "status": "PASS",
+          "detail": "Logo/Header-Link zeigt auf Startseite (/).",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "nav_skip_link",
+          "title": "Skip-Link vorhanden",
+          "status": "PASS",
+          "detail": "Skip-to-content-Anker gefunden.",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "mobile_touch_targets",
+          "title": "Kleine Touch-Targets",
+          "status": "WARN",
+          "detail": "Sichtbare interaktive Elemente <24px: a 1x1, a 1x1, a 139x18, a 172x18 (Viewport 375x812).",
+          "fix": "Touch-Ziele auf mindestens 24x24 CSS px vergrößern oder Abstand schaffen (WCAG 2.5.8).",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "search_box_present",
+          "title": "Suche nicht erkannt",
+          "status": "INFO",
+          "detail": "Kein Suchfeld erkannt (nur Hinweis, nicht für jede Seite relevant).",
+          "fix": "—",
+          "manual_verify": true,
+          "manual_hint": "Nur relevant, wenn die Seite Inhalte/Produkte umfangreich anbietet."
+        },
+        {
+          "id": "typo_min_font_size",
+          "title": "Sehr kleine Schriftgröße",
+          "status": "WARN",
+          "detail": "12 sichtbare Text-Elemente mit font-size < 12px: a 11.0px 'Nachweis', a 11.0px 'Branchen', a 11.0px 'Pakete & Preise', span 11.0px 'DE', span 11.0px 'Festpreis-Setup ab €4.900', span 11.0px 'Festpreis-Setup ab €4.900'",
+          "fix": "Schriftgröße auf mindestens 12px (besser 16px für Fließtext) anheben.",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "mobile_overflow_320",
+          "title": "Kein Overflow bei 320px",
+          "status": "PASS",
+          "detail": "Kein horizontaler Overflow bei 320x568 erkannt.",
+          "fix": "—",
+          "manual_verify": false,
+          "manual_hint": ""
+        },
+        {
+          "id": "error_404_recovery",
+          "title": "404-Seite ohne Recovery",
+          "status": "WARN",
+          "detail": "HTTP 404, aber kein klarer Startseiten-Link/Suchfeld erkannt.",
+          "fix": "404-Seite mit Link zur Startseite und optional Suche ausstatten.",
+          "manual_verify": false,
+          "manual_hint": ""
+        }
+      ]
+    },
+    "seo": {
+      "status": "pass",
+      "blockers": [],
+      "warnings": [],
+      "checks": []
+    }
+  },
+  "summary": {
+    "blockers": 0,
+    "warnings": 4,
+    "manual_verify": 2
+  },
+  "report_files": {
+    "json": "2026-12-26-11-23-38-236819.json",
+    "md": "2026-12-26-11-23-38-236819.md"
+  }
+}

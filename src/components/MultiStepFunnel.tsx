@@ -685,7 +685,7 @@ export default function MultiStepFunnel({
                 <div className="mb-4 sm:mb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-extrabold text-ink">{f.stepLabel(step, 4)}</span>
-                    <span className="inline-flex items-center gap-1.5 border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-[11px] font-semibold text-body">
+                    <span className="inline-flex items-center gap-1.5 border border-stone-rule bg-ivory px-2.5 py-1 font-mono-num text-xs font-semibold text-body">
                       <Clock className="h-3.5 w-3.5 text-brass-ink" aria-hidden="true" />
                       <span>{f.estimatedTimeLabel}</span>
                     </span>
@@ -703,7 +703,7 @@ export default function MultiStepFunnel({
                           disabled={!isDone && !isCurrent}
                           aria-current={isCurrent ? 'step' : undefined}
                           onClick={() => isDone && setStep(stepNum)}
-                          className={`flex min-h-[44px] items-center justify-center gap-1 border px-2 py-2 font-mono-num text-[11px] font-semibold transition-colors ${
+                          className={`flex min-h-[44px] items-center justify-center gap-1 border px-2 py-2 font-mono-num text-xs font-semibold transition-colors ${
                             isCurrent
                               ? 'border-basalt bg-basalt text-brass'
                               : isDone
@@ -1389,7 +1389,7 @@ export default function MultiStepFunnel({
                             </button>
                           </div>
 
-                          <p className="text-center font-mono-num text-[11px] font-medium text-muted sm:text-right">
+                          <p className="text-center font-mono-num text-xs font-medium text-muted sm:text-right">
                             {f.submitMicrocopy}
                           </p>
                         </div>

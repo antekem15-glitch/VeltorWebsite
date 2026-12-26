@@ -65,7 +65,7 @@ export default function MobileStickyBar({
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-extrabold text-chalk">{t.nav.mobileStickyCta}</p>
-            <p className="truncate font-mono-num text-[11px] text-chalk-dim">{t.nav.mobileStickySub}</p>
+            <p className="truncate font-mono-num text-xs text-chalk-dim">{t.nav.mobileStickySub}</p>
           </div>
           <button
             type="button"

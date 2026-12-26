@@ -10,9 +10,10 @@ import { getCachedContent, loadJurisdictionContent } from './i18n/loadContent';
 import { captureAttribution, type LandingMode } from './utils/attribution';
 import { normalizeJurisdictionPath, REGION_STORAGE_KEY, resolveInitialJurisdiction } from './utils/detectJurisdiction';
 import { scrollToSection } from './utils/scrollToSection';
-import { applyDocumentSeoMeta, getRouteSeoMeta } from './utils/seoMeta';
+import { applyDocumentSeoMeta, applyNotFoundSeoMeta, getRouteSeoMeta } from './utils/seoMeta';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import NotFoundPage from './components/NotFoundPage';
 import SkipLink from './components/SkipLink';
 import type { EstimatorSelection } from './components/SystemEstimator';
 import type { LegalPageType } from './components/LegalPages';
@@ -114,6 +115,25 @@ function getCurrentPathname(): string {
   return window.location.pathname.replace(/\/+$/, '') || '/';
 }
 
+function isKnownPathname(pathname: string): boolean {
+  if (
+    pathname === '/' ||
+    pathname === '/apply' ||
+    pathname === '/funnel' ||
+    pathname === '/danke' ||
+    pathname === '/thank-you'
+  ) {
+    return true;
+  }
+  if (pathname.startsWith('/audit/') && pathname.replace(/^\/audit\//, '').length > 0) {
+    return true;
+  }
+  if (getLegalPageType(pathname) !== null) {
+    return true;
+  }
+  return /^\/(datenschutz|privacy-policy|privacy)\/(dach|ie|us|at|de)$/.test(pathname);
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => getCurrentPathname());
   const [submissionResult, setSubmissionResult] = useState<LeadSubmissionResult | null>(() =>
@@ -139,6 +159,7 @@ export default function App() {
   }, []);
 
   const landingMode = resolveLandingMode(pathname);
+  const isNotFound = !isKnownPathname(pathname);
   const [jurisdiction, setJurisdiction] = useState<JurisdictionId>(() =>
     resolveInitialJurisdiction(getCurrentPathname())
   );
@@ -219,9 +240,17 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (isNotFound) {
+      applyNotFoundSeoMeta();
+      return;
+    }
     if (isThankYouPage || pathname.startsWith('/audit/')) return;
     applyDocumentSeoMeta(getRouteSeoMeta(pathname, jurisdiction, legalPageType));
-  }, [jurisdiction, legalPageType, isThankYouPage, pathname]);
+  }, [jurisdiction, legalPageType, isThankYouPage, isNotFound, pathname]);
+
+  if (isNotFound) {
+    return <NotFoundPage t={t} />;
+  }
 
   if (pathname.startsWith('/audit/')) {
     const slug = pathname.replace(/^\/audit\//, '').replace(/\/+$/, '');

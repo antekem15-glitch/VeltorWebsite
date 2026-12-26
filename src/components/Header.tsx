@@ -67,7 +67,7 @@ export default function Header({
               type="button"
               onClick={() => onSelectJurisdiction(nextEnabledJurisdiction(jurisdiction))}
               aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass sm:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-basalt-rule px-2.5 font-mono-num text-xs font-semibold text-brass sm:hidden"
             >
               {regionShort}
             </button>
@@ -111,7 +111,7 @@ export default function Header({
             <span className="block font-display text-[15px] font-extrabold leading-snug tracking-[0.22em] text-chalk">
               {OPERATOR.brand}
             </span>
-            <span className="mt-0.5 hidden max-w-[340px] truncate text-[11px] leading-snug text-chalk-dim xl:block">
+            <span className="mt-0.5 hidden max-w-[340px] truncate text-xs leading-snug text-chalk-dim xl:block">
               {variant.authoritySubline}
             </span>
           </div>
@@ -121,21 +121,21 @@ export default function Header({
           <a
             href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
-            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
+            className="inline-flex min-h-[24px] shrink-0 items-center whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.proof}
           </a>
           <a
             href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
-            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
+            className="inline-flex min-h-[24px] shrink-0 items-center whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.sectors}
           </a>
           <a
             href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
-            className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
+            className="inline-flex min-h-[24px] shrink-0 items-center whitespace-nowrap text-[13px] font-semibold tracking-wide text-chalk-muted transition-colors duration-150 hover:text-chalk"
           >
             {t.nav.solutions}
           </a>
@@ -170,21 +170,21 @@ export default function Header({
           <a
             href={`${navHrefPrefix}#proof`}
             onClick={(e) => handleSectionLink(e, 'proof')}
-            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-[10.5px] font-semibold tracking-tight text-chalk-muted transition-colors duration-150 first:border-l-0 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:text-[11px] min-[360px]:tracking-normal sm:text-xs"
+            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-xs font-semibold tracking-tight text-chalk-muted transition-colors duration-150 first:border-l-0 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:tracking-normal sm:text-xs"
           >
             {t.nav.proofMobile}
           </a>
           <a
             href={`${navHrefPrefix}#sectors`}
             onClick={(e) => handleSectionLink(e, 'sectors')}
-            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-[10.5px] font-semibold tracking-tight text-chalk-muted transition-colors duration-150 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:text-[11px] min-[360px]:tracking-normal sm:text-xs"
+            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-xs font-semibold tracking-tight text-chalk-muted transition-colors duration-150 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:tracking-normal sm:text-xs"
           >
             {t.nav.sectorsMobile}
           </a>
           <a
             href={`${navHrefPrefix}#packages`}
             onClick={(e) => handleSectionLink(e, 'packages')}
-            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-[10.5px] font-semibold tracking-tight text-chalk-muted transition-colors duration-150 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:text-[11px] min-[360px]:tracking-normal sm:text-xs"
+            className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap border-l border-basalt-rule px-1 text-xs font-semibold tracking-tight text-chalk-muted transition-colors duration-150 hover:bg-basalt hover:text-chalk focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass min-[360px]:tracking-normal sm:text-xs"
           >
             {t.nav.solutionsMobile}
           </a>
@@ -193,7 +193,7 @@ export default function Header({
           type="button"
           onClick={() => onSelectJurisdiction(nextEnabledJurisdiction(jurisdiction))}
           aria-label={`${regionShort} – ${t.footer.jurisdictionSwitchLabel}`}
-          className="inline-flex min-h-[44px] min-w-[50px] shrink-0 items-center justify-center gap-1 border-l border-basalt-rule px-2.5 font-mono-num text-[11px] font-semibold text-brass transition-colors duration-150 hover:bg-basalt hover:text-brass-hover focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass sm:hidden"
+          className="inline-flex min-h-[44px] min-w-[50px] shrink-0 items-center justify-center gap-1 border-l border-basalt-rule px-2.5 font-mono-num text-xs font-semibold text-brass transition-colors duration-150 hover:bg-basalt hover:text-brass-hover focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-brass sm:hidden"
         >
           <span>{regionShort}</span>
           <span aria-hidden="true">&darr;</span>

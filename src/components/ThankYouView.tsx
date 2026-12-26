@@ -164,7 +164,7 @@ export default function ThankYouView({
               {result && (
                 <dl className="mt-7 grid grid-cols-1 divide-y divide-basalt-rule border-t border-brass/50 pt-1 tabular-nums sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   <div className="py-4 sm:pr-5">
-                    <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-chalk-dim">
+                    <dt className="font-mono-num text-xs font-semibold uppercase tracking-wider text-chalk-dim">
                       {ty.referenceLabel}
                     </dt>
                     <dd className="mt-1 font-mono-num text-sm font-bold text-chalk sm:text-base">
@@ -172,7 +172,7 @@ export default function ThankYouView({
                     </dd>
                   </div>
                   <div className="py-4 sm:px-5">
-                    <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-chalk-dim">
+                    <dt className="font-mono-num text-xs font-semibold uppercase tracking-wider text-chalk-dim">
                       {ty.queueLabel}
                     </dt>
                     <dd className="mt-1 text-sm font-extrabold text-brass sm:text-base">
@@ -180,7 +180,7 @@ export default function ThankYouView({
                     </dd>
                   </div>
                   <div className="py-4 sm:pl-5">
-                    <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-chalk-dim">
+                    <dt className="font-mono-num text-xs font-semibold uppercase tracking-wider text-chalk-dim">
                       {ty.slaLabel}
                     </dt>
                     <dd className="mt-1 text-sm font-extrabold text-chalk sm:text-base">
@@ -209,7 +209,7 @@ export default function ThankYouView({
                   <ol className="mt-5 space-y-4">
                     {ty.checklistItems.map((item, idx) => (
                       <li key={item} className="flex items-start gap-3">
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-basalt font-mono-num text-[11px] font-bold text-brass">
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center bg-basalt font-mono-num text-xs font-bold text-brass">
                           0{idx + 1}
                         </span>
                         <span className="text-sm leading-relaxed text-body">{item}</span>
@@ -311,7 +311,7 @@ export default function ThankYouView({
       {/* Minimal Statutory Footer */}
       <footer className="border-t border-brass/35 bg-basalt text-chalk-muted">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 py-6 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p className="font-mono-num text-[11px] text-chalk-dim">{t.footer.rightsNote}</p>
+          <p className="font-mono-num text-xs text-chalk-dim">{t.footer.rightsNote}</p>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={activeJur.legalNoticePath}

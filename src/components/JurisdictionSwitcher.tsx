@@ -29,7 +29,7 @@ export default function JurisdictionSwitcher({
               type="button"
               onClick={() => onSelect(jur.id)}
               aria-pressed={active}
-              className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2 font-mono-num text-[11px] font-semibold tracking-wide transition-colors duration-150 sm:px-2.5 ${
+              className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2 font-mono-num text-xs font-semibold tracking-wide transition-colors duration-150 sm:px-2.5 ${
                 active
                   ? 'bg-brass text-basalt'
                   : 'text-chalk-muted hover:bg-basalt-raised hover:text-chalk'
@@ -57,7 +57,7 @@ export default function JurisdictionSwitcher({
             type="button"
             onClick={() => onSelect(jur.id)}
             aria-pressed={active}
-            className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2.5 font-mono-num text-[11px] font-semibold tracking-wide transition-colors duration-150 ${
+            className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-2.5 font-mono-num text-xs font-semibold tracking-wide transition-colors duration-150 ${
               active
                 ? 'bg-basalt text-ivory'
                 : 'text-body hover:bg-ivory-paper hover:text-ink'
