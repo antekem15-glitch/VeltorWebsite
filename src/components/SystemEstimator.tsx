@@ -21,10 +21,10 @@ interface SystemEstimatorProps {
   onRequestAudit: (selection: EstimatorSelection) => void;
 }
 
-const LAG_BAR_PERCENT: Record<string, number> = {
-  r1: 28,
-  r2: 68,
-  r3: 94,
+const LAG_BAR_WIDTH_CLASS: Record<string, string> = {
+  r1: 'w-[28%]',
+  r2: 'w-[68%]',
+  r3: 'w-[94%]',
 };
 
 export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorProps) {
@@ -41,7 +41,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
   const activeSector = est.sectors.find((s) => s.id === sectorId) || est.sectors[1];
   const activeVolume = est.volumes.find((v) => v.id === volumeId) || est.volumes[1];
   const activeResponse = est.responses.find((r) => r.id === responseId) || est.responses[1];
-  const currentLagPercent = LAG_BAR_PERCENT[responseId] ?? 68;
+  const currentLagWidthClass = LAG_BAR_WIDTH_CLASS[responseId] ?? 'w-[68%]';
 
   const handleAuditClick = () => {
     onRequestAudit({
@@ -175,8 +175,7 @@ export default function SystemEstimator({ t, onRequestAudit }: SystemEstimatorPr
               </span>
               <div className="h-1.5 flex-1 bg-stone" aria-hidden="true">
                 <div
-                  className="h-full bg-loss transition-[width] duration-300 ease-out"
-                  style={{ width: `${currentLagPercent}%` }}
+                  className={`h-full bg-loss transition-[width] duration-300 ease-out ${currentLagWidthClass}`}
                 />
               </div>
             </div>

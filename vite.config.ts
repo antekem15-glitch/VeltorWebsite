@@ -3,29 +3,16 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 /**
- * Post-build plugin: inlines compiled CSS directly into <head> and ensures
- * module scripts sit at the end of <body> for zero render-blocking CSS & Sub-1.0s LCP.
+ * Post-build plugin: keeps the compiled stylesheet as a same-origin <link rel="stylesheet">
+ * (required by strict CSP `style-src 'self'` without `'unsafe-inline'`), preloads module
+ * scripts, and places module script tags at the end of <body>.
  */
-function inlineCssPlugin(): Plugin {
+function optimizeHtmlAssetsPlugin(): Plugin {
   return {
-    name: 'veltor-inline-css',
+    name: 'veltor-optimize-html-assets',
     enforce: 'post',
-    transformIndexHtml(html, ctx) {
-      const bundle = ctx.bundle;
-      if (!bundle) return html;
-
-      let inlineStyle = '';
-      for (const [fileName, asset] of Object.entries(bundle)) {
-        if (fileName.endsWith('.css') && asset.type === 'asset') {
-          inlineStyle += `<style>${String(asset.source)}</style>`;
-          delete bundle[fileName];
-        }
-      }
-
-      let output = html
-        .replace(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi, '')
-        .replace('</head>', `${inlineStyle}</head>`);
-
+    transformIndexHtml(html) {
+      let output = html;
       const moduleScripts: string[] = [];
       const preloadLinks: string[] = [];
       output = output.replace(
@@ -261,7 +248,7 @@ function localApiPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), inlineCssPlugin(), localApiPlugin()],
+  plugins: [react(), tailwindcss(), optimizeHtmlAssetsPlugin(), localApiPlugin()],
   build: {
     target: 'es2022',
     cssCodeSplit: false,

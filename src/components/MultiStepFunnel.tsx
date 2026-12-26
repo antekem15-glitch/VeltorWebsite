@@ -245,6 +245,8 @@ export default function MultiStepFunnel({
   }, [step]);
 
   const progressPercent = step === 1 ? 25 : step === 2 ? 50 : step === 3 ? 75 : 95;
+  const progressWidthClass =
+    step === 1 ? 'w-1/4' : step === 2 ? 'w-1/2' : step === 3 ? 'w-3/4' : 'w-[95%]';
 
   const selectedIndustryLabel =
     f.step1Options.find((o) => o.id === industryId)?.label ||
@@ -725,8 +727,7 @@ export default function MultiStepFunnel({
                     className="mt-3 h-1.5 w-full overflow-hidden bg-stone"
                   >
                     <div
-                      className="h-full bg-basalt transition-[width] duration-300"
-                      style={{ width: `${progressPercent}%` }}
+                      className={`h-full bg-basalt transition-[width] duration-300 ${progressWidthClass}`}
                     />
                   </div>
                 </div>
