@@ -86,6 +86,7 @@ const BelowFoldChrome = lazyWithRetry(() =>
 );
 const LegalPages = lazyWithRetry(() => import('./components/LegalPages'));
 const AuditPage = lazyWithRetry(() => import('./components/AuditPage'));
+const OnboardingPage = lazyWithRetry(() => import('./components/OnboardingPage'));
 const ThankYouView = lazyWithRetry(() => import('./components/ThankYouView'));
 
 function resolveLandingMode(pathname: string): LandingMode {
@@ -126,6 +127,9 @@ function isKnownPathname(pathname: string): boolean {
     return true;
   }
   if (pathname.startsWith('/audit/') && pathname.replace(/^\/audit\//, '').length > 0) {
+    return true;
+  }
+  if (pathname === '/onboarding') {
     return true;
   }
   if (getLegalPageType(pathname) !== null) {
@@ -203,6 +207,33 @@ export default function App() {
     return () => globalThis.clearTimeout(timer);
   }, []);
 
+  // Scroll to hash targets (e.g. /#packages from 404 or external links) once lazy below-fold sections mount.
+  useEffect(() => {
+    if (typeof window === 'undefined' || pathname !== '/') return;
+    const rawHash = window.location.hash.replace(/^#/, '').trim();
+    if (!rawHash || !/^[a-z0-9-]+$/i.test(rawHash)) return;
+
+    void loadBelowFoldSections();
+    let cancelled = false;
+    let tries = 0;
+    let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
+
+    const attempt = () => {
+      if (cancelled) return;
+      if (scrollToSection(rawHash)) return;
+      tries += 1;
+      if (tries < 30) {
+        timerId = globalThis.setTimeout(attempt, 100);
+      }
+    };
+
+    timerId = globalThis.setTimeout(attempt, 50);
+    return () => {
+      cancelled = true;
+      if (timerId !== null) globalThis.clearTimeout(timerId);
+    };
+  }, [pathname]);
+
   const handleSelectJurisdiction = (next: JurisdictionId) => {
     setJurisdiction(next);
     try {
@@ -244,7 +275,7 @@ export default function App() {
       applyNotFoundSeoMeta();
       return;
     }
-    if (isThankYouPage || pathname.startsWith('/audit/')) return;
+    if (isThankYouPage || pathname.startsWith('/audit/') || pathname === '/onboarding') return;
     applyDocumentSeoMeta(getRouteSeoMeta(pathname, jurisdiction, legalPageType));
   }, [jurisdiction, legalPageType, isThankYouPage, isNotFound, pathname]);
 
@@ -257,6 +288,14 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen bg-obsidian" />}>
         <AuditPage slug={slug} />
+      </Suspense>
+    );
+  }
+
+  if (pathname === '/onboarding') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+        <OnboardingPage />
       </Suspense>
     );
   }

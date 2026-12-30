@@ -17,7 +17,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'sha256-048fh7ec+ZBMGk0oMGdTjrOoRLQHgx556aPyWXK0RK4='; img-src 'self' data: https://c.clarity.ms; font-src 'self'; connect-src 'self' https://www.clarity.ms https://*.clarity.ms; frame-src 'self' https://cal.com https://app.cal.com https://www.loom.com https://loom.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self' https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'sha256-orhQimE3qm8J3RpyPXro5vVChqLG9/3SqPhB/W9I9eQ='; img-src 'self' data: https://c.clarity.ms; font-src 'self'; connect-src 'self' https://www.clarity.ms https://*.clarity.ms; frame-src 'self' https://cal.com https://app.cal.com https://www.loom.com https://loom.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         },
         {
           "key": "X-Frame-Options",
@@ -34,6 +34,19 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/onboarding",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-orhQimE3qm8J3RpyPXro5vVChqLG9/3SqPhB/W9I9eQ='; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         }
       ]
     },
@@ -173,6 +186,10 @@
     {
       "source": "/audit/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/onboarding",
+      "destination": "/__routes/onboarding.html"
     }
   ],
   "crons": [

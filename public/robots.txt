@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /onboarding
 
 Sitemap: https://www.veltorcore.com/sitemap.xml

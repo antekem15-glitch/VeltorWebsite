@@ -190,6 +190,60 @@ function renderNotFoundHtml(baseHtml: string): string {
   return `${html.slice(0, rootStart)}<div id="root">${fallback}</div>\n    ${html.slice(scriptStart)}`;
 }
 
+const ONBOARDING_TITLE = 'Projekt-Onboarding | VELTOR';
+const ONBOARDING_DESCRIPTION =
+  'Geführtes Projekt-Onboarding für VELTOR Website-Kunden: Kontaktdaten, Adresse, UID, Inhalte, Kontaktwege und Dateien in wenigen Schritten.';
+
+function renderOnboardingHtml(baseHtml: string): string {
+  const title = escapeHtmlAttr(ONBOARDING_TITLE);
+  const description = escapeHtmlAttr(ONBOARDING_DESCRIPTION);
+  let html = baseHtml
+    .replace(/<html\s+lang="[^"]*"/i, '<html lang="de-AT"')
+    .replace(/<title>[^<]*<\/title>/i, `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${description}">`
+    )
+    .replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow, noarchive">'
+    )
+    .replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${title}">`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${description}">`
+    )
+    .replace(/\s*<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, '');
+
+  if (!/<meta\s+name="robots"/i.test(html)) {
+    html = html.replace('</head>', '    <meta name="robots" content="noindex, nofollow, noarchive">\n  </head>');
+  }
+
+  const rootStart = html.indexOf('<div id="root">');
+  const scriptStart = rootStart >= 0 ? html.indexOf('<script type="module"', rootStart) : -1;
+  if (rootStart < 0 || scriptStart < 0) return html;
+
+  const fallback = `
+      <div class="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+        <header class="border-b border-brass/35 bg-basalt">
+          <div class="mx-auto flex min-h-[64px] max-w-4xl items-center px-4 sm:px-6">
+            <span class="font-display text-sm font-extrabold tracking-[0.22em] text-chalk">VELTOR</span>
+          </div>
+        </header>
+        <main id="main-content" class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+          <p class="font-mono-num text-xs font-semibold uppercase tracking-[0.1em] text-brass-ink">Projekt-Onboarding</p>
+          <p class="mt-2 text-sm leading-relaxed text-body">Ihr Onboarding wird geladen …</p>
+        </main>
+      </div>
+    `;
+
+  return `${html.slice(0, rootStart)}<div id="root">${fallback}</div>\n    ${html.slice(scriptStart)}`;
+}
+
 /**
  * Post-build plugin: inlines compiled CSS directly into <head> for zero render-blocking
  * CSS requests (Sub-1.0s FCP/LCP), computes its exact SHA-256 CSP hash so strict
@@ -260,6 +314,7 @@ function optimizeHtmlAssetsPlugin(): Plugin {
         const html = renderStaticRouteHtml(baseHtml, route);
         fs.writeFileSync(path.join(routesDir, route.file), html, 'utf8');
       }
+      fs.writeFileSync(path.join(routesDir, 'onboarding.html'), renderOnboardingHtml(baseHtml), 'utf8');
       fs.writeFileSync(path.join(outDir, '404.html'), renderNotFoundHtml(baseHtml), 'utf8');
       if (lastCssHash) {
         const vercelJsonPath = path.resolve('vercel.json');
@@ -309,6 +364,25 @@ function localApiPlugin(): Plugin {
     }
     return parsed as Record<string, unknown>;
   };
+
+  const readBinaryBody = async (
+    req: AsyncIterable<Buffer | string>,
+    maxBytes: number
+  ): Promise<Buffer> => {
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
+        throw new Error('PAYLOAD_TOO_LARGE');
+      }
+      chunks.push(buf);
+    }
+    return Buffer.concat(chunks);
+  };
+
+  const ONBOARDING_MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
   return {
     name: 'veltor-local-api',
@@ -473,6 +547,102 @@ function localApiPlugin(): Plugin {
         } catch {
           res.statusCode = 500;
           res.end(JSON.stringify({ ok: false, error: 'Unsubscribe processing failed.' }));
+        }
+      });
+
+      server.middlewares.use('/api/onboarding-upload', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed.' }));
+          return;
+        }
+        try {
+          const url = new URL(
+            req.originalUrl || req.url || '/api/onboarding-upload',
+            'http://localhost'
+          );
+          const kind = url.searchParams.get('kind');
+          if (kind !== 'logo' && kind !== 'photo') {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ ok: false, error: 'Ungültiger Upload-Typ.' }));
+            return;
+          }
+          const declaredLength = Number(req.headers['content-length'] || '0');
+          if (Number.isFinite(declaredLength) && declaredLength > ONBOARDING_MAX_UPLOAD_BYTES) {
+            res.statusCode = 413;
+            res.end(
+              JSON.stringify({ ok: false, error: 'Die Datei ist zu groß. Maximal 4 MB pro Datei.' })
+            );
+            return;
+          }
+          const body = await readBinaryBody(req, ONBOARDING_MAX_UPLOAD_BYTES);
+          const mod = await server.ssrLoadModule('/api/onboarding-upload.ts');
+          const result = await mod.handleOnboardingUpload({
+            method: req.method || 'POST',
+            headers: req.headers,
+            body,
+            kind,
+            remoteAddress: req.socket?.remoteAddress,
+          });
+          res.statusCode = result.status;
+          if (result.corsOrigin) {
+            res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          }
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
+          res.end(JSON.stringify(result.payload));
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          const tooLarge = msg === 'PAYLOAD_TOO_LARGE';
+          res.statusCode = tooLarge ? 413 : 500;
+          res.end(
+            JSON.stringify({
+              ok: false,
+              error: tooLarge
+                ? 'Die Datei ist zu groß. Maximal 4 MB pro Datei.'
+                : 'Der Upload konnte nicht verarbeitet werden.',
+            })
+          );
+        }
+      });
+
+      server.middlewares.use('/api/onboarding-submit', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed.' }));
+          return;
+        }
+        try {
+          const body = await readJsonBody(req, 65_536);
+          const mod = await server.ssrLoadModule('/api/onboarding-submit.ts');
+          const result = await mod.handleOnboardingSubmit({
+            headers: req.headers,
+            body,
+            remoteAddress: req.socket?.remoteAddress,
+          });
+          res.statusCode = result.status;
+          if (result.corsOrigin) {
+            res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+          }
+          if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+            res.setHeader('Retry-After', String(result.retryAfterSeconds));
+          }
+          res.end(JSON.stringify(result.payload));
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          res.statusCode = msg === 'PAYLOAD_TOO_LARGE' ? 413 : msg === 'INVALID_JSON' || err instanceof SyntaxError ? 400 : 500;
+          res.end(JSON.stringify({ ok: false, error: 'Onboarding submission failed.' }));
         }
       });
     },

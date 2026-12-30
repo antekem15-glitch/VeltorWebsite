@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import SkipLink from './SkipLink';
 
@@ -6,6 +7,34 @@ interface NotFoundPageProps {
 }
 
 export default function NotFoundPage({ t }: NotFoundPageProps) {
+  const [copied, setCopied] = useState(false);
+  const resetTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        globalThis.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleEmailClick = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard
+        .writeText(OPERATOR.email)
+        .then(() => {
+          setCopied(true);
+          if (resetTimerRef.current !== null) {
+            globalThis.clearTimeout(resetTimerRef.current);
+          }
+          resetTimerRef.current = globalThis.setTimeout(() => setCopied(false), 3500);
+        })
+        .catch(() => {
+          // Native mailto: still handles the click
+        });
+    }
+  };
+
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-basalt text-chalk">
       <SkipLink label={t.skipToContent} />
@@ -33,11 +62,19 @@ export default function NotFoundPage({ t }: NotFoundPageProps) {
             </a>
             <a
               href={`mailto:${OPERATOR.email}`}
-              className="inline-flex min-h-[48px] items-center justify-center border border-chalk-dim/55 px-6 text-sm font-bold text-chalk transition-colors duration-150 hover:border-brass hover:text-brass"
+              onClick={handleEmailClick}
+              className={`inline-flex min-h-[48px] items-center justify-center border px-6 text-sm font-bold transition-colors duration-150 ${
+                copied
+                  ? 'border-signal-bright/50 text-signal-bright'
+                  : 'border-chalk-dim/55 text-chalk hover:border-brass hover:text-brass'
+              }`}
             >
-              {OPERATOR.email}
+              {copied ? `Kopiert: ${OPERATOR.email}` : OPERATOR.email}
             </a>
           </div>
+          <p aria-live="polite" className="sr-only">
+            {copied ? `E-Mail-Adresse ${OPERATOR.email} wurde in die Zwischenablage kopiert.` : ''}
+          </p>
           <p className="mt-5 text-xs leading-relaxed text-chalk-dim">
             Oder direkt weiter zu{' '}
             <a
