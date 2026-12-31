@@ -640,6 +640,16 @@ export const IE_CONTENT: ContentBundle = {
       'Legal basis: Art. 6(1)(f) GDPR (legitimate interest in relevant B2B communication). You may object at any time under Art. 21 GDPR (see section 6).',
     ],
   },
+  {
+    heading: '8. Private Client Onboarding Portal (/onboarding/...) & Media Uploads',
+    lines: [
+      'Purpose & Access: For engaged or active B2B website projects we provide an unlinked client onboarding portal protected by a signed invite token (HMAC) so clients can submit required legal disclosures, company details, offer briefs, team profiles, and media files.',
+      'Data Categories Processed: Statutory company and legal notice details (legal name, legal form, representatives, address, contact details, VAT/CRO/Companies House numbers, regulators, insurance), tech stack and hosting details, team/contact profiles (name, title, role, qualifications, short bio), reference projects, approved testimonials, and uploaded files (logos, photos, videos, PDFs including embedded file/EXIF metadata) or optional external cloud links.',
+      'Legal Basis & Third-Party Media Responsibility: Processing is carried out for pre-contractual steps and contract performance (Art. 6(1)(b) GDPR). Where a client uploads personal data or images of third parties (such as staff portraits or client testimonials), the client remains responsible for having obtained valid prior consent and providing required notices to those individuals, and confirms this explicitly before submission.',
+      'Storage, Security & Zero Tracking: No analytics or marketing scripts (including Microsoft Clarity) are loaded on /onboarding/.... Structured submissions are stored in our access-restricted Supabase Postgres database (Row Level Security); uploaded files are transferred via short-lived server-signed upload URLs into a private, non-public Supabase Storage bucket (veltor-onboarding-assets). To prevent data loss while completing the form, the portal uses strictly necessary browser storage (sessionStorage: veltor_onboarding_draft_v2_* under S.I. No. 336/2011), cleared automatically upon submission or closing the tab.',
+      'Retention: Uploaded raw media files (photos, videos, logos) in the private onboarding storage bucket are deleted within 90 days after final website handover/project completion (or promptly if a project does not proceed). Structured project and contract records remain subject to the general retention periods in section 4 (7 years for statutory tax/accounting records under Austrian law).',
+    ],
+  },
 ],
     accessibilityBlocks: [
       {

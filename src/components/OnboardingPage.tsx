@@ -57,6 +57,10 @@ import {
   type SelectOption,
 } from '../data/onboardingOptions';
 import { OPERATOR } from '../i18n/shared';
+import {
+  generateOnboardingSummaryPdf,
+  type OnboardingPdfSection,
+} from '../utils/onboardingPdf';
 import OnboardingCombobox from './OnboardingCombobox';
 import SkipLink from './SkipLink';
 
@@ -1305,14 +1309,181 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     }
   };
 
-  const downloadJsonFile = (filename: string, payload: Record<string, unknown>) => {
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json;charset=utf-8',
+  const downloadSummaryPdf = (refId: string) => {
+    const categoryLabels: Record<AssetCategory, string> = isDe
+      ? {
+          logo: 'Logo & Brand',
+          team: 'Team-Foto',
+          before_after: 'Vorher/Nachher',
+          location: 'Standort/Fuhrpark',
+          video: 'Video',
+        }
+      : {
+          logo: 'Logo & Brand',
+          team: 'Team Photo',
+          before_after: 'Before/After',
+          location: 'Location/Fleet',
+          video: 'Video',
+        };
+
+    const uploadedFilesText =
+      uploadedAssets.length > 0
+        ? uploadedAssets
+            .map(
+              (a) =>
+                `- ${a.originalName} (${categoryLabels[a.category]}, ${formatBytes(a.sizeBytes)})`
+            )
+            .join('\n')
+        : form.noMediaYet
+          ? isDe
+            ? 'Noch keine Dateien hochgeladen (Foto-Platzhalter angefordert)'
+            : 'No files uploaded yet (photo placeholders requested)'
+          : '';
+
+    const sections: OnboardingPdfSection[] = [
+      {
+        title: isDe ? '1. Unternehmen, Anschrift & Recht' : '1. Company, Address & Legal',
+        entries: [
+          { label: isDe ? 'Firmenname' : 'Company Name', value: form.companyName },
+          { label: isDe ? 'Markenname' : 'Trading Name', value: form.tradeName },
+          { label: isDe ? 'Rechtsform' : 'Legal Form', value: form.legalForm },
+          {
+            label: isDe ? 'Vertretung / Inhaber' : 'Director / Owner',
+            value: form.ownerOrRepresentative,
+          },
+          {
+            label: isDe ? 'Hauptmarkt & Zielmärkte' : 'Primary & Target Markets',
+            value: `${form.primaryMarket.toUpperCase()} (${form.targetMarkets.map((m) => m.toUpperCase()).join(', ')}) · ${form.b2cOrB2b.toUpperCase()}`,
+          },
+          { label: isDe ? 'Website-Sprache(n)' : 'Website Language(s)', value: form.websiteLanguages },
+          {
+            label: isDe ? 'Anschrift' : 'Address',
+            value: `${form.street}, ${form.postalCode} ${form.city}, ${form.country}`,
+          },
+          { label: isDe ? 'Kontakt-E-Mail' : 'Contact Email', value: form.email },
+          { label: isDe ? 'Rechnungs-E-Mail' : 'Billing Email', value: form.billingEmail },
+          { label: isDe ? 'Telefon' : 'Phone', value: form.phone },
+          { label: 'WhatsApp', value: form.whatsapp },
+          { label: isDe ? 'Website / Domain' : 'Website / Domain', value: form.websiteUrl },
+          { label: 'UID / VAT', value: form.uidOrVat },
+          { label: isDe ? 'Wirtschafts-IdNr.' : 'Economic ID', value: form.economicId },
+          { label: isDe ? 'Registernummer' : 'Register Number', value: form.registerNumber },
+          { label: isDe ? 'Registergericht / Ort' : 'Register Court / Place', value: form.registerCourtOrPlace },
+          { label: isDe ? 'Kammer / Behörde' : 'Chamber / Regulator', value: form.chamberOrAuthority },
+          { label: isDe ? 'Unternehmensgegenstand' : 'Business Activity', value: form.businessPurpose },
+          { label: isDe ? 'Berufsrecht' : 'Regulated Profession', value: form.professionTitleAndLaw },
+          { label: isDe ? 'Berufshaftpflicht' : 'Indemnity Insurance', value: form.liabilityInsurance },
+        ],
+      },
+      {
+        title: isDe ? '2. Datenschutz, Hosting & Tools' : '2. Privacy, Hosting & Tech Stack',
+        entries: [
+          {
+            label: isDe ? 'Datenschutzbeauftragter' : 'DPO Appointed',
+            value:
+              form.dpoAppointed === 'yes'
+                ? `${isDe ? 'Ja' : 'Yes'}${form.dpoContact ? ` (${form.dpoContact})` : ''}`
+                : form.dpoAppointed === 'unknown'
+                  ? isDe
+                    ? 'Unklar / bitte prüfen'
+                    : 'Not sure'
+                  : isDe
+                    ? 'Nein'
+                    : 'No',
+          },
+          { label: isDe ? 'Hosting / Domain' : 'Hosting / Domain', value: form.hostingProvider },
+          { label: isDe ? 'Eingesetzte Tools' : 'Tools & Processors', value: form.existingTools },
+          {
+            label: isDe ? 'Newsletter / Outreach' : 'Newsletter / Outreach',
+            value:
+              form.outreachPlanned === 'yes'
+                ? isDe
+                  ? 'Ja'
+                  : 'Yes'
+                : form.outreachPlanned === 'unknown'
+                  ? isDe
+                    ? 'Später eventuell'
+                    : 'Maybe later'
+                  : isDe
+                    ? 'Nein'
+                    : 'No',
+          },
+          { label: isDe ? 'EU-/UK-Vertreter' : 'EU/UK Representative', value: form.euOrUkRepresentative },
+          { label: isDe ? 'Besondere Daten / Zahlungen' : 'Sensitive Data / Payments', value: form.specialDataCategories },
+        ],
+      },
+      {
+        title: isDe ? '3. Angebot, Branche & Fakten' : '3. Offer, Industry & Verified Facts',
+        entries: [
+          { label: isDe ? 'Genaue Branche' : 'Industry', value: form.industry },
+          { label: isDe ? 'Einzugsgebiet' : 'Service Area', value: form.serviceRegion },
+          { label: isDe ? 'Gründung / Erfahrung' : 'Founded / Experience', value: form.foundedYear },
+          { label: isDe ? 'Belegbare Projektzahl' : 'Verified Project Count', value: form.verifiedProjectCount },
+          { label: isDe ? 'Hauptangebot' : 'Main Offer', value: form.mainOffer },
+          { label: isDe ? 'Wunschkunden' : 'Target Audience', value: form.targetAudience },
+          { label: isDe ? 'Kernleistungen' : 'Core Services', value: form.coreServices },
+          { label: 'USP', value: form.uspDifferentiator },
+          { label: isDe ? 'Rückmeldezeit (SLA)' : 'Response SLA', value: form.responseSla },
+          { label: isDe ? 'Öffnungszeiten' : 'Opening Hours', value: form.openingHours },
+          { label: isDe ? 'Notdienst-Nummer' : 'Emergency Phone', value: form.emergencyPhone },
+          { label: isDe ? 'Buchungslink' : 'Booking URL', value: form.bookingUrl },
+          { label: isDe ? 'Preise & Garantien' : 'Pricing & Guarantees', value: form.pricingOrGuarantee },
+          { label: isDe ? 'Bewertungen' : 'Reviews Source', value: form.existingReviewsSource },
+          { label: isDe ? 'Zertifikate & Partner' : 'Certifications & Badges', value: form.certificationsAndBadges },
+          { label: isDe ? 'Markenfarben / Stil' : 'Brand Style', value: form.brandColorsOrStyle },
+          { label: isDe ? 'Häufige Kundenfragen' : 'Frequent Objections / FAQ', value: form.frequentObjectionsFaq },
+          { label: 'Social Media', value: form.socialLinks },
+        ],
+      },
+      {
+        title: isDe ? '4. Team, Referenzen & Kundenstimmen' : '4. Team, Case Studies & Testimonials',
+        entries: [
+          { label: isDe ? 'Team / Ansprechpartner' : 'Team Members', value: form.teamMembersText },
+          { label: isDe ? 'Referenzprojekte' : 'Case Studies', value: form.caseStudiesText },
+          { label: isDe ? 'Kundenstimmen' : 'Testimonials', value: form.testimonialsText },
+          { label: isDe ? 'Weitere Hinweise' : 'Additional Notes', value: form.extraNotes },
+        ],
+      },
+      {
+        title: isDe ? '5. Hochgeladene Dateien & Medien' : '5. Uploaded Files & Media',
+        entries: [
+          { label: isDe ? 'Hochgeladene Dateien' : 'Uploaded Files', value: uploadedFilesText },
+          { label: isDe ? 'Externer Cloud-Link' : 'External Cloud Link', value: form.externalMediaUrl },
+          {
+            label: isDe ? 'Bildrechte & Einwilligung' : 'Media Rights & Consent',
+            value: form.mediaRightsConfirmed
+              ? isDe
+                ? 'Bestätigt (Nutzungsrechte & Einwilligungen liegen vor)'
+                : 'Confirmed (usage rights & written consent obtained)'
+              : isDe
+                ? 'Keine Medien übermittelt'
+                : 'No media submitted',
+          },
+        ],
+      },
+    ];
+
+    const submittedAt = new Date().toLocaleDateString(isDe ? 'de-AT' : 'en-GB', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     });
+
+    const pdfBytes = generateOnboardingSummaryPdf({
+      lang,
+      referenceId: refId,
+      companyName: form.companyName || normalizedSlug || 'VELTOR',
+      submittedAt,
+      sections,
+    });
+
+    const pdfBuffer = new ArrayBuffer(pdfBytes.byteLength);
+    new Uint8Array(pdfBuffer).set(pdfBytes);
+    const blob = new Blob([pdfBuffer], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = filename;
+    link.download = `VELTOR-Onboarding-${refId}.pdf`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -1423,61 +1594,63 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
         {authState === 'authorized' && (
           <>
-            <section className="bg-basalt px-3 py-6 text-chalk sm:px-6 sm:py-8 lg:px-8">
-              <div className="mx-auto max-w-5xl border border-brass/55 bg-basalt-plaque">
-                <div className="h-1 w-full bg-brass" aria-hidden="true" />
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-3 font-mono-num text-xs tracking-[0.06em] sm:px-8">
-                  <span className="flex items-center gap-2.5 text-brass">
-                    <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
-                    <span>
+            {!success && (
+              <section className="bg-basalt px-3 py-6 text-chalk sm:px-6 sm:py-8 lg:px-8">
+                <div className="mx-auto max-w-5xl border border-brass/55 bg-basalt-plaque">
+                  <div className="h-1 w-full bg-brass" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-3 font-mono-num text-xs tracking-[0.06em] sm:px-8">
+                    <span className="flex items-center gap-2.5 text-brass">
+                      <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+                      <span>
+                        {preset
+                          ? isDe
+                            ? `PROJEKT-ONBOARDING · ${preset.companyName.toUpperCase()}`
+                            : `PROJECT ONBOARDING · ${preset.companyName.toUpperCase()}`
+                          : isDe
+                            ? 'PERSÖNLICHES PROJEKT-ONBOARDING'
+                            : 'PRIVATE PROJECT ONBOARDING'}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-chalk-dim">
+                      <ShieldCheck className="h-3.5 w-3.5 text-signal-bright" aria-hidden="true" />
+                      <span>
+                        {isDe ? 'Verschlüsselter Upload · Zwischenspeicher aktiv' : 'Encrypted upload · Auto-saved locally'}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-8">
+                    <h1 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.025em] text-chalk sm:text-3xl">
                       {preset
                         ? isDe
-                          ? `PROJEKT-ONBOARDING · ${preset.companyName.toUpperCase()}`
-                          : `PROJECT ONBOARDING · ${preset.companyName.toUpperCase()}`
+                          ? `Willkommen ${preset.firstName}: Alle Daten, Fotos & Videos für ${preset.companyName} an einem Ort.`
+                          : `Welcome ${preset.firstName}: All website facts, photos & videos for ${preset.companyName} in one place.`
                         : isDe
-                          ? 'PERSÖNLICHES PROJEKT-ONBOARDING'
-                          : 'PRIVATE PROJECT ONBOARDING'}
-                    </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-chalk-dim">
-                    <ShieldCheck className="h-3.5 w-3.5 text-signal-bright" aria-hidden="true" />
-                    <span>
-                      {isDe ? 'Verschlüsselter Upload · Zwischenspeicher aktiv' : 'Encrypted upload · Auto-saved locally'}
-                    </span>
-                  </span>
+                          ? 'Alle Pflichtangaben, Fakten, Fotos & Videos für Ihren Website-Aufbau.'
+                          : 'All legal disclosures, verified facts, photos & videos for your website build.'}
+                    </h1>
+                    <p className="font-editorial mt-3 max-w-[68ch] text-base leading-relaxed text-chalk-muted">
+                      {isDe
+                        ? 'Tragen Sie hier alle Angaben ein, die sonst als Platzhalter offen bleiben (UID, Register, Leistungen, echte Kennzahlen, Team, Fotos & Videos). Unbekannte Details lassen Sie einfach frei, wir klären diese im Kickoff.'
+                        : 'Submit every detail needed to build your site with zero guesswork (VAT/UID, register data, offer, real credentials, team, photos & videos). Leave unknown optional fields blank and we will finalize them together.'}
+                    </p>
+                  </div>
                 </div>
-
-                <div className="p-5 sm:p-8">
-                  <h1 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.025em] text-chalk sm:text-3xl">
-                    {preset
-                      ? isDe
-                        ? `Willkommen ${preset.firstName}: Alle Daten, Fotos & Videos für ${preset.companyName} an einem Ort.`
-                        : `Welcome ${preset.firstName}: All website facts, photos & videos for ${preset.companyName} in one place.`
-                      : isDe
-                        ? 'Alle Pflichtangaben, Fakten, Fotos & Videos für Ihren Website-Aufbau.'
-                        : 'All legal disclosures, verified facts, photos & videos for your website build.'}
-                  </h1>
-                  <p className="font-editorial mt-3 max-w-[68ch] text-base leading-relaxed text-chalk-muted">
-                    {isDe
-                      ? 'Tragen Sie hier alle Angaben ein, die sonst als Platzhalter offen bleiben (UID, Register, Leistungen, echte Kennzahlen, Team, Fotos & Videos). Unbekannte Details lassen Sie einfach frei, wir klären diese im Kickoff.'
-                      : 'Submit every detail needed to build your site with zero guesswork (VAT/UID, register data, offer, real credentials, team, photos & videos). Leave unknown optional fields blank and we will finalize them together.'}
-                  </p>
-                </div>
-              </div>
-            </section>
+              </section>
+            )}
 
             {success ? (
-              <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+              <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
                 <div className="border-2 border-basalt bg-ivory-paper p-6 sm:p-10">
                   <div className="inline-flex items-center gap-2 bg-signal-soft px-3 py-1.5 font-mono-num text-xs font-bold text-signal">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{isDe ? 'ERFOLGREICH ÜBERMITTELT' : 'SUBMISSION RECEIVED'}</span>
                   </div>
-                  <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                  <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                     {isDe
                       ? 'Vielen Dank! Ihre Onboarding-Daten wurden sicher gespeichert.'
                       : 'Thank you! Your onboarding package has been saved securely.'}
-                  </h2>
+                  </h1>
                   <p className="font-editorial mt-3 text-base leading-relaxed text-body">
                     {isDe
                       ? 'Wir prüfen Ihre Angaben, Rechtstexte und Medien jetzt direkt und melden uns mit den nächsten Schritten. Sollten noch einzelne Dateien folgen, können Sie diese jederzeit nachreichen.'
@@ -1514,35 +1687,17 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap gap-3">
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
-                      onClick={() =>
-                        downloadJsonFile(
-                          `company-facts-${normalizedSlug || 'client'}.json`,
-                          success.companyFacts
-                        )
-                      }
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 border-2 border-basalt bg-basalt px-5 text-xs font-extrabold text-ivory transition-colors hover:bg-basalt-raised"
+                      onClick={() => downloadSummaryPdf(success.referenceId)}
+                      className="inline-flex min-h-[52px] items-center justify-center gap-2 border-2 border-basalt bg-basalt px-6 text-xs font-extrabold text-ivory transition-colors hover:bg-basalt-raised"
                     >
                       <Download className="h-4 w-4 text-brass" aria-hidden="true" />
                       <span>
-                        {isDe ? 'company-facts.json herunterladen' : 'Download company-facts.json'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadJsonFile(
-                          `website-brief-${normalizedSlug || 'client'}.json`,
-                          success.websiteBrief
-                        )
-                      }
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 border-2 border-basalt bg-white px-5 text-xs font-extrabold text-ink transition-colors hover:bg-stone"
-                    >
-                      <Download className="h-4 w-4 text-brass-ink" aria-hidden="true" />
-                      <span>
-                        {isDe ? 'website-brief.json herunterladen' : 'Download website-brief.json'}
+                        {isDe
+                          ? 'Zusammenfassung als PDF herunterladen'
+                          : 'Download Summary as PDF'}
                       </span>
                     </button>
                   </div>

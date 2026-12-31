@@ -162,6 +162,16 @@ export const DACH_LEGAL_BLOCKS: Pick<
         'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer relevanten B2B-Kommunikation). Ein Widerspruch nach Art. 21 DSGVO ist jederzeit möglich (siehe Abschnitt 9).',
       ],
     },
+    {
+      heading: '11. Geschütztes Kunden-Onboarding-Portal (/onboarding/…) & Datei-Uploads',
+      lines: [
+        'Zweck & Zugang: Für beauftragte oder konkret angefragte Website-Projekte stellen wir ein nicht öffentlich verlinktes, per signiertem Einladungslink (HMAC-Token) geschütztes Onboarding-Portal bereit, über das unsere B2B-Kunden die für den Website-Aufbau erforderlichen Unternehmens-, Rechts-, Angebots-, Team- und Mediendaten übermitteln.',
+        'Verarbeitete Datenkategorien: Pflichtangaben für Impressum/Datenschutz (Firmenwortlaut, Rechtsform, Vertretung, Anschrift, Kontakt, UID/Register, Kammer, Berufshaftpflicht), Projekt- und Tech-Stack-Angaben, Angaben zu Ansprechpartnern/Team-Mitgliedern (Name, Titel, Rolle, Qualifikation, Kurz-Bio), Referenzprojekte, freigegebene Kundenstimmen sowie hochgeladene Dateien (Logos, Fotos, Videos, PDFs inkl. etwaiger Datei-/EXIF-Metadaten) oder optional verlinkte Cloud-Ordner.',
+        'Rechtsgrundlage & Drittdaten-Verantwortung: Die Verarbeitung erfolgt zur Durchführung vorvertraglicher Maßnahmen bzw. zur Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Soweit Kunden personenbezogene Daten oder Bildnisse Dritter (z. B. Mitarbeiterfotos oder Kundenstimmen) hochladen, bleibt der jeweilige Kunde gegenüber diesen Personen für das Vorliegen der erforderlichen Einwilligungen und Datenschutzinformationen (Art. 6 DSGVO / Bildnisschutz) verantwortlich und bestätigt dies vor dem Absenden im Portal.',
+        'Speicherung, Sicherheit & kein Tracking: Auf /onboarding/… werden keine Analyse- oder Marketing-Skripte (insbesondere kein Microsoft Clarity) geladen. Strukturierte Angaben werden in unserer zugriffsgeschützten Supabase-Datenbank (Row Level Security) gespeichert; hochgeladene Dateien landen ausschließlich über kurzlebige, serverseitig signierte Upload-URLs in einem nicht-öffentlichen, privaten Supabase Storage Bucket (veltor-onboarding-assets). Zur Vermeidung von Datenverlust beim Ausfüllen nutzt das Portal ausschließlich technisch notwendigen Browser-Zwischenspeicher (sessionStorage: veltor_onboarding_draft_v2_* gemäß § 165 Abs. 3 TKG 2021 / § 25 Abs. 2 TDDDG), der beim Absenden oder Schließen des Browser-Tabs automatisch gelöscht wird.',
+        'Speicherdauer: Hochgeladene Rohdateien (Fotos, Videos, Logos) im privaten Onboarding-Speicher werden nach vollständiger Website-Abnahme bzw. Projektabschluss spätestens nach 90 Tagen (oder bei Projektabbruch unverzüglich nach Abschluss der Rückabwicklung) gelöscht. Strukturierte Projekt- und Vertragsdaten unterliegen den allgemeinen Fristen in Abschnitt 6 (bei Vertragsabschluss gesetzliche Aufbewahrungspflichten nach § 132 BAO / § 212 UGB).',
+      ],
+    },
   ],
   accessibilityBlocks: [
     {

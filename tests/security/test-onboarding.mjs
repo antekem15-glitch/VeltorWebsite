@@ -11,6 +11,7 @@ let onboardingAuth;
 let uploadRoute;
 let submitRoute;
 let onboardingOptions;
+let onboardingPdf;
 
 before(async () => {
   process.env.ONBOARDING_TOKEN_SECRET = TEST_SECRET;
@@ -23,6 +24,7 @@ before(async () => {
   uploadRoute = await server.ssrLoadModule('/api/onboarding-upload-url.ts');
   submitRoute = await server.ssrLoadModule('/api/onboarding-submit.ts');
   onboardingOptions = await server.ssrLoadModule('/src/data/onboardingOptions.ts');
+  onboardingPdf = await server.ssrLoadModule('/src/utils/onboardingPdf.ts');
 });
 
 after(async () => {
@@ -406,4 +408,38 @@ test('Opening hours prevent duplicates/overlaps and filter selects to only remai
   const enFriStarts = onboardingOptions.getAvailableStartTimes('Fri', enOccupied);
   assert.equal(enFriStarts.includes('09:00'), false);
   assert.equal(enFriStarts.includes('17:00'), true);
+});
+
+test('Onboarding summary PDF generator outputs valid multi-section PDF 1.4 with WinAnsi umlauts', () => {
+  const bytes = onboardingPdf.generateOnboardingSummaryPdf({
+    lang: 'de',
+    referenceId: 'OB-2026-E00DE85D',
+    companyName: 'Muster Bau GmbH',
+    submittedAt: '31.12.2026',
+    sections: [
+      {
+        title: '1. Unternehmen & Recht',
+        entries: [
+          { label: 'Firmenname', value: 'Muster Bau GmbH' },
+          { label: 'Anschrift', value: 'Hauptstraße 12, 1010 Wien, Österreich' },
+          { label: 'Honorar / Hinweis', value: 'Fixpreis ab 4.900 € (§ 5 ECG)' },
+        ],
+      },
+      {
+        title: '5. Hochgeladene Dateien',
+        entries: [
+          { label: 'Dateien', value: '- logo.png (Logo, 240 KB)\n- team.jpg (Team-Foto, 1.4 MB)' },
+        ],
+      },
+    ],
+  });
+
+  assert.ok(bytes instanceof Uint8Array);
+  const text = Buffer.from(bytes).toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4\n'));
+  assert.ok(text.includes('/WinAnsiEncoding'));
+  assert.ok(text.includes('OB-2026-E00DE85D'));
+  assert.ok(text.includes('Muster Bau GmbH'));
+  assert.ok(text.includes('xref\n'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
 });
