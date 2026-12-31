@@ -1,110 +1,77 @@
--- VELTOR Project Onboarding Schema & Private Upload Bucket (Supabase Postgres + Storage)
--- Run this SQL once in the Supabase SQL Editor for the VeltorWebsite project (idempotent).
+-- VELTOR Client Onboarding Portal Schema & Private Storage Bucket (Supabase Postgres + RLS)
+-- Run this SQL once in the Supabase SQL Editor for your VeltorWebsite project.
 
-create table if not exists public.veltor_onboarding_submissions (
-  id uuid primary key default gen_random_uuid(),
-  reference_id text not null unique check (reference_id ~ '^ONB-[A-Z0-9-]{6,40}$'),
-  idempotency_key text not null unique check (idempotency_key ~ '^[A-Za-z0-9_-]{16,100}$'),
-  fingerprint text not null check (fingerprint ~ '^[a-f0-9]{64}$'),
-
-  -- 01 Kontakt
-  full_name text not null check (char_length(full_name) between 2 and 120),
-  role text not null default '' check (char_length(role) <= 100),
-  company text not null check (char_length(company) between 2 and 140),
-  legal_form text not null default '' check (char_length(legal_form) <= 100),
-  email text not null check (char_length(email) between 5 and 160),
-  phone text not null default '' check (char_length(phone) <= 40),
-
-  -- 02 Adresse & UID
-  country text not null check (country in ('AT', 'DE', 'CH', 'IE', 'US')),
-  street text not null check (char_length(street) between 1 and 160),
-  postal_code text not null check (char_length(postal_code) between 2 and 16),
-  city text not null check (char_length(city) between 1 and 100),
-  tax_id text not null default '' check (char_length(tax_id) <= 40),
-  tax_id_none boolean not null default false,
-  billing_email text not null default '' check (char_length(billing_email) <= 160),
-
-  -- 03 Projekt & Domain
-  existing_website text not null default '' check (char_length(existing_website) <= 250),
-  desired_domain text not null default '' check (char_length(desired_domain) <= 120),
-  domain_status text not null default '' check (domain_status in ('', 'owned', 'provider', 'none', 'unsure')),
-  launch_window text not null default '' check (launch_window in ('', 'asap', '2_4_weeks', 'flexible', 'unsure')),
-
-  -- 04 Inhalte
-  services text not null default '' check (char_length(services) <= 2500),
-  about text not null default '' check (char_length(about) <= 2500),
-  opening_hours text not null default '' check (char_length(opening_hours) <= 1000),
-  style_notes text not null default '' check (char_length(style_notes) <= 1500),
-
-  -- 05 Kontaktwege
-  channels text[] not null default '{}',
-  website_phone text not null default '' check (char_length(website_phone) <= 40),
-  whatsapp text not null default '' check (char_length(whatsapp) <= 40),
-  inquiry_email text not null default '' check (char_length(inquiry_email) <= 160),
-  social_links text not null default '' check (char_length(social_links) <= 800),
-
-  -- 06 Logo & Fotos (objects live in private bucket `onboarding-uploads`)
-  uploads jsonb not null default '[]'::jsonb,
-  no_photos boolean not null default false,
-
-  -- 07 Abschluss
-  rights_confirmed boolean not null default false check (rights_confirmed),
-  privacy_accepted boolean not null default false check (privacy_accepted),
-
-  -- Full normalized payload snapshot (for downstream tooling / audits)
-  payload jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.veltor_client_onboarding (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  reference_id TEXT NOT NULL UNIQUE CHECK (char_length(reference_id) <= 40),
+  idempotency_key TEXT UNIQUE CHECK (idempotency_key IS NULL OR idempotency_key ~ '^[A-Za-z0-9_-]{16,100}$'),
+  client_slug TEXT NOT NULL CHECK (client_slug ~ '^[a-z0-9-]{2,64}$'),
+  lang TEXT NOT NULL DEFAULT 'de' CHECK (lang IN ('de', 'en')),
+  primary_market TEXT NOT NULL CHECK (primary_market IN ('at', 'de', 'ch', 'uk', 'ie', 'us')),
+  company_name TEXT NOT NULL CHECK (char_length(company_name) BETWEEN 2 AND 160),
+  contact_email TEXT NOT NULL CHECK (char_length(contact_email) <= 160),
+  uid_or_vat TEXT NOT NULL DEFAULT '' CHECK (char_length(uid_or_vat) <= 80),
+  -- 1:1 compatible with legal-precheck/company-facts.json (schema v1.3.0)
+  company_facts JSONB NOT NULL DEFAULT '{}'::jsonb,
+  -- All website conversion, offer, services, team, case study, and brand facts
+  website_brief JSONB NOT NULL DEFAULT '{}'::jsonb,
+  -- Verified storage object metadata uploaded via signed URLs
+  uploaded_assets JSONB NOT NULL DEFAULT '[]'::jsonb,
+  external_media_url TEXT NOT NULL DEFAULT '' CHECK (char_length(external_media_url) <= 500),
+  media_rights_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-create index if not exists veltor_onboarding_submissions_created_at_idx
-  on public.veltor_onboarding_submissions (created_at desc);
+CREATE INDEX IF NOT EXISTS veltor_client_onboarding_slug_idx
+  ON public.veltor_client_onboarding (client_slug, created_at DESC);
 
-alter table public.veltor_onboarding_submissions enable row level security;
+ALTER TABLE public.veltor_client_onboarding ENABLE ROW LEVEL SECURITY;
 
-revoke all on public.veltor_onboarding_submissions from anon, authenticated;
+REVOKE ALL ON public.veltor_client_onboarding FROM anon, authenticated;
 
-drop policy if exists "veltor_onboarding_service_role_insert" on public.veltor_onboarding_submissions;
-create policy "veltor_onboarding_service_role_insert"
-  on public.veltor_onboarding_submissions
-  for insert
-  to service_role
-  with check (true);
+DROP POLICY IF EXISTS "veltor_onboarding_service_role_insert" ON public.veltor_client_onboarding;
+CREATE POLICY "veltor_onboarding_service_role_insert"
+  ON public.veltor_client_onboarding
+  FOR INSERT
+  TO service_role
+  WITH CHECK (TRUE);
 
-drop policy if exists "veltor_onboarding_service_role_select" on public.veltor_onboarding_submissions;
-create policy "veltor_onboarding_service_role_select"
-  on public.veltor_onboarding_submissions
-  for select
-  to service_role
-  using (true);
+DROP POLICY IF EXISTS "veltor_onboarding_service_role_select" ON public.veltor_client_onboarding;
+CREATE POLICY "veltor_onboarding_service_role_select"
+  ON public.veltor_client_onboarding
+  FOR SELECT
+  TO service_role
+  USING (TRUE);
 
-drop policy if exists "veltor_onboarding_service_role_update" on public.veltor_onboarding_submissions;
-create policy "veltor_onboarding_service_role_update"
-  on public.veltor_onboarding_submissions
-  for update
-  to service_role
-  using (true)
-  with check (true);
+DROP POLICY IF EXISTS "veltor_onboarding_service_role_update" ON public.veltor_client_onboarding;
+CREATE POLICY "veltor_onboarding_service_role_update"
+  ON public.veltor_client_onboarding
+  FOR UPDATE
+  TO service_role
+  USING (TRUE)
+  WITH CHECK (TRUE);
 
--- Private Storage bucket for logos & photos (max 4 MB/file; SVG logos max 1 MB enforced by the API).
--- Never public: objects are written/read exclusively via server-side service-role requests,
--- and viewed via the Supabase Dashboard or short-lived signed URLs.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'onboarding-uploads',
-  'onboarding-uploads',
-  false,
-  4194304,
-  array[
+-- Private Storage Bucket for client logos, team/reference/location photos, PDFs, and videos (up to 250 MB/file).
+-- Never public: uploads happen exclusively through short-lived server-signed upload URLs,
+-- and downloads happen exclusively via Supabase Dashboard or server-signed download URLs.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'veltor-onboarding-assets',
+  'veltor-onboarding-assets',
+  FALSE,
+  262144000,
+  ARRAY[
     'image/jpeg',
     'image/png',
     'image/webp',
-    'image/svg+xml',
-    'image/heic',
-    'image/heif'
+    'image/avif',
+    'application/pdf',
+    'video/mp4',
+    'video/quicktime',
+    'video/webm'
   ]
 )
-on conflict (id) do update set
-  public = false,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
+ON CONFLICT (id) DO UPDATE SET
+  public = FALSE,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;

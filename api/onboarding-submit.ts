@@ -1,24 +1,14 @@
-// VELTOR Project Onboarding Submission Endpoint (/api/onboarding-submit)
-// - Public guided form (no login/token): strict exact-origin CSRF + JSON Content-Type
-// - Atomic Upstash rate limiting + fingerprint-bound idempotency (24h)
-// - Strict allowlist validation (anti-mass-assignment) via api/_lib/onboarding.ts
-// - Verifies referenced uploads exist in private Supabase Storage before accepting
-// - Durable persistence: Supabase Postgres (RLS) -> Upstash queue fallback; fail-closed in production
-// - PII-free Telegram alert (reference ID + timestamp + file count only)
-// - Internal notification + client confirmation email via Resend (optional, non-fatal)
+// VELTOR Client Onboarding Submission Endpoint (/api/onboarding-submit)
+// - HMAC invite-token auth (timingSafeEqual) + strict exact-origin + exact application/json
+// - Atomic Upstash rate limiting + idempotency key + strict allowlist validation (anti-mass-assignment)
+// - Cross-client path isolation (every uploaded asset path MUST start with `${slug}/${category}/`)
+// - Captures ALL website & legal placeholder facts -> 1:1 legal-precheck/company-facts.json + website_brief
+// - Durable persistence in Supabase Postgres (RLS) + Upstash fallback + PII-free Telegram alert
+
+import { randomBytes } from 'node:crypto';
 
 export const runtime = 'nodejs';
 
-import {
-  ALLOWED_ONBOARDING_BODY_KEYS,
-  buildStorageObjectUrl,
-  generateReferenceId,
-  readOnboardingBucket,
-  readSupabaseConfig,
-  readUpstashConfig,
-  validateOnboardingPayload,
-  type OnboardingPayload,
-} from './_lib/onboarding.js';
 import {
   buildSupabaseServerHeaders,
   checkSharedRateLimit,
@@ -29,352 +19,262 @@ import {
   hasJsonContentType,
   isPlainObject,
   isProductionRuntime,
+  isSafeOutboundHttpsUrl,
   isTrustedSameOrigin,
+  readSupabaseServerKey,
   resolveAllowedCorsOrigin,
   safeServerFetch,
   sanitizeHeaderValue,
   sanitizeInternalError,
-  sha256Hex,
   type ApiHeaderMap,
 } from './_lib/security.js';
+import {
+  ALLOWED_ASSET_CATEGORIES,
+  ALLOWED_DOC_MIME_TYPES,
+  ALLOWED_IMAGE_MIME_TYPES,
+  ALLOWED_VIDEO_MIME_TYPES,
+  MAX_ASSETS_PER_SUBMISSION,
+  MAX_VIDEO_BYTES,
+  buildLegalPrecheckCompanyFacts,
+  normalizeOnboardingSlug,
+  readOnboardingBucket,
+  verifyOnboardingToken,
+} from './_lib/onboarding-auth.js';
 
-const MAX_BODY_BYTES = 65_536;
+const MAX_BODY_BYTES = 81_920;
 const RATE_WINDOW_SECONDS = 600;
 const RATE_MAX_REQUESTS = 10;
-const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]{16,100}$/;
-const IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60;
-const IDEMPOTENCY_TTL_MS = IDEMPOTENCY_TTL_SECONDS * 1000;
-const IDEMPOTENCY_MAX_ENTRIES = 500;
 
-const TELEGRAM_BOT_TOKEN_PATTERN = /^\d{6,15}:[A-Za-z0-9_-]{20,80}$/;
-const TELEGRAM_CHAT_ID_PATTERN = /^-?\d{5,20}$/;
+const ALLOWED_MARKETS = new Set(['at', 'de', 'ch', 'uk', 'ie', 'us']);
+const ALLOWED_LANGS = new Set(['de', 'en']);
+const ALLOWED_DPO = new Set(['yes', 'no', 'unknown']);
+const ALLOWED_B2C = new Set(['b2b', 'b2c', 'mixed']);
+const ALLOWED_YES_NO = new Set(['yes', 'no', 'unknown']);
 
-export interface OnboardingSubmitInput {
+const ALLOWED_BODY_KEYS = new Set([
+  'slug',
+  'token',
+  'lang',
+  'primaryMarket',
+  'targetMarkets',
+  'websiteLanguages',
+  'b2cOrB2b',
+  'companyName',
+  'tradeName',
+  'legalForm',
+  'ownerOrRepresentative',
+  'street',
+  'postalCode',
+  'city',
+  'country',
+  'email',
+  'billingEmail',
+  'phone',
+  'whatsapp',
+  'websiteUrl',
+  'uidOrVat',
+  'economicId',
+  'registerType',
+  'registerNumber',
+  'registerCourtOrPlace',
+  'chamberOrAuthority',
+  'businessPurpose',
+  'professionTitleAndLaw',
+  'liabilityInsurance',
+  'dpoAppointed',
+  'dpoContact',
+  'euOrUkRepresentative',
+  'hostingProvider',
+  'existingTools',
+  'outreachPlanned',
+  'specialDataCategories',
+  'industry',
+  'serviceRegion',
+  'foundedYear',
+  'verifiedProjectCount',
+  'mainOffer',
+  'targetAudience',
+  'coreServices',
+  'uspDifferentiator',
+  'responseSla',
+  'pricingOrGuarantee',
+  'openingHours',
+  'emergencyPhone',
+  'bookingUrl',
+  'socialLinks',
+  'brandColorsOrStyle',
+  'existingReviewsSource',
+  'certificationsAndBadges',
+  'frequentObjectionsFaq',
+  'teamMembersText',
+  'caseStudiesText',
+  'testimonialsText',
+  'extraNotes',
+  'uploadedAssets',
+  'externalMediaUrl',
+  'noMediaYet',
+  'mediaRightsConfirmed',
+  'website_hp',
+]);
+
+const ALLOWED_ASSET_ITEM_KEYS = new Set([
+  'category',
+  'bucket',
+  'objectPath',
+  'originalName',
+  'mimeType',
+  'sizeBytes',
+]);
+
+interface OnboardingSubmitInput {
   headers: ApiHeaderMap;
   body: unknown;
   remoteAddress?: string;
 }
 
-export interface OnboardingSubmitResponse {
+interface OnboardingSubmitResponse {
   status: number;
   payload: Record<string, unknown>;
   retryAfterSeconds?: number;
   corsOrigin?: string | null;
 }
 
-interface CachedIdempotencyEntry {
-  fingerprint: string;
-  referenceId: string;
-  confirmationEmailSent: boolean;
-  createdAt: number;
+interface ValidatedAsset {
+  category: string;
+  bucket: string;
+  objectPath: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
 }
 
-const idempotencyMemory = new Map<string, CachedIdempotencyEntry>();
-
-function pruneIdempotency(now = Date.now()): void {
-  for (const [key, entry] of idempotencyMemory) {
-    if (now - entry.createdAt > IDEMPOTENCY_TTL_MS) idempotencyMemory.delete(key);
-  }
-  while (idempotencyMemory.size > IDEMPOTENCY_MAX_ENTRIES) {
-    const oldest = idempotencyMemory.keys().next().value;
-    if (!oldest) break;
-    idempotencyMemory.delete(oldest);
-  }
+function sanitizeLine(value: unknown, maxLength = 240): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u001F\u007F<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
 }
 
-function parseIdempotencyEntry(raw: unknown): CachedIdempotencyEntry | null {
-  if (typeof raw !== 'string' || !raw) return null;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!isPlainObject(parsed)) return null;
-    if (
-      typeof parsed.fingerprint !== 'string' ||
-      typeof parsed.referenceId !== 'string' ||
-      typeof parsed.createdAt !== 'number' ||
-      !Number.isFinite(parsed.createdAt)
-    ) {
-      return null;
-    }
-    if (Date.now() - parsed.createdAt > IDEMPOTENCY_TTL_MS) return null;
-    return {
-      fingerprint: parsed.fingerprint,
-      referenceId: parsed.referenceId,
-      confirmationEmailSent: parsed.confirmationEmailSent === true,
-      createdAt: parsed.createdAt,
-    };
-  } catch {
-    return null;
-  }
+function sanitizeMultiline(value: unknown, maxLength = 3_500): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, maxLength);
 }
 
-async function upstashCommand(
-  command: unknown[]
-): Promise<{ ok: boolean; result?: unknown }> {
-  const upstash = readUpstashConfig();
-  if (!upstash) return { ok: false };
-  try {
-    const res = await safeServerFetch(upstash.url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${upstash.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(command),
-    });
-    if (!res.ok) return { ok: false };
-    const data = (await res.json().catch(() => null)) as { result?: unknown } | null;
-    return { ok: true, result: data?.result };
-  } catch {
-    return { ok: false };
-  }
-}
-
-function idempotencyCacheKey(idempotencyKey: string): string {
-  return `veltor:onb:idem:${sha256Hex(idempotencyKey)}`;
-}
-
-async function readIdempotency(idempotencyKey: string): Promise<CachedIdempotencyEntry | null> {
-  const now = Date.now();
-  pruneIdempotency(now);
-  const local = idempotencyMemory.get(idempotencyKey);
-  if (local && now - local.createdAt <= IDEMPOTENCY_TTL_MS) return local;
-
-  const res = await upstashCommand(['GET', idempotencyCacheKey(idempotencyKey)]);
-  if (res.ok) {
-    const entry = parseIdempotencyEntry(res.result);
-    if (entry) {
-      idempotencyMemory.set(idempotencyKey, entry);
-      return entry;
-    }
-  }
-  return null;
-}
-
-async function writeIdempotency(
-  idempotencyKey: string,
-  entry: CachedIdempotencyEntry
-): Promise<void> {
-  pruneIdempotency();
-  idempotencyMemory.set(idempotencyKey, entry);
-  await upstashCommand([
-    'SET',
-    idempotencyCacheKey(idempotencyKey),
-    JSON.stringify(entry),
-    'EX',
-    String(IDEMPOTENCY_TTL_SECONDS),
-  ]);
-}
-
-function formatBytesServer(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
-}
-
-function formatDateVienna(date: Date): string {
-  try {
-    return new Intl.DateTimeFormat('de-AT', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: 'Europe/Vienna',
-    }).format(date);
-  } catch {
-    return date.toISOString();
-  }
-}
-
-async function verifyUploadsInStorage(
-  payload: OnboardingPayload
-): Promise<'ok' | 'missing' | 'unavailable' | 'not_configured'> {
-  if (payload.uploads.length === 0) return 'ok';
-  const supabase = readSupabaseConfig();
-  if (!supabase) return 'not_configured';
-  const bucket = readOnboardingBucket();
-
-  const results = await Promise.all(
-    payload.uploads.map(async (upload): Promise<'ok' | 'missing' | 'unavailable'> => {
-      try {
-        const res = await safeServerFetch(
-          buildStorageObjectUrl(supabase.url, bucket, upload.storagePath),
-          {
-            method: 'HEAD',
-            headers: buildSupabaseServerHeaders(supabase.key),
-          }
-        );
-        if (res.ok) return 'ok';
-        if (res.status === 404 || res.status === 400) return 'missing';
-        return 'unavailable';
-      } catch {
-        return 'unavailable';
-      }
-    })
+function isValidEmail(email: string): boolean {
+  if (email.length < 5 || email.length > 160 || email.includes('..')) return false;
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(
+    email
   );
-  if (results.some((item) => item === 'unavailable')) return 'unavailable';
-  if (results.some((item) => item === 'missing')) return 'missing';
-  return 'ok';
 }
 
-function buildDbRow(
-  referenceId: string,
-  idempotencyKey: string,
-  fingerprint: string,
-  p: OnboardingPayload
-): Record<string, unknown> {
-  return {
-    reference_id: referenceId,
-    idempotency_key: idempotencyKey,
-    fingerprint,
-    full_name: p.fullName,
-    role: p.role,
-    company: p.company,
-    legal_form: p.legalForm,
-    email: p.email,
-    phone: p.phone,
-    country: p.country,
-    street: p.street,
-    postal_code: p.postalCode,
-    city: p.city,
-    tax_id: p.taxId,
-    tax_id_none: p.taxIdNone,
-    billing_email: p.billingEmail,
-    existing_website: p.existingWebsite,
-    desired_domain: p.desiredDomain,
-    domain_status: p.domainStatus,
-    launch_window: p.launchWindow,
-    services: p.services,
-    about: p.about,
-    opening_hours: p.openingHours,
-    style_notes: p.styleNotes,
-    channels: p.channels,
-    website_phone: p.websitePhone,
-    whatsapp: p.whatsapp,
-    inquiry_email: p.inquiryEmail,
-    social_links: p.socialLinks,
-    uploads: p.uploads,
-    no_photos: p.noPhotos,
-    rights_confirmed: p.rightsConfirmed,
-    privacy_accepted: p.privacyAccepted,
-    payload: p,
-  };
+function sanitizeOptionalHttpsUrl(value: unknown, maxLength = 450): string {
+  const raw = sanitizeLine(value, maxLength);
+  if (!raw) return '';
+  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    if (parsed.username || parsed.password) return '';
+    const httpsMirror = `https://${parsed.host}${parsed.pathname}`;
+    if (!isSafeOutboundHttpsUrl(httpsMirror)) return '';
+    return parsed.toString().slice(0, maxLength);
+  } catch {
+    return '';
+  }
 }
 
-type PersistResult =
-  | { kind: 'stored'; referenceId: string; storedInDb: boolean }
-  | { kind: 'duplicate'; referenceId: string }
-  | { kind: 'conflict' }
-  | { kind: 'failed' };
-
-async function findExistingByIdempotencyKey(
-  supabaseUrl: string,
-  supabaseKey: string,
-  idempotencyKey: string
-): Promise<{ referenceId: string; fingerprint: string } | null> {
-  const url =
-    `${supabaseUrl}/rest/v1/veltor_onboarding_submissions` +
-    `?idempotency_key=eq.${encodeURIComponent(idempotencyKey)}` +
-    `&select=reference_id,fingerprint&limit=1`;
-  const res = await safeServerFetch(url, {
-    method: 'GET',
-    headers: buildSupabaseServerHeaders(supabaseKey, { Accept: 'application/json' }),
-  });
-  if (!res.ok) return null;
-  const rows = (await res.json().catch(() => null)) as unknown;
-  if (!Array.isArray(rows) || rows.length === 0) return null;
-  const row = rows[0];
-  if (!isPlainObject(row)) return null;
-  if (typeof row.reference_id !== 'string' || typeof row.fingerprint !== 'string') return null;
-  return { referenceId: row.reference_id, fingerprint: row.fingerprint };
+function generateOnboardingRef(): string {
+  return `OB-${new Date().getFullYear()}-${randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
-async function persistSubmission(
-  payload: OnboardingPayload,
-  fingerprint: string,
-  idempotencyKey: string,
-  requestId: string
-): Promise<PersistResult> {
-  const supabase = readSupabaseConfig();
+function validateUploadedAssets(
+  rawAssets: unknown,
+  slug: string,
+  expectedBucket: string
+): { ok: true; assets: ValidatedAsset[] } | { ok: false; error: string } {
+  if (rawAssets === undefined || rawAssets === null) {
+    return { ok: true, assets: [] };
+  }
+  if (!Array.isArray(rawAssets)) {
+    return { ok: false, error: 'Invalid uploaded assets list.' };
+  }
+  if (rawAssets.length > MAX_ASSETS_PER_SUBMISSION) {
+    return { ok: false, error: `Maximum ${MAX_ASSETS_PER_SUBMISSION} files per submission.` };
+  }
 
-  if (supabase) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const referenceId = generateReferenceId();
-      try {
-        const res = await safeServerFetch(
-          `${supabase.url}/rest/v1/veltor_onboarding_submissions`,
-          {
-            method: 'POST',
-            headers: buildSupabaseServerHeaders(supabase.key, {
-              'Content-Type': 'application/json',
-              Prefer: 'return=minimal',
-            }),
-            body: JSON.stringify(buildDbRow(referenceId, idempotencyKey, fingerprint, payload)),
-          }
-        );
+  const assets: ValidatedAsset[] = [];
+  const seenPaths = new Set<string>();
 
-        if (res.ok) {
-          return { kind: 'stored', referenceId, storedInDb: true };
-        }
-
-        if (res.status === 409) {
-          const existing = await findExistingByIdempotencyKey(
-            supabase.url,
-            supabase.key,
-            idempotencyKey
-          ).catch(() => null);
-          if (existing) {
-            return existing.fingerprint === fingerprint
-              ? { kind: 'duplicate', referenceId: existing.referenceId }
-              : { kind: 'conflict' };
-          }
-          // Likely a rare reference_id collision — retry with a new reference.
-          continue;
-        }
-
-        console.error('[veltor-onboarding-db-error]', { requestId, status: res.status });
-        break;
-      } catch (err) {
-        const safeErr = sanitizeInternalError(err);
-        console.error('[veltor-onboarding-db-exception]', {
-          requestId,
-          errorClass: safeErr.errorClass,
-          summary: safeErr.summary,
-        });
-        break;
-      }
+  for (const item of rawAssets) {
+    if (!isPlainObject(item)) {
+      return { ok: false, error: 'Malformed uploaded asset entry.' };
     }
+    if (findUnexpectedOrForbiddenKeys(item, ALLOWED_ASSET_ITEM_KEYS).length > 0) {
+      return { ok: false, error: 'Unexpected fields in uploaded asset entry.' };
+    }
+    const category = sanitizeLine(item.category, 32);
+    const bucket = sanitizeLine(item.bucket, 64) || expectedBucket;
+    const objectPath = sanitizeLine(item.objectPath, 260);
+    const originalName = sanitizeLine(item.originalName, 160);
+    const mimeType = sanitizeLine(item.mimeType, 80).toLowerCase();
+    const sizeBytes = typeof item.sizeBytes === 'number' ? item.sizeBytes : 0;
+
+    if (!ALLOWED_ASSET_CATEGORIES.has(category)) {
+      return { ok: false, error: 'Invalid asset category.' };
+    }
+    if (bucket !== expectedBucket) {
+      return { ok: false, error: 'Invalid storage bucket reference.' };
+    }
+    if (
+      !objectPath.startsWith(`${slug}/${category}/`) ||
+      objectPath.includes('..') ||
+      !/^[a-z0-9][a-z0-9/_.-]{4,250}$/.test(objectPath)
+    ) {
+      return { ok: false, error: 'Invalid asset storage path.' };
+    }
+    if (
+      !ALLOWED_IMAGE_MIME_TYPES.has(mimeType) &&
+      !ALLOWED_DOC_MIME_TYPES.has(mimeType) &&
+      !ALLOWED_VIDEO_MIME_TYPES.has(mimeType)
+    ) {
+      return { ok: false, error: 'Unsupported asset MIME type.' };
+    }
+    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_VIDEO_BYTES) {
+      return { ok: false, error: 'Invalid asset size.' };
+    }
+    if (seenPaths.has(objectPath)) continue;
+    seenPaths.add(objectPath);
+
+    assets.push({
+      category,
+      bucket,
+      objectPath,
+      originalName: originalName || objectPath.split('/').pop() || 'file',
+      mimeType,
+      sizeBytes: Math.round(sizeBytes),
+    });
   }
 
-  // Durable fallback queue via Upstash Redis if Supabase is absent/unreachable.
-  if (readUpstashConfig()) {
-    const referenceId = generateReferenceId();
-    const queued = await upstashCommand([
-      'RPUSH',
-      'veltor_onboarding_queue',
-      JSON.stringify({
-        referenceId,
-        receivedAt: new Date().toISOString(),
-        payload,
-      }),
-    ]);
-    if (queued.ok) return { kind: 'stored', referenceId, storedInDb: false };
-  }
-
-  if (!isProductionRuntime()) {
-    // Local development preview without Supabase/Upstash: accept without persistence.
-    return { kind: 'stored', referenceId: generateReferenceId(), storedInDb: false };
-  }
-
-  return { kind: 'failed' };
+  return { ok: true, assets };
 }
 
-// ---------------------------------------------------------------------------
-// Notifications (all non-fatal after durable persistence)
-// ---------------------------------------------------------------------------
+const TELEGRAM_BOT_TOKEN_PATTERN = /^\d{6,15}:[A-Za-z0-9_-]{20,80}$/;
+const TELEGRAM_CHAT_ID_PATTERN = /^-?\d{5,20}$/;
 
-async function sendTelegramAlert(
-  referenceId: string,
-  fileCount: number,
-  storedInDb: boolean
-): Promise<void> {
+async function sendOnboardingTelegramAlert(meta: {
+  referenceId: string;
+  slug: string;
+  primaryMarket: string;
+  assetCount: number;
+  hasExternalMedia: boolean;
+  storedInDatabase: boolean;
+}): Promise<void> {
   const token = (process.env.TELEGRAM_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const chatId = (process.env.TELEGRAM_CHAT_ID || process.env.ALLOWED_USER_ID || '').trim();
   if (
@@ -386,15 +286,16 @@ async function sendTelegramAlert(
     return;
   }
 
-  // Privacy-by-design: zero PII in Telegram (only internal reference ID, timestamp & file count).
+  // Privacy-by-design: zero PII in Telegram (only Ref ID, slug, market, file count)
   const lines = [
-    '📥 NEUES VELTOR PROJEKT-ONBOARDING',
-    `Referenz: ${referenceId}`,
-    `Eingegangen: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
-    `Dateien: ${fileCount}`,
+    '📦 NEUES VELTOR KUNDEN-ONBOARDING EINGEGANGEN',
+    `Ref: ${meta.referenceId} | Slug: ${meta.slug} | Markt: ${meta.primaryMarket.toUpperCase()}`,
+    `Uploads: ${meta.assetCount} Datei(en) | Cloud-Link: ${meta.hasExternalMedia ? 'Ja' : 'Nein'}`,
+    '',
+    'Datenschutz: Vollständige Firmendaten, company-facts.json, Brief & Medien direkt in Supabase prüfen.',
   ];
-  if (!storedInDb) {
-    lines.push('Hinweis: Fallback-Speicherung aktiv — bitte Daten im Backend/Queue prüfen.');
+  if (!meta.storedInDatabase) {
+    lines.push('Warnung: Supabase-Speicherung nicht aktiv — bitte Fallback/Logs prüfen.');
   }
 
   try {
@@ -408,180 +309,55 @@ async function sendTelegramAlert(
       }),
     });
   } catch {
-    // Non-fatal: persistence already completed.
+    // Non-fatal
   }
 }
 
-function buildInternalEmailText(referenceId: string, p: OnboardingPayload): string {
-  const lines: string[] = [];
-  const pushOptional = (label: string, value: string) => {
-    if (value.trim()) lines.push(`${label}: ${value.trim()}`);
-  };
-
-  lines.push('Neues Projekt-Onboarding über /onboarding eingegangen.');
-  lines.push('');
-  lines.push(`Referenz: ${referenceId}`);
-  lines.push(`Eingegangen: ${new Date().toISOString()}`);
-
-  lines.push('', '— Kontakt —');
-  lines.push(`Name: ${p.fullName}`);
-  pushOptional('Rolle', p.role);
-  lines.push(`E-Mail: ${p.email}`);
-  pushOptional('Telefon', p.phone);
-  lines.push(`Firma: ${p.company}`);
-  pushOptional('Rechtsform', p.legalForm);
-
-  lines.push('', '— Adresse & UID —');
-  lines.push(`Land: ${p.country}`);
-  lines.push(`Straße: ${p.street}`);
-  lines.push(`PLZ / Ort: ${p.postalCode} ${p.city}`);
-  lines.push(`UID / Steuernummer: ${p.taxIdNone ? 'Keine vorhanden' : p.taxId}`);
-  pushOptional('Rechnungs-E-Mail', p.billingEmail);
-
-  lines.push('', '— Projekt & Domain —');
-  pushOptional('Bestehende Website', p.existingWebsite);
-  pushOptional('Wunsch-Domain', p.desiredDomain);
-  pushOptional('Domainsituation', p.domainStatus);
-  pushOptional('Gewünschter Start', p.launchWindow);
-
-  lines.push('', '— Inhalte —');
-  if (p.services) lines.push('Leistungen:', p.services, '');
-  if (p.about) lines.push('Über das Unternehmen:', p.about, '');
-  if (p.openingHours) lines.push('Öffnungszeiten / Erreichbarkeit:', p.openingHours, '');
-  if (p.styleNotes) lines.push('Gestaltung und Stimmung:', p.styleNotes, '');
-  if (!p.services && !p.about && !p.openingHours && !p.styleNotes) {
-    lines.push('Keine Inhalte angegeben (Texte im Kickoff mit Kunde erarbeiten).');
-  }
-
-  lines.push('', '— Kontaktwege —');
-  lines.push(`Auf der Website: ${p.channels.length > 0 ? p.channels.join(', ') : 'Keine Auswahl'}`);
-  pushOptional('Telefon auf der Website', p.websitePhone);
-  pushOptional('WhatsApp-Nummer', p.whatsapp);
-  pushOptional('E-Mail für Formularanfragen', p.inquiryEmail);
-  pushOptional('Weitere Links', p.socialLinks);
-
-  lines.push('', '— Medien —');
-  if (p.uploads.length > 0) {
-    lines.push(
-      `${p.uploads.length} Datei(en) in Supabase Storage (Bucket: ${readOnboardingBucket()}):`
-    );
-    for (const upload of p.uploads) {
-      lines.push(
-        `- ${upload.kind === 'logo' ? 'Logo' : 'Foto'}: ${upload.name} ` +
-          `(${formatBytesServer(upload.size)}, ${upload.type}) → ${upload.storagePath}`
-      );
-    }
-  } else if (p.noPhotos) {
-    lines.push('Keine Dateien hochgeladen — Kunde wünscht passende Bilder von VELTOR.');
-  } else {
-    lines.push('Keine Dateien hochgeladen.');
-  }
-
-  lines.push('', '— Bestätigungen —');
-  lines.push(`Rechte an Bildern/Texten bestätigt: ${p.rightsConfirmed ? 'Ja' : 'Nein'}`);
-  lines.push(`Datenschutzhinweise akzeptiert: ${p.privacyAccepted ? 'Ja' : 'Nein'}`);
-
-  return lines.join('\n').slice(0, 20_000);
-}
-
-function buildClientConfirmationText(referenceId: string, p: OnboardingPayload): string {
-  const firstName = p.fullName.split(/\s+/)[0] || p.fullName;
-  return [
-    `Hallo ${firstName},`,
-    '',
-    'vielen Dank für Ihre Angaben zu Ihrem Website-Projekt. Wir haben Ihr Onboarding erhalten.',
-    '',
-    `Ihre Referenznummer: ${referenceId}`,
-    `Unternehmen: ${p.company}`,
-    `Eingegangen: ${formatDateVienna(new Date())}`,
-    '',
-    'So geht es weiter:',
-    '1. Wir prüfen Ihre Angaben und die hochgeladenen Dateien.',
-    '2. Bei Rückfragen melden wir uns per E-Mail oder Telefon.',
-    '3. Danach senden wir Ihnen das weitere Vorgehen und schlagen einen Termin für den Kickoff vor.',
-    '',
-    'Sie müssen nichts weiter tun. Falls Sie Fragen haben, antworten Sie einfach auf diese E-Mail',
-    'oder schreiben Sie an info@veltorweb.com.',
-    '',
-    'Viele Grüße',
-    'Ante Katic',
-    'VELTOR',
-    'https://www.veltorcore.com',
-  ].join('\n');
-}
-
-async function sendResendEmail(email: {
-  from: string;
-  to: string[];
-  replyTo: string;
-  subject: string;
-  text: string;
-}): Promise<boolean> {
+async function sendOptionalResendNotification(meta: {
+  referenceId: string;
+  slug: string;
+  primaryMarket: string;
+  companyName: string;
+  assetCount: number;
+  hasExternalMedia: boolean;
+}): Promise<void> {
   const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (!resendKey) return false;
+  const fromEmail = sanitizeHeaderValue(
+    process.env.LEAD_FROM_EMAIL || 'VELTOR Onboarding <audit@veltorweb.com>'
+  );
+  const toEmail = sanitizeHeaderValue(process.env.LEAD_TO_EMAIL || 'info@veltorweb.com');
+  if (!resendKey || !fromEmail || !toEmail) return;
+
   try {
-    const res = await safeServerFetch('https://api.resend.com/emails', {
+    await safeServerFetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${resendKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: email.from,
-        to: email.to,
-        reply_to: email.replyTo,
-        subject: email.subject,
-        text: email.text,
+        from: fromEmail,
+        to: [toEmail],
+        subject: sanitizeHeaderValue(
+          `[VELTOR Onboarding] ${meta.referenceId} (${meta.slug} / ${meta.primaryMarket.toUpperCase()})`
+        ),
+        text: [
+          'Neues Kunden-Onboarding eingegangen.',
+          `Referenz: ${meta.referenceId}`,
+          `Slug: ${meta.slug}`,
+          `Markt: ${meta.primaryMarket.toUpperCase()}`,
+          `Unternehmen: ${meta.companyName}`,
+          `Hochgeladene Dateien: ${meta.assetCount}`,
+          `Externer Cloud-Link angegeben: ${meta.hasExternalMedia ? 'Ja' : 'Nein'}`,
+          '',
+          'Alle strukturierten Daten (inkl. company_facts JSON für legal-precheck, website_brief und Storage-Pfade) liegen in Supabase -> public.veltor_client_onboarding.',
+        ].join('\n'),
       }),
     });
-    return res.ok;
   } catch {
-    return false;
+    // Non-fatal
   }
 }
-
-async function sendInternalNotificationEmail(
-  referenceId: string,
-  payload: OnboardingPayload
-): Promise<boolean> {
-  const fromEmail = sanitizeHeaderValue(
-    process.env.LEAD_FROM_EMAIL || 'VELTOR Onboarding <audit@veltorweb.com>'
-  );
-  const toEmail = sanitizeHeaderValue(process.env.LEAD_TO_EMAIL || 'info@veltorweb.com');
-  if (!fromEmail || !toEmail) return false;
-  return sendResendEmail({
-    from: fromEmail,
-    to: [toEmail],
-    replyTo: payload.email,
-    subject: sanitizeHeaderValue(
-      `[VELTOR Onboarding] ${referenceId} – ${payload.company}`,
-      200
-    ),
-    text: buildInternalEmailText(referenceId, payload),
-  });
-}
-
-async function sendClientConfirmationEmail(
-  referenceId: string,
-  payload: OnboardingPayload
-): Promise<boolean> {
-  const fromEmail = sanitizeHeaderValue(
-    process.env.LEAD_FROM_EMAIL || 'VELTOR Onboarding <audit@veltorweb.com>'
-  );
-  const replyTo = sanitizeHeaderValue(process.env.LEAD_REPLY_TO_EMAIL || 'info@veltorweb.com');
-  if (!fromEmail || !replyTo) return false;
-  return sendResendEmail({
-    from: fromEmail,
-    to: [payload.email],
-    replyTo,
-    subject: sanitizeHeaderValue(`Ihre Angaben sind bei VELTOR – ${referenceId}`, 200),
-    text: buildClientConfirmationText(referenceId, payload),
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Handler
-// ---------------------------------------------------------------------------
 
 export async function handleOnboardingSubmit(
   input: OnboardingSubmitInput
@@ -598,7 +374,11 @@ export async function handleOnboardingSubmit(
   }
 
   if (!isTrustedSameOrigin(input.headers)) {
-    return { status: 403, corsOrigin: null, payload: { ok: false, error: 'Forbidden origin.' } };
+    return {
+      status: 403,
+      corsOrigin: null,
+      payload: { ok: false, error: 'Forbidden origin.' },
+    };
   }
 
   const clientIp = extractTrustedClientIp(input.headers, input.remoteAddress);
@@ -613,10 +393,7 @@ export async function handleOnboardingSubmit(
       status: 429,
       corsOrigin,
       retryAfterSeconds: rate.retryAfterSeconds,
-      payload: {
-        ok: false,
-        error: 'Zu viele Sendeversuche. Bitte warten Sie einen Moment.',
-      },
+      payload: { ok: false, error: 'Too many requests. Please try again shortly.' },
     };
   }
 
@@ -628,7 +405,7 @@ export async function handleOnboardingSubmit(
     };
   }
 
-  const badKeys = findUnexpectedOrForbiddenKeys(input.body, ALLOWED_ONBOARDING_BODY_KEYS);
+  const badKeys = findUnexpectedOrForbiddenKeys(input.body, ALLOWED_BODY_KEYS);
   if (badKeys.length > 0) {
     return {
       status: 400,
@@ -637,169 +414,357 @@ export async function handleOnboardingSubmit(
     };
   }
 
-  // Silent honeypot: bots that fill `website_url` get a fake success, nothing is stored.
-  if (typeof input.body.website_url === 'string' && input.body.website_url.trim().length > 0) {
+  // Silent honeypot
+  if (typeof input.body.website_hp === 'string' && input.body.website_hp.trim().length > 0) {
     return {
       status: 200,
       corsOrigin,
-      payload: { ok: true, referenceId: generateReferenceId(), confirmationEmailSent: false },
+      payload: { ok: true, referenceId: generateOnboardingRef() },
     };
   }
 
-  const rawIdempotencyKey = getHeader(input.headers, 'idempotency-key').trim();
-  if (!IDEMPOTENCY_KEY_PATTERN.test(rawIdempotencyKey)) {
+  const slug = normalizeOnboardingSlug(input.body.slug);
+  const tokenCheck = verifyOnboardingToken(slug, input.body.token);
+  if (!tokenCheck.valid) {
+    return {
+      status: 403,
+      corsOrigin,
+      payload: { ok: false, error: 'Invalid or expired onboarding invite link.' },
+    };
+  }
+
+  const langRaw = sanitizeLine(input.body.lang, 8).toLowerCase();
+  const lang: 'de' | 'en' = ALLOWED_LANGS.has(langRaw) ? (langRaw as 'de' | 'en') : 'de';
+
+  const marketRaw = sanitizeLine(input.body.primaryMarket, 8).toLowerCase();
+  if (!ALLOWED_MARKETS.has(marketRaw)) {
+    return { status: 400, corsOrigin, payload: { ok: false, error: 'Please select a valid market.' } };
+  }
+  const primaryMarket = marketRaw as 'at' | 'de' | 'ch' | 'uk' | 'ie' | 'us';
+
+  const targetMarkets = Array.isArray(input.body.targetMarkets)
+    ? Array.from(
+        new Set(
+          input.body.targetMarkets
+            .map((m) => sanitizeLine(m, 8).toLowerCase())
+            .filter((m) => ALLOWED_MARKETS.has(m))
+        )
+      )
+    : [primaryMarket];
+
+  const websiteLanguages = sanitizeLine(input.body.websiteLanguages, 100);
+  const b2cRaw = sanitizeLine(input.body.b2cOrB2b, 16).toLowerCase();
+  const b2cOrB2b = ALLOWED_B2C.has(b2cRaw) ? b2cRaw : 'b2b';
+
+  const companyName = sanitizeLine(input.body.companyName, 160);
+  const tradeName = sanitizeLine(input.body.tradeName, 140);
+  const legalForm = sanitizeLine(input.body.legalForm, 80);
+  const ownerOrRepresentative = sanitizeLine(input.body.ownerOrRepresentative, 160);
+  const street = sanitizeLine(input.body.street, 160);
+  const postalCode = sanitizeLine(input.body.postalCode, 30);
+  const city = sanitizeLine(input.body.city, 100);
+  const country = sanitizeLine(input.body.country, 80);
+  const email = sanitizeLine(input.body.email, 160).toLowerCase();
+  const rawBillingEmail = sanitizeLine(input.body.billingEmail, 160).toLowerCase();
+  const billingEmail = rawBillingEmail && isValidEmail(rawBillingEmail) ? rawBillingEmail : '';
+  const phone = sanitizeLine(input.body.phone, 50);
+  const whatsapp = sanitizeLine(input.body.whatsapp, 50);
+  const websiteUrl = sanitizeOptionalHttpsUrl(input.body.websiteUrl, 200);
+  const uidOrVat = sanitizeLine(input.body.uidOrVat, 80);
+  const economicId = sanitizeLine(input.body.economicId, 80);
+  const registerType = sanitizeLine(input.body.registerType, 80);
+  const registerNumber = sanitizeLine(input.body.registerNumber, 80);
+  const registerCourtOrPlace = sanitizeLine(input.body.registerCourtOrPlace, 120);
+  const chamberOrAuthority = sanitizeLine(input.body.chamberOrAuthority, 200);
+  const businessPurpose = sanitizeLine(input.body.businessPurpose, 240);
+  const professionTitleAndLaw = sanitizeLine(input.body.professionTitleAndLaw, 240);
+  const liabilityInsurance = sanitizeLine(input.body.liabilityInsurance, 240);
+  const dpoRaw = sanitizeLine(input.body.dpoAppointed, 16).toLowerCase();
+  const dpoAppointed = ALLOWED_DPO.has(dpoRaw) ? dpoRaw : 'no';
+  const dpoContact = sanitizeLine(input.body.dpoContact, 180);
+  const euOrUkRepresentative = sanitizeLine(input.body.euOrUkRepresentative, 200);
+  const hostingProvider = sanitizeLine(input.body.hostingProvider, 140);
+  const existingTools = sanitizeMultiline(input.body.existingTools, 800);
+  const outreachRaw = sanitizeLine(input.body.outreachPlanned, 16).toLowerCase();
+  const outreachPlanned = ALLOWED_YES_NO.has(outreachRaw) ? outreachRaw : 'no';
+  const specialDataCategories = sanitizeLine(input.body.specialDataCategories, 200);
+
+  if (companyName.length < 2) {
+    return { status: 400, corsOrigin, payload: { ok: false, error: 'Company name is required.' } };
+  }
+  if (!isValidEmail(email)) {
+    return { status: 400, corsOrigin, payload: { ok: false, error: 'A valid contact email is required.' } };
+  }
+  if (street.length < 2 || postalCode.length < 2 || city.length < 2) {
+    return {
+      status: 400,
+      corsOrigin,
+      payload: { ok: false, error: 'Full business address (street, postal code, city) is required.' },
+    };
+  }
+
+  const industry = sanitizeLine(input.body.industry, 160);
+  const serviceRegion = sanitizeLine(input.body.serviceRegion, 180);
+  const foundedYear = sanitizeLine(input.body.foundedYear, 40);
+  const verifiedProjectCount = sanitizeLine(input.body.verifiedProjectCount, 120);
+  const mainOffer = sanitizeMultiline(input.body.mainOffer, 1_800);
+  const targetAudience = sanitizeMultiline(input.body.targetAudience, 1_200);
+  const coreServices = sanitizeMultiline(input.body.coreServices, 2_400);
+  const uspDifferentiator = sanitizeMultiline(input.body.uspDifferentiator, 1_800);
+  const responseSla = sanitizeLine(input.body.responseSla, 140);
+  const pricingOrGuarantee = sanitizeMultiline(input.body.pricingOrGuarantee, 1_200);
+  const openingHours = sanitizeMultiline(input.body.openingHours, 500);
+  const emergencyPhone = sanitizeLine(input.body.emergencyPhone, 50);
+  const bookingUrl = sanitizeOptionalHttpsUrl(input.body.bookingUrl, 260);
+  const socialLinks = sanitizeMultiline(input.body.socialLinks, 800);
+  const brandColorsOrStyle = sanitizeMultiline(input.body.brandColorsOrStyle, 800);
+  const existingReviewsSource = sanitizeMultiline(input.body.existingReviewsSource, 800);
+  const certificationsAndBadges = sanitizeMultiline(input.body.certificationsAndBadges, 800);
+  const frequentObjectionsFaq = sanitizeMultiline(input.body.frequentObjectionsFaq, 2_400);
+  const teamMembersText = sanitizeMultiline(input.body.teamMembersText, 3_000);
+  const caseStudiesText = sanitizeMultiline(input.body.caseStudiesText, 3_000);
+  const testimonialsText = sanitizeMultiline(input.body.testimonialsText, 2_500);
+  const extraNotes = sanitizeMultiline(input.body.extraNotes, 2_500);
+
+  const rawExternalMedia = sanitizeLine(input.body.externalMediaUrl, 450);
+  const externalMediaUrl = rawExternalMedia ? sanitizeOptionalHttpsUrl(rawExternalMedia, 450) : '';
+  if (rawExternalMedia && !externalMediaUrl) {
+    return {
+      status: 400,
+      corsOrigin,
+      payload: { ok: false, error: 'External media link must be a valid public HTTPS URL.' },
+    };
+  }
+
+  const bucket = readOnboardingBucket();
+  const assetValidation = validateUploadedAssets(input.body.uploadedAssets, slug, bucket);
+  if (!assetValidation.ok) {
+    return { status: 400, corsOrigin, payload: { ok: false, error: assetValidation.error } };
+  }
+
+  const noMediaYet = input.body.noMediaYet === true;
+  const mediaRightsConfirmed = input.body.mediaRightsConfirmed === true;
+  if ((assetValidation.assets.length > 0 || externalMediaUrl.length > 0) && !mediaRightsConfirmed) {
     return {
       status: 400,
       corsOrigin,
       payload: {
         ok: false,
-        error: 'Ungültige oder fehlende Anfrage-Kennung. Bitte laden Sie die Seite neu.',
-      },
-    };
-  }
-  const idempotencyKey = rawIdempotencyKey;
-
-  const validation = validateOnboardingPayload(input.body);
-  if (!validation.ok) {
-    return {
-      status: 422,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error: 'Bitte prüfen Sie die markierten Angaben.',
-        fieldErrors: validation.fieldErrors,
-      },
-    };
-  }
-  const payload = validation.payload;
-  const fingerprint = sha256Hex(JSON.stringify(payload));
-
-  const cached = await readIdempotency(idempotencyKey);
-  if (cached) {
-    if (cached.fingerprint === fingerprint) {
-      return {
-        status: 200,
-        corsOrigin,
-        payload: {
-          ok: true,
-          referenceId: cached.referenceId,
-          confirmationEmailSent: cached.confirmationEmailSent,
-          duplicate: true,
-        },
-      };
-    }
-    return {
-      status: 409,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error: 'Diese Anfrage wurde bereits mit anderen Angaben gesendet. Bitte laden Sie die Seite neu.',
+        error: 'Please confirm media usage rights and written consent for uploaded/linked photos & videos.',
       },
     };
   }
 
-  // Ensure referenced uploads actually exist in private storage (unless local dev preview).
-  const uploadCheck = await verifyUploadsInStorage(payload);
-  if (uploadCheck === 'missing') {
-    return {
-      status: 422,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error: 'Bitte laden Sie die markierten Dateien erneut hoch.',
-        fieldErrors: {
-          uploads:
-            'Mindestens eine hochgeladene Datei wurde nicht gefunden. Bitte laden Sie die Dateien erneut hoch.',
-        },
-      },
-    };
-  }
-  if (uploadCheck === 'unavailable') {
-    return {
-      status: 503,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error: 'Der Dienst ist vorübergehend nicht erreichbar. Bitte versuchen Sie es erneut.',
-        requestId,
-      },
-    };
-  }
-  if (uploadCheck === 'not_configured' && isProductionRuntime()) {
-    return {
-      status: 503,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error:
-          'Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@veltorweb.com.',
-        requestId,
-      },
-    };
-  }
+  const rawIdemKey = getHeader(input.headers, 'x-idempotency-key').trim();
+  const idempotencyKey = /^[A-Za-z0-9_-]{16,100}$/.test(rawIdemKey) ? rawIdemKey : null;
 
-  const persisted = await persistSubmission(payload, fingerprint, idempotencyKey, requestId);
-  if (persisted.kind === 'duplicate') {
-    return {
-      status: 200,
-      corsOrigin,
-      payload: {
-        ok: true,
-        referenceId: persisted.referenceId,
-        confirmationEmailSent: false,
-        duplicate: true,
-      },
-    };
-  }
-  if (persisted.kind === 'conflict') {
-    return {
-      status: 409,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error: 'Diese Anfrage wurde bereits mit anderen Angaben gesendet. Bitte laden Sie die Seite neu.',
-      },
-    };
-  }
-  if (persisted.kind === 'failed') {
-    return {
-      status: 503,
-      corsOrigin,
-      payload: {
-        ok: false,
-        error:
-          'Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@veltorweb.com.',
-        requestId,
-      },
-    };
-  }
-
-  const referenceId = persisted.referenceId;
-  const [, , clientEmailResult] = await Promise.allSettled([
-    sendTelegramAlert(referenceId, payload.uploads.length, persisted.storedInDb),
-    sendInternalNotificationEmail(referenceId, payload),
-    sendClientConfirmationEmail(referenceId, payload),
-  ]);
-  const confirmationEmailSent =
-    clientEmailResult.status === 'fulfilled' && clientEmailResult.value === true;
-
-  await writeIdempotency(idempotencyKey, {
-    fingerprint,
-    referenceId,
-    confirmationEmailSent,
-    createdAt: Date.now(),
+  const companyFacts = buildLegalPrecheckCompanyFacts({
+    primaryMarket,
+    targetMarkets,
+    lang,
+    websiteLanguages,
+    b2cOrB2b,
+    companyName,
+    tradeName,
+    legalForm,
+    ownerOrRepresentative,
+    street,
+    postalCode,
+    city,
+    country,
+    email,
+    billingEmail,
+    phone,
+    whatsapp,
+    websiteUrl,
+    uidOrVat,
+    economicId,
+    registerType,
+    registerNumber,
+    registerCourtOrPlace,
+    chamberOrAuthority,
+    businessPurpose,
+    professionTitleAndLaw,
+    liabilityInsurance,
+    dpoAppointed,
+    dpoContact,
+    euOrUkRepresentative,
+    hostingProvider,
+    existingTools,
+    outreachPlanned,
+    specialDataCategories,
   });
+
+  const websiteBrief = {
+    industry,
+    b2cOrB2b,
+    serviceRegion,
+    foundedYear,
+    verifiedProjectCount,
+    mainOffer,
+    targetAudience,
+    coreServices,
+    uspDifferentiator,
+    responseSla,
+    pricingOrGuarantee,
+    openingHours,
+    emergencyPhone,
+    bookingUrl,
+    socialLinks,
+    brandColorsOrStyle,
+    existingReviewsSource,
+    certificationsAndBadges,
+    frequentObjectionsFaq,
+    teamMembersText,
+    caseStudiesText,
+    testimonialsText,
+    extraNotes,
+    noMediaYet,
+  };
+
+  const referenceId = generateOnboardingRef();
+  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const supabaseKey = readSupabaseServerKey();
+
+  let storedInDatabase = false;
+
+  if (isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey) {
+    try {
+      const dbRes = await safeServerFetch(`${supabaseUrl}/rest/v1/veltor_client_onboarding`, {
+        method: 'POST',
+        headers: buildSupabaseServerHeaders(supabaseKey, {
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
+        }),
+        body: JSON.stringify({
+          reference_id: referenceId,
+          idempotency_key: idempotencyKey,
+          client_slug: slug,
+          lang,
+          primary_market: primaryMarket,
+          company_name: companyName,
+          contact_email: email,
+          uid_or_vat: uidOrVat,
+          company_facts: companyFacts,
+          website_brief: websiteBrief,
+          uploaded_assets: assetValidation.assets,
+          external_media_url: externalMediaUrl,
+          media_rights_confirmed: mediaRightsConfirmed,
+        }),
+      });
+
+      if (dbRes.ok) {
+        storedInDatabase = true;
+      } else if (dbRes.status === 409 && idempotencyKey) {
+        return {
+          status: 200,
+          corsOrigin,
+          payload: {
+            ok: true,
+            referenceId,
+            duplicate: true,
+            companyFacts,
+            websiteBrief,
+          },
+        };
+      } else {
+        console.error('[veltor-onboarding-db-error]', {
+          requestId,
+          status: dbRes.status,
+        });
+      }
+    } catch (err) {
+      const safeErr = sanitizeInternalError(err);
+      console.error('[veltor-onboarding-db-exception]', {
+        requestId,
+        errorClass: safeErr.errorClass,
+        summary: safeErr.summary,
+      });
+    }
+  }
+
+  if (!storedInDatabase) {
+    const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+    const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+    if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
+      try {
+        const qRes = await safeServerFetch(upstashUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${upstashToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify([
+            'RPUSH',
+            'veltor_onboarding_queue',
+            JSON.stringify({
+              referenceId,
+              slug,
+              primaryMarket,
+              companyName,
+              email,
+              companyFacts,
+              websiteBrief,
+              uploadedAssets: assetValidation.assets,
+              externalMediaUrl,
+              mediaRightsConfirmed,
+              receivedAt: new Date().toISOString(),
+            }),
+          ]),
+        });
+        if (qRes.ok) {
+          storedInDatabase = true;
+        }
+      } catch {
+        // Handled below
+      }
+    }
+  }
+
+  if (!storedInDatabase && isProductionRuntime()) {
+    return {
+      status: 503,
+      corsOrigin,
+      payload: {
+        ok: false,
+        error:
+          'We could not save your onboarding data automatically. Please try again or email info@veltorweb.com.',
+        requestId,
+      },
+    };
+  }
+
+  await Promise.allSettled([
+    sendOnboardingTelegramAlert({
+      referenceId,
+      slug,
+      primaryMarket,
+      assetCount: assetValidation.assets.length,
+      hasExternalMedia: externalMediaUrl.length > 0,
+      storedInDatabase,
+    }),
+    sendOptionalResendNotification({
+      referenceId,
+      slug,
+      primaryMarket,
+      companyName,
+      assetCount: assetValidation.assets.length,
+      hasExternalMedia: externalMediaUrl.length > 0,
+    }),
+  ]);
 
   return {
     status: 201,
     corsOrigin,
-    payload: { ok: true, referenceId, confirmationEmailSent },
+    payload: {
+      ok: true,
+      referenceId,
+      assetCount: assetValidation.assets.length,
+      companyFacts,
+      websiteBrief,
+    },
   };
 }
-
-// ---------------------------------------------------------------------------
-// Vercel Node.js handler
-// ---------------------------------------------------------------------------
 
 interface VercelReq {
   method?: string;
@@ -813,27 +778,7 @@ interface VercelRes {
   status: (code: number) => { json: (data: unknown) => void };
 }
 
-function parseVercelBody(req: VercelReq): Record<string, unknown> | null {
-  const raw = req.body;
-  if (Buffer.isBuffer(raw)) {
-    if (raw.length > MAX_BODY_BYTES) return null;
-    const parsed: unknown = JSON.parse(raw.toString('utf8') || '{}');
-    return isPlainObject(parsed) ? parsed : null;
-  }
-  if (typeof raw === 'string') {
-    if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return null;
-    const parsed: unknown = JSON.parse(raw || '{}');
-    return isPlainObject(parsed) ? parsed : null;
-  }
-  if (isPlainObject(raw)) {
-    if (Buffer.byteLength(JSON.stringify(raw), 'utf8') > MAX_BODY_BYTES) return null;
-    return raw;
-  }
-  return null;
-}
-
 export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.setHeader('Vary', 'Origin');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -843,49 +788,46 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     return;
   }
 
-  let parsedBody: Record<string, unknown> | null;
-  try {
-    parsedBody = parseVercelBody(req);
-  } catch {
-    res.status(400).json({ ok: false, error: 'Malformed JSON body.' });
-    return;
-  }
-  if (!parsedBody) {
-    const raw = req.body;
-    const tooLarge =
-      (Buffer.isBuffer(raw) && raw.length > MAX_BODY_BYTES) ||
-      (typeof raw === 'string' && Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) ||
-      (isPlainObject(raw) && Buffer.byteLength(JSON.stringify(raw), 'utf8') > MAX_BODY_BYTES);
-    res
-      .status(tooLarge ? 413 : 400)
-      .json({ ok: false, error: tooLarge ? 'Payload too large.' : 'Invalid JSON payload.' });
-    return;
+  let parsedBody: unknown;
+  if (typeof req.body === 'string') {
+    if (Buffer.byteLength(req.body, 'utf8') > MAX_BODY_BYTES) {
+      res.status(413).json({ ok: false, error: 'Payload too large.' });
+      return;
+    }
+    try {
+      const parsed: unknown = JSON.parse(req.body || '{}');
+      if (!isPlainObject(parsed)) {
+        res.status(400).json({ ok: false, error: 'Invalid JSON payload.' });
+        return;
+      }
+      parsedBody = parsed;
+    } catch {
+      res.status(400).json({ ok: false, error: 'Malformed JSON body.' });
+      return;
+    }
+  } else {
+    if (!isPlainObject(req.body)) {
+      res.status(400).json({ ok: false, error: 'Invalid JSON payload.' });
+      return;
+    }
+    if (Buffer.byteLength(JSON.stringify(req.body), 'utf8') > MAX_BODY_BYTES) {
+      res.status(413).json({ ok: false, error: 'Payload too large.' });
+      return;
+    }
+    parsedBody = req.body;
   }
 
-  try {
-    const result = await handleOnboardingSubmit({
-      headers: req.headers,
-      body: parsedBody,
-      remoteAddress: req.socket?.remoteAddress,
-    });
-    if (result.corsOrigin) {
-      res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
-      res.setHeader('Access-Control-Allow-Credentials', 'true');
-    }
-    if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
-      res.setHeader('Retry-After', String(result.retryAfterSeconds));
-    }
-    res.status(result.status).json(result.payload);
-  } catch (err) {
-    const safeErr = sanitizeInternalError(err);
-    console.error('[veltor-onboarding-submit-handler-error]', {
-      errorClass: safeErr.errorClass,
-      summary: safeErr.summary,
-    });
-    res.status(500).json({
-      ok: false,
-      error:
-        'Das Onboarding konnte nicht verarbeitet werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@veltorweb.com.',
-    });
+  const result = await handleOnboardingSubmit({
+    headers: req.headers,
+    body: parsedBody,
+    remoteAddress: req.socket?.remoteAddress,
+  });
+  if (result.corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
   }
+  if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+    res.setHeader('Retry-After', String(result.retryAfterSeconds));
+  }
+  res.status(result.status).json(result.payload);
 }

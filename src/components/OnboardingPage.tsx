@@ -1,783 +1,2428 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Building2,
   Check,
   CheckCircle2,
-  Loader2,
+  Download,
+  ExternalLink,
+  FileImage,
+  FileText,
+  Film,
+  Link2,
+  Lock,
   Mail,
-  Send,
+  Shield,
   ShieldCheck,
+  Trash2,
+  Upload,
+  Users,
 } from 'lucide-react';
-import SkipLink from './SkipLink';
+import { ONBOARDING_CLIENTS, type OnboardingClientPreset } from '../data/onboardingClients';
 import { OPERATOR } from '../i18n/shared';
-import {
-  FIELD_IDS,
-  ONBOARDING_STEPS,
-  ONBOARDING_STEP_COUNT,
-  createEmptyForm,
-  prefersReducedMotion,
-  validateAllOnboarding,
-  validateOnboardingStep,
-  type FieldErrors,
-  type OnboardingForm,
-  type OnboardingSuccessResult,
-  type UploadedFile,
-} from '../onboarding/types';
-import {
-  OnboardingSubmitError,
-  clearDraft,
-  clearLastResult,
-  generateIdempotencyKey,
-  readDraft,
-  readLastResult,
-  saveDraft,
-  saveLastResult,
-  submitOnboarding,
-} from '../onboarding/api';
-import { useOnboardingUploads } from '../onboarding/useUploads';
-import { OnboardingTopBar } from '../onboarding/Chrome';
-import {
-  AddressStep,
-  ChannelsStep,
-  ContactStep,
-  ContentStep,
-  ProjectStep,
-} from '../onboarding/Steps';
-import { UploadsStep } from '../onboarding/UploadsStep';
-import { SummaryStep } from '../onboarding/SummaryStep';
-import SuccessView from '../onboarding/SuccessView';
+import SkipLink from './SkipLink';
 
-const STEP_FIELD_ORDER: Record<number, readonly string[]> = {
-  1: ['fullName', 'role', 'email', 'phone', 'company', 'legalForm'],
-  2: ['country', 'street', 'postalCode', 'city', 'taxId', 'billingEmail'],
-  3: ['existingWebsite', 'desiredDomain'],
-  5: ['websitePhone', 'whatsapp', 'inquiryEmail'],
-  6: ['uploads'],
-  7: ['rightsConfirmed', 'privacyAccepted'],
-};
-
-const FIELD_TO_STEP: Record<string, number> = {
-  fullName: 1,
-  role: 1,
-  email: 1,
-  phone: 1,
-  company: 1,
-  legalForm: 1,
-  country: 2,
-  street: 2,
-  postalCode: 2,
-  city: 2,
-  taxId: 2,
-  taxIdNone: 2,
-  billingEmail: 2,
-  existingWebsite: 3,
-  desiredDomain: 3,
-  domainStatus: 3,
-  launchWindow: 3,
-  services: 4,
-  about: 4,
-  openingHours: 4,
-  styleNotes: 4,
-  channels: 5,
-  websitePhone: 5,
-  whatsapp: 5,
-  inquiryEmail: 5,
-  socialLinks: 5,
-  uploads: 6,
-  noPhotos: 6,
-  rightsConfirmed: 7,
-  privacyAccepted: 7,
-};
-
-const UPLOAD_BUSY_MESSAGE =
-  'Bitte warten Sie, bis alle Datei-Uploads abgeschlossen sind. Das dauert meist nur wenige Sekunden.';
-
-function scrollPageToTop() {
-  if (typeof window === 'undefined') return;
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+interface OnboardingPageProps {
+  slug: string;
 }
 
-function revokePreviews(uploads: UploadedFile[]) {
-  for (const upload of uploads) {
-    if (upload.previewUrl) URL.revokeObjectURL(upload.previewUrl);
+type Lang = 'de' | 'en';
+type Market = 'at' | 'de' | 'ch' | 'uk' | 'ie' | 'us';
+type AssetCategory = 'logo' | 'team' | 'before_after' | 'location' | 'video';
+
+interface UploadedAssetItem {
+  category: AssetCategory;
+  bucket: string;
+  objectPath: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+interface UploadingItem {
+  localId: string;
+  category: AssetCategory;
+  fileName: string;
+  progress: number;
+  error?: string;
+}
+
+interface OnboardingFormState {
+  primaryMarket: Market;
+  targetMarkets: Market[];
+  websiteLanguages: string;
+  b2cOrB2b: 'b2b' | 'b2c' | 'mixed';
+  companyName: string;
+  tradeName: string;
+  legalForm: string;
+  ownerOrRepresentative: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  email: string;
+  billingEmail: string;
+  phone: string;
+  whatsapp: string;
+  websiteUrl: string;
+  uidOrVat: string;
+  economicId: string;
+  registerType: string;
+  registerNumber: string;
+  registerCourtOrPlace: string;
+  chamberOrAuthority: string;
+  businessPurpose: string;
+  professionTitleAndLaw: string;
+  liabilityInsurance: string;
+  dpoAppointed: 'no' | 'yes' | 'unknown';
+  dpoContact: string;
+  euOrUkRepresentative: string;
+  hostingProvider: string;
+  existingTools: string;
+  outreachPlanned: 'no' | 'yes' | 'unknown';
+  specialDataCategories: string;
+  industry: string;
+  serviceRegion: string;
+  foundedYear: string;
+  verifiedProjectCount: string;
+  mainOffer: string;
+  targetAudience: string;
+  coreServices: string;
+  uspDifferentiator: string;
+  responseSla: string;
+  pricingOrGuarantee: string;
+  openingHours: string;
+  emergencyPhone: string;
+  bookingUrl: string;
+  socialLinks: string;
+  brandColorsOrStyle: string;
+  existingReviewsSource: string;
+  certificationsAndBadges: string;
+  frequentObjectionsFaq: string;
+  teamMembersText: string;
+  caseStudiesText: string;
+  testimonialsText: string;
+  extraNotes: string;
+  externalMediaUrl: string;
+  noMediaYet: boolean;
+  mediaRightsConfirmed: boolean;
+  website_hp: string;
+}
+
+interface SubmissionSuccess {
+  referenceId: string;
+  assetCount: number;
+  companyFacts: Record<string, unknown>;
+  websiteBrief: Record<string, unknown>;
+}
+
+const MARKETS: readonly { id: Market; labelDe: string; labelEn: string; countryDe: string; countryEn: string }[] = [
+  { id: 'at', labelDe: 'Österreich (AT)', labelEn: 'Austria (AT)', countryDe: 'Österreich', countryEn: 'Austria' },
+  { id: 'de', labelDe: 'Deutschland (DE)', labelEn: 'Germany (DE)', countryDe: 'Deutschland', countryEn: 'Germany' },
+  { id: 'ch', labelDe: 'Schweiz (CH)', labelEn: 'Switzerland (CH)', countryDe: 'Schweiz', countryEn: 'Switzerland' },
+  { id: 'ie', labelDe: 'Irland (IE)', labelEn: 'Ireland (IE)', countryDe: 'Irland', countryEn: 'Ireland' },
+  { id: 'uk', labelDe: 'Vereinigtes Königreich (UK)', labelEn: 'United Kingdom (UK)', countryDe: 'Vereinigtes Königreich', countryEn: 'United Kingdom' },
+  { id: 'us', labelDe: 'USA (US)', labelEn: 'United States (US)', countryDe: 'USA', countryEn: 'United States' },
+];
+
+const MARKET_TAX_LABELS: Record<
+  Market,
+  {
+    uidDe: string;
+    uidEn: string;
+    uidPlaceholder: string;
+    regNumDe: string;
+    regNumEn: string;
+    regNumPlaceholder: string;
+    regCourtDe: string;
+    regCourtEn: string;
+    regCourtPlaceholder: string;
+    chamberDe: string;
+    chamberEn: string;
   }
+> = {
+  at: {
+    uidDe: 'UID-Nummer (ATU...) oder Kleinunternehmer',
+    uidEn: 'Austrian VAT / UID Number (ATU...)',
+    uidPlaceholder: 'ATU12345678 oder Kleinunternehmer (§ 6 Abs. 1 Z 27 UStG)',
+    regNumDe: 'Firmenbuchnummer (falls eingetragen)',
+    regNumEn: 'Commercial Register No. (FN, if registered)',
+    regNumPlaceholder: 'z. B. FN 123456 a',
+    regCourtDe: 'Firmenbuchgericht',
+    regCourtEn: 'Register Court',
+    regCourtPlaceholder: 'z. B. Handelsgericht Wien',
+    chamberDe: 'WKO-Fachgruppe / Gewerbebehörde',
+    chamberEn: 'WKO Chamber / Trade Authority',
+  },
+  de: {
+    uidDe: 'USt-IdNr. (DE...)',
+    uidEn: 'German VAT ID (DE...)',
+    uidPlaceholder: 'DE123456789',
+    regNumDe: 'Handelsregisternummer (HRB / HRA)',
+    regNumEn: 'Commercial Register No. (HRB / HRA)',
+    regNumPlaceholder: 'z. B. HRB 12345',
+    regCourtDe: 'Registergericht (Amtsgericht)',
+    regCourtEn: 'Register Court',
+    regCourtPlaceholder: 'z. B. Amtsgericht München',
+    chamberDe: 'Kammer / Aufsichtsbehörde (z. B. IHK / HWK / Ärztekammer)',
+    chamberEn: 'Chamber / Supervisory Authority',
+  },
+  ch: {
+    uidDe: 'Schweizer UID / MwSt-Nr. (CHE-...)',
+    uidEn: 'Swiss UID / VAT No. (CHE-...)',
+    uidPlaceholder: 'CHE-123.456.789 MWST',
+    regNumDe: 'Handelsregisternummer (falls eingetragen)',
+    regNumEn: 'Commercial Register Number (if registered)',
+    regNumPlaceholder: 'CHE-123.456.789',
+    regCourtDe: 'Handelsregisteramt / Kanton',
+    regCourtEn: 'Commercial Register Office / Canton',
+    regCourtPlaceholder: 'z. B. Handelsregisteramt des Kantons Zürich',
+    chamberDe: 'Kammer / Aufsichtsbehörde (falls reguliert)',
+    chamberEn: 'Chamber / Supervisory Authority (if regulated)',
+  },
+  uk: {
+    uidDe: 'UK VAT-Nummer (falls registriert)',
+    uidEn: 'UK VAT Number (if registered)',
+    uidPlaceholder: 'GB123456789',
+    regNumDe: 'Companies House Number',
+    regNumEn: 'Companies House Company Number',
+    regNumPlaceholder: 'e.g. 12345678',
+    regCourtDe: 'Place of Registration',
+    regCourtEn: 'Place of Registration',
+    regCourtPlaceholder: 'England and Wales / Scotland',
+    chamberDe: 'Regulator / Professional Body (if applicable)',
+    chamberEn: 'Regulator / Professional Body (if applicable)',
+  },
+  ie: {
+    uidDe: 'Irische VAT-Nummer (IE...)',
+    uidEn: 'Irish VAT Number (IE...)',
+    uidPlaceholder: 'IE1234567AB',
+    regNumDe: 'CRO Company Number (bei Gesellschaften)',
+    regNumEn: 'CRO Company Number (for companies)',
+    regNumPlaceholder: 'e.g. 654321',
+    regCourtDe: 'Place of Registration',
+    regCourtEn: 'Place of Registration',
+    regCourtPlaceholder: 'Dublin, Ireland',
+    chamberDe: 'Professional Body / Supervisory Authority (if applicable)',
+    chamberEn: 'Professional Body / Supervisory Authority (if applicable)',
+  },
+  us: {
+    uidDe: 'EIN / State Registration (optional)',
+    uidEn: 'EIN / State Business Registration (optional)',
+    uidPlaceholder: 'Optional / for internal billing only',
+    regNumDe: 'State Entity / Contractor License No.',
+    regNumEn: 'State Entity / Contractor License No.',
+    regNumPlaceholder: 'e.g. CSLB #123456',
+    regCourtDe: 'State of Formation',
+    regCourtEn: 'State of Formation',
+    regCourtPlaceholder: 'e.g. Delaware / Texas / California',
+    chamberDe: 'Licensing Board / Regulatory Body',
+    chamberEn: 'Licensing Board / Regulatory Body',
+  },
+};
+
+const UPLOAD_ZONES: readonly {
+  category: AssetCategory;
+  accept: string;
+  maxMb: number;
+  isVideo?: boolean;
+  titleDe: string;
+  titleEn: string;
+  descDe: string;
+  descEn: string;
+}[] = [
+  {
+    category: 'logo',
+    accept: 'image/png,image/webp,image/jpeg,image/avif,application/pdf',
+    maxMb: 25,
+    titleDe: '1. Logo & Brand-Dateien',
+    titleEn: '1. Logo & Brand Assets',
+    descDe: 'Hochauflösendes Logo (PNG transparent, WebP oder PDF) & Brand-Guide. Max. 25 MB/Datei.',
+    descEn: 'High-res logo (transparent PNG, WebP, or PDF) & brand guide. Max 25 MB/file.',
+  },
+  {
+    category: 'team',
+    accept: 'image/jpeg,image/png,image/webp,image/avif',
+    maxMb: 25,
+    titleDe: '2. Team- & Ansprechpartner-Fotos',
+    titleEn: '2. Team & Contact Portraits',
+    descDe: 'Echte Porträts von Geschäftsführung, Fachärzten, Partnern oder Meisterteam (keine Stock-Fotos). Max. 25 MB/Datei.',
+    descEn: 'Authentic portraits of founders, clinicians, partners, or in-house team (no stock photos). Max 25 MB/file.',
+  },
+  {
+    category: 'before_after',
+    accept: 'image/jpeg,image/png,image/webp,image/avif',
+    maxMb: 25,
+    titleDe: '3. Vorher-/Nachher- & Referenzprojekte',
+    titleEn: '3. Before/After & Project Photos',
+    descDe: 'Echte abgeschlossene Projekte, Baustellen, Anlagen oder Ergebnisse. Max. 25 MB/Datei.',
+    descEn: 'Real completed projects, installations, or before/after photos. Max 25 MB/file.',
+  },
+  {
+    category: 'location',
+    accept: 'image/jpeg,image/png,image/webp,image/avif',
+    maxMb: 25,
+    titleDe: '4. Standort, Praxis, Büro & Fuhrpark',
+    titleEn: '4. Clinic, Office, Location & Fleet Photos',
+    descDe: 'Empfang, Praxis-/Büroräume, Werkstatt, Lager oder Firmenfahrzeuge. Max. 25 MB/Datei.',
+    descEn: 'Reception, clinic/office interiors, workshop, warehouse, or company fleet. Max 25 MB/file.',
+  },
+  {
+    category: 'video',
+    accept: 'video/mp4,video/quicktime,video/webm',
+    maxMb: 250,
+    isVideo: true,
+    titleDe: '5. Videos (Vorstellung, Rundgang, Baustelle, Kundenstimmen)',
+    titleEn: '5. Videos (Intro, Walkthrough, Site, Testimonials)',
+    descDe: 'Direkter Upload für MP4, MOV oder WebM bis 250 MB pro Datei (mit Live-Fortschritt). Für noch größere Rohdateien bitte den Cloud-Link unten nutzen.',
+    descEn: 'Direct upload for MP4, MOV, or WebM up to 250 MB per file (live progress bar). For larger raw footage, use the cloud link below.',
+  },
+];
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function OnboardingPage() {
-  const [initialDraft] = useState(() => readDraft());
-  const [form, setForm] = useState<OnboardingForm>(() => initialDraft?.form ?? createEmptyForm());
-  const [step, setStep] = useState<number>(() => initialDraft?.step ?? 1);
-  const [visitedMax, setVisitedMax] = useState<number>(() =>
-    Math.max(initialDraft?.visitedMax ?? initialDraft?.step ?? 1, initialDraft?.step ?? 1)
-  );
-  const [errorsByStep, setErrorsByStep] = useState<Record<number, FieldErrors>>({});
-  const [submitError, setSubmitError] = useState<string>('');
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [success, setSuccess] = useState<OnboardingSuccessResult | null>(() => readLastResult());
-  const [showRestoreNotice, setShowRestoreNotice] = useState<boolean>(() =>
-    Boolean(initialDraft) && !readLastResult()
-  );
-  const [confirmReset, setConfirmReset] = useState<boolean>(false);
-  const [hasEdited, setHasEdited] = useState<boolean>(() => Boolean(initialDraft));
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-  const [autosaveFailed, setAutosaveFailed] = useState<boolean>(false);
-  const [honeypot, setHoneypot] = useState<string>('');
+function createIdempotencyKey(slug: string): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `ob_${slug.slice(0, 20)}_${hex}`;
+}
 
-  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const previousStepRef = useRef<number>(step);
-  const uploadsRef = useRef<UploadedFile[]>(form.uploads);
-  uploadsRef.current = form.uploads;
-  const idempotencyKeyRef = useRef<string | null>(null);
-  const submitAttemptedRef = useRef<boolean>(false);
-  const submitInFlightRef = useRef<boolean>(false);
+function uploadFileViaSignedUrl(
+  signedUrl: string,
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', signedUrl, true);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('x-upsert', 'false');
 
-  const markFormChanged = () => {
-    setHasEdited(true);
-    if (submitAttemptedRef.current) {
-      submitAttemptedRef.current = false;
-      idempotencyKeyRef.current = null;
-    }
+    xhr.upload.onprogress = (evt) => {
+      if (evt.lengthComputable && evt.total > 0) {
+        onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100);
+        resolve();
+      } else {
+        reject(new Error(`Upload failed (HTTP ${xhr.status}).`));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error during file upload.'));
+    xhr.onabort = () => reject(new Error('Upload aborted.'));
+    xhr.send(file);
+  });
+}
+
+function buildInitialForm(preset?: OnboardingClientPreset): OnboardingFormState {
+  const market: Market = preset?.primaryMarket || 'at';
+  const marketInfo = MARKETS.find((m) => m.id === market);
+  const isDe = (preset?.lang || 'de') === 'de';
+  return {
+    primaryMarket: market,
+    targetMarkets: [market],
+    websiteLanguages: isDe ? 'Deutsch' : 'English',
+    b2cOrB2b: 'b2b',
+    companyName: preset?.companyName || '',
+    tradeName: '',
+    legalForm: '',
+    ownerOrRepresentative: '',
+    street: '',
+    postalCode: '',
+    city: '',
+    country: marketInfo ? (isDe ? marketInfo.countryDe : marketInfo.countryEn) : '',
+    email: '',
+    billingEmail: '',
+    phone: '',
+    whatsapp: '',
+    websiteUrl: '',
+    uidOrVat: '',
+    economicId: '',
+    registerType: '',
+    registerNumber: '',
+    registerCourtOrPlace: '',
+    chamberOrAuthority: '',
+    businessPurpose: '',
+    professionTitleAndLaw: '',
+    liabilityInsurance: '',
+    dpoAppointed: 'no',
+    dpoContact: '',
+    euOrUkRepresentative: '',
+    hostingProvider: '',
+    existingTools: '',
+    outreachPlanned: 'no',
+    specialDataCategories: '',
+    industry: preset?.industryHint || '',
+    serviceRegion: '',
+    foundedYear: '',
+    verifiedProjectCount: '',
+    mainOffer: '',
+    targetAudience: '',
+    coreServices: '',
+    uspDifferentiator: '',
+    responseSla: '',
+    pricingOrGuarantee: '',
+    openingHours: '',
+    emergencyPhone: '',
+    bookingUrl: '',
+    socialLinks: '',
+    brandColorsOrStyle: '',
+    existingReviewsSource: '',
+    certificationsAndBadges: '',
+    frequentObjectionsFaq: '',
+    teamMembersText: '',
+    caseStudiesText: '',
+    testimonialsText: '',
+    extraNotes: '',
+    externalMediaUrl: '',
+    noMediaYet: false,
+    mediaRightsConfirmed: false,
+    website_hp: '',
   };
+}
 
-  const handleUploadAdded = (upload: UploadedFile) => {
-    markFormChanged();
-    setForm((prev) => ({
-      ...prev,
-      uploads: [...prev.uploads, upload],
-      noPhotos: upload.kind === 'photo' ? false : prev.noPhotos,
-    }));
-  };
+export default function OnboardingPage({ slug }: OnboardingPageProps) {
+  const normalizedSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64);
+  const preset: OnboardingClientPreset | undefined = Object.prototype.hasOwnProperty.call(
+    ONBOARDING_CLIENTS,
+    normalizedSlug
+  )
+    ? ONBOARDING_CLIENTS[normalizedSlug]
+    : undefined;
 
-  const handleUploadRemoved = (id: string) => {
-    markFormChanged();
-    setForm((prev) => ({ ...prev, uploads: prev.uploads.filter((item) => item.id !== id) }));
-  };
+  const queryParams = useMemo(() => {
+    if (typeof window === 'undefined') return new URLSearchParams();
+    return new URLSearchParams(window.location.search);
+  }, []);
 
-  const uploads = useOnboardingUploads({
-    uploads: form.uploads,
-    onAdd: handleUploadAdded,
-    onRemove: handleUploadRemoved,
+  const inviteToken = (queryParams.get('k') || '').trim();
+  const queryLang = (queryParams.get('lang') || '').toLowerCase();
+
+  const [lang, setLang] = useState<Lang>(() => {
+    if (queryLang === 'de' || queryLang === 'en') return queryLang;
+    return preset?.lang || 'de';
   });
 
-  const setStepErrors = (targetStep: number, errors: FieldErrors) => {
-    setErrorsByStep((prev) => {
-      const next = { ...prev };
-      if (Object.keys(errors).length === 0) delete next[targetStep];
-      else next[targetStep] = errors;
-      return next;
-    });
-  };
+  const isDe = lang === 'de';
+  const storageKey = `veltor_onboarding_draft_v2_${normalizedSlug}`;
 
-  const clearFieldError = (targetStep: number, key: string) => {
-    setErrorsByStep((prev) => {
-      const current = prev[targetStep];
-      if (!current || !(key in current)) return prev;
-      const nextCurrent = { ...current };
-      delete nextCurrent[key];
-      const next = { ...prev };
-      if (Object.keys(nextCurrent).length === 0) delete next[targetStep];
-      else next[targetStep] = nextCurrent;
-      return next;
-    });
-  };
+  const [authState, setAuthState] = useState<'verifying' | 'authorized' | 'denied'>(() =>
+    inviteToken.length >= 16 ? 'verifying' : 'denied'
+  );
+  const [storageReady, setStorageReady] = useState<boolean>(true);
+  const [step, setStep] = useState<number>(1);
+  const [form, setForm] = useState<OnboardingFormState>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = window.sessionStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved) as Partial<OnboardingFormState>;
+          return { ...buildInitialForm(preset), ...parsed, website_hp: '' };
+        }
+      } catch {
+        // Ignore corrupt draft
+      }
+    }
+    return buildInitialForm(preset);
+  });
 
-  const updateField = <K extends keyof OnboardingForm>(key: K, value: OnboardingForm[K]) => {
+  const [uploadedAssets, setUploadedAssets] = useState<UploadedAssetItem[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = window.sessionStorage.getItem(`${storageKey}_assets`);
+        if (saved) {
+          const parsed = JSON.parse(saved) as UploadedAssetItem[];
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    return [];
+  });
+  const [uploading, setUploading] = useState<UploadingItem[]>([]);
+  const [stepError, setStepError] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [success, setSuccess] = useState<SubmissionSuccess | null>(null);
+  const idempotencyKeyRef = useRef<string>(createIdempotencyKey(normalizedSlug || 'client'));
+
+  useEffect(() => {
+    document.documentElement.lang = isDe ? 'de-AT' : 'en';
+    document.title = isDe
+      ? `VELTOR | Projekt-Onboarding${preset ? ` (${preset.companyName})` : ''}`
+      : `VELTOR | Client Project Onboarding${preset ? ` (${preset.companyName})` : ''}`;
+
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement('meta');
+      metaRobots.setAttribute('name', 'robots');
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute('content', 'noindex, nofollow, noarchive');
+  }, [isDe, preset]);
+
+  useEffect(() => {
+    if (inviteToken.length < 16) {
+      setAuthState('denied');
+      return;
+    }
+    let active = true;
+    void fetch('/api/onboarding-upload-url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'verify',
+        slug: normalizedSlug,
+        token: inviteToken,
+      }),
+    })
+      .then(async (res) => {
+        if (!active) return;
+        if (!res.ok) {
+          setAuthState('denied');
+          return;
+        }
+        const data = (await res.json()) as { valid?: boolean; storageReady?: boolean };
+        if (data.valid) {
+          setStorageReady(data.storageReady !== false);
+          setAuthState('authorized');
+        } else {
+          setAuthState('denied');
+        }
+      })
+      .catch(() => {
+        if (active) setAuthState('denied');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [inviteToken, normalizedSlug]);
+
+  useEffect(() => {
+    if (authState !== 'authorized' || success) return;
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify(form));
+      window.sessionStorage.setItem(`${storageKey}_assets`, JSON.stringify(uploadedAssets));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [authState, form, storageKey, success, uploadedAssets]);
+
+  const updateField = <K extends keyof OnboardingFormState>(key: K, value: OnboardingFormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
-    markFormChanged();
-    setSubmitError('');
-    clearFieldError(step, String(key));
+    if (stepError) setStepError('');
   };
 
-  const toggleChannel = (channel: OnboardingForm['channels'][number]) => {
-    markFormChanged();
-    setSubmitError('');
+  const handleMarketChange = (nextMarket: Market) => {
+    const info = MARKETS.find((m) => m.id === nextMarket);
     setForm((prev) => ({
       ...prev,
-      channels: prev.channels.includes(channel)
-        ? prev.channels.filter((item) => item !== channel)
-        : [...prev.channels, channel],
+      primaryMarket: nextMarket,
+      targetMarkets: prev.targetMarkets.includes(nextMarket)
+        ? prev.targetMarkets
+        : [...prev.targetMarkets, nextMarket],
+      country: info ? (isDe ? info.countryDe : info.countryEn) : prev.country,
     }));
   };
 
-  const focusFirstError = (targetStep: number, errors: FieldErrors) => {
-    const order = STEP_FIELD_ORDER[targetStep] ?? [];
-    const key = order.find((field) => Boolean(errors[field]));
-    const elementId = key ? FIELD_IDS[key] : undefined;
-    window.setTimeout(() => {
-      if (elementId) {
-        const target = document.getElementById(elementId);
-        if (target) {
-          target.focus({ preventScroll: true });
-          target.scrollIntoView({
-            block: 'center',
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-          });
-          return;
+  const toggleTargetMarket = (m: Market) => {
+    setForm((prev) => {
+      const exists = prev.targetMarkets.includes(m);
+      const next = exists
+        ? prev.targetMarkets.filter((item) => item !== m)
+        : [...prev.targetMarkets, m];
+      return { ...prev, targetMarkets: next.length > 0 ? next : [prev.primaryMarket] };
+    });
+  };
+
+  const handleFilesSelected = async (
+    category: AssetCategory,
+    maxMb: number,
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    setStepError('');
+
+    for (const file of files) {
+      const localId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const maxBytes = maxMb * 1024 * 1024;
+      if (file.size > maxBytes) {
+        setUploading((prev) => [
+          ...prev,
+          {
+            localId,
+            category,
+            fileName: file.name,
+            progress: 0,
+            error: isDe
+              ? `Datei zu groß (${formatBytes(file.size)}). Max. ${maxMb} MB erlaubt. Für größere Dateien bitte unten den Cloud-Link nutzen.`
+              : `File too large (${formatBytes(file.size)}). Max ${maxMb} MB allowed. Use the cloud link below for larger files.`,
+          },
+        ]);
+        continue;
+      }
+
+      setUploading((prev) => [...prev, { localId, category, fileName: file.name, progress: 5 }]);
+
+      try {
+        const signRes = await fetch('/api/onboarding-upload-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sign-upload',
+            slug: normalizedSlug,
+            token: inviteToken,
+            category,
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            sizeBytes: file.size,
+          }),
+        });
+
+        const signData = (await signRes.json()) as {
+          ok?: boolean;
+          signedUrl?: string;
+          bucket?: string;
+          objectPath?: string;
+          error?: string;
+        };
+
+        if (!signRes.ok || !signData.ok || !signData.signedUrl || !signData.objectPath || !signData.bucket) {
+          throw new Error(
+            signData.error ||
+              (isDe ? 'Upload-Vorbereitung fehlgeschlagen.' : 'Could not prepare file upload.')
+          );
         }
-      }
-      stepHeadingRef.current?.focus({ preventScroll: true });
-    }, 80);
-  };
 
-  const goToStep = (target: number) => {
-    if (submitting || target < 1 || target > ONBOARDING_STEP_COUNT || target === step) return;
-    if (target > visitedMax) return;
-    if (target > step) {
-      if (step === 6 && uploads.busy) {
-        setStepErrors(6, { uploads: UPLOAD_BUSY_MESSAGE });
-        return;
-      }
-      const errors = validateOnboardingStep(step, form);
-      if (Object.keys(errors).length > 0) {
-        setStepErrors(step, errors);
-        focusFirstError(step, errors);
-        return;
-      }
-    }
-    setSubmitError('');
-    setStep(target);
-    setVisitedMax((prev) => Math.max(prev, target));
-    scrollPageToTop();
-  };
+        await uploadFileViaSignedUrl(signData.signedUrl, file, (percent) => {
+          setUploading((prev) =>
+            prev.map((item) => (item.localId === localId ? { ...item, progress: percent } : item))
+          );
+        });
 
-  const goNext = () => {
-    if (submitting) return;
-    if (step === 6 && uploads.busy) {
-      setStepErrors(6, { uploads: UPLOAD_BUSY_MESSAGE });
-      focusFirstError(6, { uploads: UPLOAD_BUSY_MESSAGE });
-      return;
-    }
-    const errors = validateOnboardingStep(step, form);
-    if (Object.keys(errors).length > 0) {
-      setStepErrors(step, errors);
-      focusFirstError(step, errors);
-      return;
-    }
-    setStepErrors(step, {});
-    setSubmitError('');
-    const nextStep = Math.min(ONBOARDING_STEP_COUNT, step + 1);
-    setStep(nextStep);
-    setVisitedMax((prev) => Math.max(prev, nextStep));
-    markFormChanged();
-    scrollPageToTop();
-  };
-
-  const goPrev = () => {
-    if (submitting || step <= 1) return;
-    setSubmitError('');
-    setStep((prev) => Math.max(1, prev - 1));
-    scrollPageToTop();
-  };
-
-  const resetAll = () => {
-    revokePreviews(form.uploads);
-    clearDraft();
-    clearLastResult();
-    idempotencyKeyRef.current = null;
-    submitAttemptedRef.current = false;
-    submitInFlightRef.current = false;
-    setForm(createEmptyForm());
-    setStep(1);
-    setVisitedMax(1);
-    setErrorsByStep({});
-    setSubmitError('');
-    setSuccess(null);
-    setShowRestoreNotice(false);
-    setConfirmReset(false);
-    setHasEdited(false);
-    setSavedAt(null);
-    setAutosaveFailed(false);
-    setHoneypot('');
-    scrollPageToTop();
-  };
-
-  const handleFinalSubmit = async () => {
-    if (submitting || submitInFlightRef.current) return;
-    const validation = validateAllOnboarding(form);
-    const allErrors = { ...validation.errorsByStep };
-    let firstInvalidStep = validation.firstInvalidStep;
-
-    if (uploads.busy) {
-      allErrors[6] = { ...(allErrors[6] ?? {}), uploads: UPLOAD_BUSY_MESSAGE };
-      if (firstInvalidStep === null || firstInvalidStep > 6) firstInvalidStep = 6;
-    }
-
-    if (firstInvalidStep !== null) {
-      setErrorsByStep(allErrors);
-      setSubmitError(
-        firstInvalidStep === 7
-          ? 'Bitte bestätigen Sie die beiden Punkte unter „Abschluss“, bevor Sie absenden.'
-          : 'Bitte prüfen Sie die markierten Angaben. Wir sind direkt zum passenden Schritt gesprungen.'
-      );
-      if (firstInvalidStep !== step) {
-        setStep(firstInvalidStep);
-        setVisitedMax((prev) => Math.max(prev, firstInvalidStep));
-      }
-      focusFirstError(firstInvalidStep, allErrors[firstInvalidStep] ?? {});
-      scrollPageToTop();
-      return;
-    }
-
-    if (!idempotencyKeyRef.current) idempotencyKeyRef.current = generateIdempotencyKey();
-    const idempotencyKey = idempotencyKeyRef.current;
-    submitInFlightRef.current = true;
-    submitAttemptedRef.current = true;
-    setSubmitting(true);
-    setSubmitError('');
-    setErrorsByStep({});
-
-    try {
-      const result = await submitOnboarding(form, { idempotencyKey, honeypot });
-      const successResult: OnboardingSuccessResult = {
-        referenceId: result.referenceId,
-        confirmationEmailSent: result.confirmationEmailSent,
-        firstName: form.fullName.trim().split(/\s+/)[0] || '',
-        completedAt: new Date().toISOString(),
-      };
-      clearDraft();
-      saveLastResult(successResult);
-      setSuccess(successResult);
-      setShowRestoreNotice(false);
-      setStep(ONBOARDING_STEP_COUNT);
-      scrollPageToTop();
-    } catch (err) {
-      if (err instanceof OnboardingSubmitError) {
-        if (err.status === 409) idempotencyKeyRef.current = null;
-        const serverErrors = err.fieldErrors;
-        if (Object.keys(serverErrors).length > 0) {
-          const mapped: Record<number, FieldErrors> = {};
-          let targetStep = 7;
-          for (const [key, message] of Object.entries(serverErrors)) {
-            const stepNumber = FIELD_TO_STEP[key] ?? 7;
-            mapped[stepNumber] = { ...(mapped[stepNumber] ?? {}), [key]: message };
-            if (stepNumber < targetStep) targetStep = stepNumber;
-          }
-          setErrorsByStep((prev) => ({ ...prev, ...mapped }));
-          setSubmitError(err.message);
-          if (targetStep !== step) {
-            setStep(targetStep);
-            setVisitedMax((prev) => Math.max(prev, targetStep));
-          }
-          focusFirstError(targetStep, mapped[targetStep] ?? {});
-          scrollPageToTop();
-        } else {
-          setSubmitError(err.message);
-        }
-      } else {
-        setSubmitError(
-          'Das Onboarding konnte nicht übermittelt werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@veltorweb.com.'
+        setUploadedAssets((prev) => [
+          ...prev,
+          {
+            category,
+            bucket: signData.bucket as string,
+            objectPath: signData.objectPath as string,
+            originalName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            sizeBytes: file.size,
+          },
+        ]);
+        setUploading((prev) => prev.filter((item) => item.localId !== localId));
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : isDe
+              ? 'Upload fehlgeschlagen.'
+              : 'Upload failed.';
+        setUploading((prev) =>
+          prev.map((item) =>
+            item.localId === localId ? { ...item, progress: 0, error: msg } : item
+          )
         );
       }
+    }
+  };
+
+  const removeUploadedAsset = (objectPath: string) => {
+    setUploadedAssets((prev) => prev.filter((item) => item.objectPath !== objectPath));
+  };
+
+  const dismissUploadError = (localId: string) => {
+    setUploading((prev) => prev.filter((item) => item.localId !== localId));
+  };
+
+  const validateStep = (targetStep: number): string | null => {
+    if (targetStep === 1) {
+      if (form.companyName.trim().length < 2) {
+        return isDe
+          ? 'Bitte geben Sie den vollständigen Firmennamen an.'
+          : 'Please enter the full legal company name.';
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        return isDe
+          ? 'Bitte geben Sie eine gültige Kontakt-E-Mail-Adresse an.'
+          : 'Please enter a valid contact email address.';
+      }
+      if (
+        form.street.trim().length < 2 ||
+        form.postalCode.trim().length < 2 ||
+        form.city.trim().length < 2
+      ) {
+        return isDe
+          ? 'Bitte geben Sie die vollständige ladungsfähige Anschrift (Straße, PLZ, Ort) an.'
+          : 'Please enter the complete business address (street, postal code, city).';
+      }
+    }
+    if (targetStep === 5) {
+      if (uploading.some((u) => !u.error)) {
+        return isDe
+          ? 'Bitte warten Sie kurz, bis alle laufenden Datei-Uploads abgeschlossen sind.'
+          : 'Please wait until all active file uploads have completed.';
+      }
+      if (
+        (uploadedAssets.length > 0 || form.externalMediaUrl.trim().length > 0) &&
+        !form.mediaRightsConfirmed
+      ) {
+        return isDe
+          ? 'Bitte bestätigen Sie die Nutzungsrechte und schriftlichen Einwilligungen für hochgeladene/verlinkte Bilder und Videos.'
+          : 'Please confirm media usage rights and written consent for uploaded or linked photos and videos.';
+      }
+    }
+    return null;
+  };
+
+  const handleNextStep = () => {
+    const err = validateStep(step);
+    if (err) {
+      setStepError(err);
+      return;
+    }
+    setStepError('');
+    setStep((s) => Math.min(6, s + 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePrevStep = () => {
+    setStepError('');
+    setStep((s) => Math.max(1, s - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const err1 = validateStep(1);
+    if (err1) {
+      setStep(1);
+      setStepError(err1);
+      return;
+    }
+    const err5 = validateStep(5);
+    if (err5) {
+      setStep(5);
+      setStepError(err5);
+      return;
+    }
+
+    setSubmitting(true);
+    setStepError('');
+
+    try {
+      const res = await fetch('/api/onboarding-submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Idempotency-Key': idempotencyKeyRef.current,
+        },
+        body: JSON.stringify({
+          slug: normalizedSlug,
+          token: inviteToken,
+          lang,
+          ...form,
+          uploadedAssets,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        ok?: boolean;
+        referenceId?: string;
+        assetCount?: number;
+        companyFacts?: Record<string, unknown>;
+        websiteBrief?: Record<string, unknown>;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok || !data.referenceId) {
+        throw new Error(
+          data.error ||
+            (isDe
+              ? 'Übermittlung fehlgeschlagen. Bitte versuchen Sie es erneut oder schreiben Sie an info@veltorweb.com.'
+              : 'Submission failed. Please try again or email info@veltorweb.com.')
+        );
+      }
+
+      try {
+        window.sessionStorage.removeItem(storageKey);
+        window.sessionStorage.removeItem(`${storageKey}_assets`);
+      } catch {
+        // Ignore
+      }
+
+      setSuccess({
+        referenceId: data.referenceId,
+        assetCount: data.assetCount ?? uploadedAssets.length,
+        companyFacts: data.companyFacts || {},
+        websiteBrief: data.websiteBrief || {},
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setStepError(
+        err instanceof Error
+          ? err.message
+          : isDe
+            ? 'Übermittlung fehlgeschlagen.'
+            : 'Submission failed.'
+      );
     } finally {
-      submitInFlightRef.current = false;
       setSubmitting(false);
     }
   };
 
-  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (step < ONBOARDING_STEP_COUNT) {
-      goNext();
-      return;
-    }
-    void handleFinalSubmit();
+  const downloadJsonFile = (filename: string, payload: Record<string, unknown>) => {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
-  // Autosave draft locally with a short debounce once the user has edited anything.
-  useEffect(() => {
-    if (success || !hasEdited) return;
-    const timer = window.setTimeout(() => {
-      const saved = saveDraft({ step, visitedMax, form });
-      if (saved) {
-        setSavedAt(Date.now());
-        setAutosaveFailed(false);
-      } else {
-        setAutosaveFailed(true);
-      }
-    }, 400);
-    return () => window.clearTimeout(timer);
-  }, [form, hasEdited, step, success, visitedMax]);
+  const taxLabels = MARKET_TAX_LABELS[form.primaryMarket];
+  const progressPercent = Math.round((step / 6) * 100);
+  const stepsMeta = [
+    { num: 1, icon: Building2, de: 'Firma & Recht', en: 'Company & Legal' },
+    { num: 2, icon: Shield, de: 'Datenschutz & Tools', en: 'Privacy & Tools' },
+    { num: 3, icon: FileText, de: 'Angebot & Fakten', en: 'Offer & Facts' },
+    { num: 4, icon: Users, de: 'Team & Beweise', en: 'Team & Proof' },
+    { num: 5, icon: FileImage, de: 'Bilder & Videos', en: 'Photos & Videos' },
+    { num: 6, icon: CheckCircle2, de: 'Absenden', en: 'Review & Submit' },
+  ];
 
-  // Move keyboard/screen-reader focus to the step heading after step changes.
-  useEffect(() => {
-    if (previousStepRef.current !== step) {
-      previousStepRef.current = step;
-      stepHeadingRef.current?.focus({ preventScroll: true });
-    }
-  }, [step]);
-
-  // Release any blob preview URLs when the page unmounts.
-  useEffect(
-    () => () => {
-      revokePreviews(uploadsRef.current);
-    },
-    []
-  );
-
-  // Keep the onboarding route out of search indexes and set document metadata.
-  useEffect(() => {
-    const previousTitle = document.title;
-    const previousLang = document.documentElement.lang;
-    let robots = document.querySelector('meta[name="robots"]');
-    const previousRobots = robots?.getAttribute('content') ?? null;
-    const createdRobots = !robots;
-    if (!robots) {
-      robots = document.createElement('meta');
-      robots.setAttribute('name', 'robots');
-      document.head.appendChild(robots);
-    }
-    robots.setAttribute('content', 'noindex, nofollow, noarchive');
-    const canonical = document.querySelector('link[rel="canonical"]');
-    const previousCanonical = canonical?.getAttribute('href') ?? null;
-    canonical?.remove();
-
-    document.documentElement.lang = 'de-AT';
-    document.title = success
-      ? 'Vielen Dank · Projekt-Onboarding | VELTOR'
-      : 'Projekt-Onboarding | VELTOR';
-
-    return () => {
-      document.title = previousTitle;
-      document.documentElement.lang = previousLang;
-      if (createdRobots) {
-        robots?.remove();
-      } else if (robots && previousRobots !== null) {
-        robots.setAttribute('content', previousRobots);
-      }
-      if (previousCanonical && !document.querySelector('link[rel="canonical"]')) {
-        const link = document.createElement('link');
-        link.setAttribute('rel', 'canonical');
-        link.setAttribute('href', previousCanonical);
-        document.head.appendChild(link);
-      }
-    };
-  }, [success]);
-
-  if (success) {
-    return <SuccessView result={success} onReset={resetAll} />;
-  }
-
-  const currentStepMeta = ONBOARDING_STEPS[step - 1] ?? ONBOARDING_STEPS[0];
-  const stepErrors = errorsByStep[step] ?? {};
-  const stepProps = { form, errors: stepErrors, updateField };
-
-  let statusNode;
-  if (autosaveFailed) {
-    statusNode = (
-      <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-brass">
-        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>
-          <span className="hidden sm:inline">Nicht gespeichert</span>
-          <span className="sm:hidden">Lokal</span>
-        </span>
-      </span>
-    );
-  } else if (savedAt !== null && hasEdited) {
-    statusNode = (
-      <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-chalk-muted">
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-signal-bright" aria-hidden="true" />
-        <span>
-          <span className="hidden sm:inline">Entwurf gespeichert</span>
-          <span className="sm:hidden">Gespeichert</span>
-        </span>
-      </span>
-    );
-  } else {
-    statusNode = (
-      <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-chalk-muted">
-        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-signal-bright" aria-hidden="true" />
-        <span>
-          <span className="hidden sm:inline">Sicher &amp; verschlüsselt</span>
-          <span className="sm:hidden">Sicher</span>
-        </span>
-      </span>
-    );
-  }
+  const inputClass =
+    'mt-1.5 block min-h-[48px] w-full border border-stone-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-basalt';
+  const textareaClass =
+    'mt-1.5 block w-full border border-stone-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-basalt';
+  const labelClass = 'block text-xs font-bold uppercase tracking-[0.04em] text-ink';
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
-      <SkipLink label="Direkt zum Formular springen" />
-      <OnboardingTopBar status={statusNode} />
+      <SkipLink label={isDe ? 'Direkt zum Formular springen' : 'Skip to form'} />
 
-      <main id="main-content" className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
-        {showRestoreNotice ? (
-          <div className="mb-5 border border-brass/60 bg-brass-soft px-4 py-3 text-xs leading-relaxed text-body">
-            {confirmReset ? (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-semibold text-ink">
-                  Wirklich alle Angaben und Dateien auf diesem Gerät löschen?
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={resetAll}
-                    className="inline-flex min-h-[44px] items-center justify-center border border-loss bg-loss px-4 text-xs font-bold text-chalk transition-colors hover:opacity-90"
-                  >
-                    Ja, alles löschen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset(false)}
-                    className="inline-flex min-h-[44px] items-center justify-center border border-stone-rule bg-ivory-paper px-4 text-xs font-bold text-ink transition-colors hover:border-basalt"
-                  >
-                    Abbrechen
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <p>
-                  Wir haben Ihren Entwurf auf diesem Gerät wiederhergestellt. Sie können dort
-                  weitermachen, wo Sie aufgehört haben.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset(true)}
-                  className="inline-flex min-h-[44px] shrink-0 items-center self-start px-1 text-xs font-bold text-brass-ink underline underline-offset-4 hover:text-ink sm:self-auto"
-                >
-                  Neu beginnen
-                </button>
-              </div>
-            )}
-          </div>
-        ) : null}
-
-        {/* Progress panel */}
-        <div className="mb-5 border border-stone-rule bg-ivory-paper p-4 sm:p-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-mono-num text-xs font-bold uppercase tracking-[0.1em] text-brass-ink">
-              Schritt {step} von {ONBOARDING_STEP_COUNT}
-            </span>
-            <span className="font-mono-num text-xs font-semibold text-body">
-              {currentStepMeta.short}
-            </span>
+      {/* Minimal Isolated Basalt Header */}
+      <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
+        <div className="mx-auto flex min-h-[64px] max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="flex min-h-[44px] items-center gap-2.5 text-chalk">
+            <img
+              src="/favicon.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 border border-brass/75"
+            />
+            <div>
+              <span className="block font-display text-sm font-extrabold leading-snug tracking-[0.22em] text-chalk">
+                {OPERATOR.brand}
+              </span>
+              <span className="block font-mono-num text-[11px] leading-snug text-chalk-dim">
+                {isDe ? 'GESCHÜTZTES KUNDEN-ONBOARDING' : 'PRIVATE CLIENT ONBOARDING'}
+              </span>
+            </div>
           </div>
 
           <div
-            className="mt-2.5 grid grid-cols-7 gap-1.5"
-            role="progressbar"
-            aria-label="Fortschritt des Onboardings"
-            aria-valuemin={1}
-            aria-valuemax={ONBOARDING_STEP_COUNT}
-            aria-valuenow={step}
-            aria-valuetext={`Schritt ${step} von ${ONBOARDING_STEP_COUNT}: ${currentStepMeta.short}`}
+            role="group"
+            aria-label={isDe ? 'Sprache wählen' : 'Select language'}
+            className="inline-flex border border-basalt-rule"
           >
-            {ONBOARDING_STEPS.map((item) => (
-              <span
-                key={item.number}
-                aria-hidden="true"
-                className={`h-1.5 w-full ${
-                  item.number <= step ? 'bg-basalt' : 'bg-stone'
-                }`}
-              />
-            ))}
+            <button
+              type="button"
+              aria-pressed={isDe}
+              onClick={() => setLang('de')}
+              className={`min-h-[44px] min-w-[44px] px-3 font-mono-num text-xs font-bold transition-colors ${
+                isDe ? 'bg-brass text-basalt' : 'bg-basalt text-chalk-muted hover:text-chalk'
+              }`}
+            >
+              DE
+            </button>
+            <button
+              type="button"
+              aria-pressed={!isDe}
+              onClick={() => setLang('en')}
+              className={`min-h-[44px] min-w-[44px] px-3 font-mono-num text-xs font-bold transition-colors ${
+                !isDe ? 'bg-brass text-basalt' : 'bg-basalt text-chalk-muted hover:text-chalk'
+              }`}
+            >
+              EN
+            </button>
           </div>
+        </div>
+      </header>
 
-          <ol className="mt-4 hidden gap-1.5 sm:grid sm:grid-cols-7" aria-label="Schritte">
-            {ONBOARDING_STEPS.map((item) => {
-              const current = item.number === step;
-              const done = item.number < step;
-              const visited = item.number <= visitedMax;
-              const reachable = visited && !submitting;
-              const inner = (
-                <>
-                  <span
-                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center border font-mono-num text-[10px] font-bold ${
-                      current
-                        ? 'border-brass bg-brass text-basalt'
-                        : done
-                          ? 'border-signal bg-signal-soft text-signal'
-                          : visited
-                            ? 'border-basalt bg-ivory-paper text-ink'
-                            : 'border-stone-rule bg-ivory text-muted'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : item.number}
-                  </span>
-                  <span className="hidden truncate text-[11px] font-bold leading-tight lg:inline">
-                    {item.short}
-                  </span>
-                </>
-              );
-              const baseClass =
-                'flex min-h-[44px] w-full items-center justify-center gap-2 border px-2 py-1.5 text-left transition-colors sm:justify-center lg:justify-start';
-              return (
-                <li key={item.number}>
-                  {current ? (
-                    <span
-                      aria-current="step"
-                      className={`${baseClass} border-basalt bg-basalt text-ivory`}
-                    >
-                      {inner}
+      <main id="main-content">
+        {authState === 'verifying' && (
+          <section className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
+            <div className="border-2 border-basalt bg-ivory-paper p-8">
+              <p className="font-mono-num text-xs font-semibold uppercase tracking-widest text-brass-ink">
+                {isDe ? 'ZUGANG WIRD GEPRÜFT' : 'VERIFYING INVITE LINK'}
+              </p>
+              <p className="mt-3 text-sm text-body">
+                {isDe
+                  ? 'Ihr persönlicher Onboarding-Zugang wird verifiziert...'
+                  : 'Verifying your private onboarding link...'}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {authState === 'denied' && (
+          <section className="bg-basalt px-4 py-20 text-chalk sm:px-6">
+            <div className="mx-auto max-w-xl border border-brass/55 bg-basalt-plaque p-6 shadow-plaque-plate sm:p-10">
+              <div className="inline-flex h-10 w-10 items-center justify-center border border-brass/60 text-brass">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="mt-4 font-mono-num text-xs font-semibold uppercase tracking-[0.12em] text-brass">
+                {isDe ? 'GESCHÜTZTER KUNDENBEREICH' : 'PRIVATE CLIENT PORTAL'}
+              </p>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-chalk sm:text-3xl">
+                {isDe
+                  ? 'Ungültiger oder fehlender Einladungslink.'
+                  : 'Invalid or missing invite link.'}
+              </h1>
+              <p className="font-editorial mt-3 text-base leading-relaxed text-chalk-muted">
+                {isDe
+                  ? 'Dieses Onboarding-Formular ist ausschließlich über den persönlichen, signierten Kundenlink erreichbar. Fordern Sie bei Bedarf kurz einen neuen Link per E-Mail an.'
+                  : 'This onboarding form is only accessible via your personal signed client link. Please request a fresh invite link by email if needed.'}
+              </p>
+              <div className="mt-6">
+                <a
+                  href={`mailto:${OPERATOR.email}`}
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-brass px-6 text-sm font-extrabold text-basalt transition-colors hover:bg-brass-hover"
+                >
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{OPERATOR.email}</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {authState === 'authorized' && (
+          <>
+            <section className="bg-basalt px-3 py-6 text-chalk sm:px-6 sm:py-8 lg:px-8">
+              <div className="mx-auto max-w-5xl border border-brass/55 bg-basalt-plaque">
+                <div className="h-1 w-full bg-brass" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-3 font-mono-num text-xs tracking-[0.06em] sm:px-8">
+                  <span className="flex items-center gap-2.5 text-brass">
+                    <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+                    <span>
+                      {preset
+                        ? isDe
+                          ? `PROJEKT-ONBOARDING · ${preset.companyName.toUpperCase()}`
+                          : `PROJECT ONBOARDING · ${preset.companyName.toUpperCase()}`
+                        : isDe
+                          ? 'PERSÖNLICHES PROJEKT-ONBOARDING'
+                          : 'PRIVATE PROJECT ONBOARDING'}
                     </span>
-                  ) : reachable ? (
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-chalk-dim">
+                    <ShieldCheck className="h-3.5 w-3.5 text-signal-bright" aria-hidden="true" />
+                    <span>
+                      {isDe ? 'Verschlüsselter Upload · Zwischenspeicher aktiv' : 'Encrypted upload · Auto-saved locally'}
+                    </span>
+                  </span>
+                </div>
+
+                <div className="p-5 sm:p-8">
+                  <h1 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.025em] text-chalk sm:text-3xl">
+                    {preset
+                      ? isDe
+                        ? `Willkommen ${preset.firstName}: Alle Daten, Fotos & Videos für ${preset.companyName} an einem Ort.`
+                        : `Welcome ${preset.firstName}: All website facts, photos & videos for ${preset.companyName} in one place.`
+                      : isDe
+                        ? 'Alle Pflichtangaben, Fakten, Fotos & Videos für Ihren Website-Aufbau.'
+                        : 'All legal disclosures, verified facts, photos & videos for your website build.'}
+                  </h1>
+                  <p className="font-editorial mt-3 max-w-[68ch] text-base leading-relaxed text-chalk-muted">
+                    {isDe
+                      ? 'Tragen Sie hier alle Angaben ein, die sonst als Platzhalter offen bleiben (UID, Register, Leistungen, echte Kennzahlen, Team, Fotos & Videos). Unbekannte Details lassen Sie einfach frei, wir klären diese im Kickoff.'
+                      : 'Submit every detail needed to build your site with zero guesswork (VAT/UID, register data, offer, real credentials, team, photos & videos). Leave unknown optional fields blank and we will finalize them together.'}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {success ? (
+              <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+                <div className="border-2 border-basalt bg-ivory-paper p-6 sm:p-10">
+                  <div className="inline-flex items-center gap-2 bg-signal-soft px-3 py-1.5 font-mono-num text-xs font-bold text-signal">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{isDe ? 'ERFOLGREICH ÜBERMITTELT' : 'SUBMISSION RECEIVED'}</span>
+                  </div>
+                  <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                    {isDe
+                      ? 'Vielen Dank! Ihre Onboarding-Daten wurden sicher gespeichert.'
+                      : 'Thank you! Your onboarding package has been saved securely.'}
+                  </h2>
+                  <p className="font-editorial mt-3 text-base leading-relaxed text-body">
+                    {isDe
+                      ? 'Wir prüfen Ihre Angaben, Rechtstexte und Medien jetzt direkt und melden uns mit den nächsten Schritten. Sollten noch einzelne Dateien folgen, können Sie diese jederzeit nachreichen.'
+                      : 'We will review your legal details, copy brief, and uploaded media and follow up with your build timeline. Any remaining files can always be sent later.'}
+                  </p>
+
+                  <div className="mt-6 grid grid-cols-1 gap-3 border-y border-stone-rule py-4 sm:grid-cols-3">
+                    <div>
+                      <span className="block font-mono-num text-[11px] uppercase text-muted">
+                        {isDe ? 'Referenz-ID' : 'Reference ID'}
+                      </span>
+                      <span className="mt-1 block font-mono-num text-sm font-bold text-ink">
+                        {success.referenceId}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono-num text-[11px] uppercase text-muted">
+                        {isDe ? 'Hochgeladene Dateien' : 'Uploaded files'}
+                      </span>
+                      <span className="mt-1 block font-mono-num text-sm font-bold text-signal">
+                        {success.assetCount}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono-num text-[11px] uppercase text-muted">
+                        {isDe ? 'Direktkontakt' : 'Direct contact'}
+                      </span>
+                      <a
+                        href={`mailto:${OPERATOR.email}`}
+                        className="mt-1 block font-mono-num text-sm font-bold text-brass-ink underline"
+                      >
+                        {OPERATOR.email}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
                     <button
                       type="button"
-                      onClick={() => goToStep(item.number)}
-                      aria-label={`Schritt ${item.number}: ${item.short}${done ? ' (erledigt)' : ''}`}
-                      className={`${baseClass} border-stone-rule bg-ivory-paper text-ink hover:border-basalt`}
+                      onClick={() =>
+                        downloadJsonFile(
+                          `company-facts-${normalizedSlug || 'client'}.json`,
+                          success.companyFacts
+                        )
+                      }
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 border-2 border-basalt bg-basalt px-5 text-xs font-extrabold text-ivory transition-colors hover:bg-basalt-raised"
                     >
-                      {inner}
+                      <Download className="h-4 w-4 text-brass" aria-hidden="true" />
+                      <span>
+                        {isDe ? 'company-facts.json herunterladen' : 'Download company-facts.json'}
+                      </span>
                     </button>
-                  ) : (
-                    <span
-                      aria-disabled="true"
-                      className={`${baseClass} border-stone-rule/70 bg-ivory text-muted`}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadJsonFile(
+                          `website-brief-${normalizedSlug || 'client'}.json`,
+                          success.websiteBrief
+                        )
+                      }
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 border-2 border-basalt bg-white px-5 text-xs font-extrabold text-ink transition-colors hover:bg-stone"
                     >
-                      {inner}
+                      <Download className="h-4 w-4 text-brass-ink" aria-hidden="true" />
+                      <span>
+                        {isDe ? 'website-brief.json herunterladen' : 'Download website-brief.json'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+                {/* Progress Bar & Step Tabs */}
+                <div className="mb-6 border border-stone-rule bg-ivory-paper p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
+                      {isDe ? `SCHRITT ${step} VON 6` : `STEP ${step} OF 6`}
                     </span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                    <span className="font-mono-num text-xs font-bold text-ink">
+                      {progressPercent} %
+                    </span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label={isDe ? 'Onboarding-Fortschritt' : 'Onboarding progress'}
+                    aria-valuenow={progressPercent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="mt-2 h-2 w-full bg-stone"
+                  >
+                    <div
+                      className="h-full bg-basalt transition-all duration-200"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                    {stepsMeta.map((s) => {
+                      const Icon = s.icon;
+                      const isCurrent = step === s.num;
+                      const isDone = step > s.num;
+                      return (
+                        <button
+                          key={s.num}
+                          type="button"
+                          onClick={() => {
+                            if (s.num < step || !validateStep(step)) {
+                              setStepError('');
+                              setStep(s.num);
+                            }
+                          }}
+                          className={`flex min-h-[44px] items-center gap-2 border px-2.5 py-2 text-left text-xs font-bold transition-colors ${
+                            isCurrent
+                              ? 'border-basalt bg-basalt text-ivory'
+                              : isDone
+                                ? 'border-signal bg-signal-soft text-signal'
+                                : 'border-stone-rule bg-white text-body hover:border-basalt'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{isDe ? s.de : s.en}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-        <form
-          onSubmit={handleFormSubmit}
-          noValidate
-          aria-labelledby="onboarding-step-heading"
-          className="border-2 border-basalt bg-ivory-paper"
-        >
-          <div className="h-1 w-full bg-brass" aria-hidden="true" />
-          <div className="p-5 sm:p-8">
-            <p className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.12em] text-brass-ink">
-              {currentStepMeta.sub}
-            </p>
-            <h1
-              id="onboarding-step-heading"
-              ref={stepHeadingRef}
-              tabIndex={-1}
-              className="mt-1.5 text-2xl font-extrabold leading-[1.15] tracking-[-0.025em] text-ink outline-none sm:text-3xl"
-            >
-              {currentStepMeta.title}
-            </h1>
-            <p className="mt-2.5 max-w-[62ch] text-sm leading-relaxed text-body">
-              {currentStepMeta.intro}
-            </p>
-
-            {submitError ? (
-              <div
-                role="alert"
-                aria-live="assertive"
-                className="mt-5 flex items-start gap-2.5 border-l-4 border-loss bg-loss-soft p-3.5 text-sm font-semibold leading-relaxed text-loss"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{submitError}</span>
-              </div>
-            ) : null}
-
-            <div className="mt-6">
-              {step === 1 ? <ContactStep {...stepProps} /> : null}
-              {step === 2 ? <AddressStep {...stepProps} /> : null}
-              {step === 3 ? <ProjectStep {...stepProps} /> : null}
-              {step === 4 ? <ContentStep {...stepProps} /> : null}
-              {step === 5 ? <ChannelsStep {...stepProps} toggleChannel={toggleChannel} /> : null}
-              {step === 6 ? (
-                <UploadsStep
-                  uploads={form.uploads}
-                  active={uploads.active}
-                  noPhotos={form.noPhotos}
-                  errors={stepErrors}
-                  onAddFiles={uploads.addFiles}
-                  onRetry={uploads.retry}
-                  onRemoveActive={uploads.removeActive}
-                  onRemoveUploaded={uploads.removeUploaded}
-                  onToggleNoPhotos={(checked) => updateField('noPhotos', checked)}
-                />
-              ) : null}
-              {step === 7 ? (
-                <SummaryStep
-                  form={form}
-                  errors={stepErrors}
-                  updateField={updateField}
-                  onEditStep={goToStep}
-                  honeypot={honeypot}
-                  onHoneypotChange={setHoneypot}
-                  submitting={submitting}
-                />
-              ) : null}
-            </div>
-
-            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-stone-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
-              {step > 1 ? (
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  disabled={submitting}
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 border border-stone-rule bg-ivory-paper px-5 text-sm font-bold text-ink transition-colors hover:border-basalt disabled:cursor-not-allowed disabled:opacity-60"
+                {/* Engraved Multi-Step Form */}
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="border-2 border-basalt bg-ivory-paper p-5 sm:p-8"
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Zurück</span>
-                </button>
-              ) : (
-                <span className="hidden text-xs leading-relaxed text-muted sm:block">
-                  Ihre Angaben bleiben auf diesem Gerät gespeichert.
-                </span>
-              )}
+                  {/* Honeypot */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="website_hp">Leave empty</label>
+                    <input
+                      id="website_hp"
+                      name="website_hp"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website_hp}
+                      onChange={(e) => updateField('website_hp', e.target.value)}
+                    />
+                  </div>
 
-              {step < ONBOARDING_STEP_COUNT ? (
-                <button
-                  type="button"
-                  onClick={goNext}
-                  disabled={uploads.busy || submitting}
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-basalt px-6 text-sm font-extrabold text-ivory transition-colors hover:bg-basalt-raised disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {uploads.busy ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin text-brass" aria-hidden="true" />
-                      <span>Uploads werden verarbeitet…</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Weiter</span>
-                      <ArrowRight className="h-4 w-4 text-brass" aria-hidden="true" />
-                    </>
+                  {stepError && (
+                    <div
+                      role="alert"
+                      aria-live="assertive"
+                      className="mb-6 flex items-start gap-2.5 border-l-4 border-loss bg-loss-soft p-4 text-sm font-semibold text-loss"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{stepError}</span>
+                    </div>
                   )}
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={submitting || uploads.busy}
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-basalt px-6 text-sm font-extrabold text-ivory transition-colors hover:bg-basalt-raised disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin text-brass" aria-hidden="true" />
-                      <span>Wird gesendet…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4 text-brass" aria-hidden="true" />
-                      <span>Angaben absenden</span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        </form>
 
-        <div className="mt-5 flex flex-col gap-2 text-xs leading-relaxed text-muted sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <p className="max-w-[52ch]">
-            Pflichtfelder sind mit * markiert. Alles andere ist optional. Ihr Entwurf wird
-            automatisch auf diesem Gerät gespeichert, bis Sie absenden.
-          </p>
-          <p className="shrink-0">
-            Fragen?{' '}
-            <a
-              href={`mailto:${OPERATOR.email}`}
-              className="inline-flex items-center gap-1 font-semibold text-brass-ink underline underline-offset-2 hover:text-ink"
-            >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              {OPERATOR.email}
-            </a>
-          </p>
-        </div>
+                  {/* STEP 1: COMPANY, ADDRESS, TAX & REGISTER */}
+                  {step === 1 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-stone-rule pb-4">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                          {isDe
+                            ? '1. Firma, Anschrift, UID & Registerdaten'
+                            : '1. Legal Entity, Address, VAT/UID & Register'}
+                        </h2>
+                        <p className="mt-1 text-sm text-body">
+                          {isDe
+                            ? 'Alle Pflichtangaben für Impressum / Legal Notice und unseren automatischen Rechts-Vorcheck.'
+                            : 'All mandatory details for your Legal Notice / Impressum and automated legal precheck.'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                        <div>
+                          <label htmlFor="primaryMarket" className={labelClass}>
+                            {isDe ? 'Hauptmarkt / Sitz *' : 'Primary Market / HQ *'}
+                          </label>
+                          <select
+                            id="primaryMarket"
+                            value={form.primaryMarket}
+                            onChange={(e) => handleMarketChange(e.target.value as Market)}
+                            className={inputClass}
+                          >
+                            {MARKETS.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {isDe ? m.labelDe : m.labelEn}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label htmlFor="websiteLanguages" className={labelClass}>
+                            {isDe ? 'Sprache(n) der Website' : 'Website Language(s)'}
+                          </label>
+                          <input
+                            id="websiteLanguages"
+                            type="text"
+                            placeholder={isDe ? 'z. B. Deutsch, Englisch' : 'e.g. English, German'}
+                            value={form.websiteLanguages}
+                            onChange={(e) => updateField('websiteLanguages', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+
+                        <div>
+                          <span className={labelClass}>
+                            {isDe ? 'Kundentyp' : 'Customer Model'}
+                          </span>
+                          <div className="mt-1.5 grid grid-cols-3 gap-2">
+                            {(['b2b', 'b2c', 'mixed'] as const).map((mode) => (
+                              <button
+                                key={mode}
+                                type="button"
+                                aria-pressed={form.b2cOrB2b === mode}
+                                onClick={() => updateField('b2cOrB2b', mode)}
+                                className={`min-h-[48px] border text-xs font-bold uppercase transition-colors ${
+                                  form.b2cOrB2b === mode
+                                    ? 'border-basalt bg-basalt text-brass'
+                                    : 'border-stone-rule bg-white text-ink hover:border-basalt'
+                                }`}
+                              >
+                                {mode === 'mixed' ? (isDe ? 'Beides' : 'Both') : mode.toUpperCase()}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className={labelClass}>
+                          {isDe ? 'Zielmärkte (Mehrfachauswahl)' : 'Target Markets (select all that apply)'}
+                        </span>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {MARKETS.map((m) => {
+                            const selected = form.targetMarkets.includes(m.id);
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => toggleTargetMarket(m.id)}
+                                className={`inline-flex min-h-[44px] items-center gap-1.5 border px-3 text-xs font-bold transition-colors ${
+                                  selected
+                                    ? 'border-basalt bg-basalt text-ivory'
+                                    : 'border-stone-rule bg-white text-body hover:border-basalt'
+                                }`}
+                              >
+                                {selected && <Check className="h-3.5 w-3.5 text-brass" aria-hidden="true" />}
+                                <span>{m.id.toUpperCase()}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="companyName" className={labelClass}>
+                            {isDe ? 'Vollständiger Firmenname *' : 'Full Legal Company Name *'}
+                          </label>
+                          <input
+                            id="companyName"
+                            type="text"
+                            required
+                            autoComplete="organization"
+                            placeholder={isDe ? 'z. B. Muster Bau GmbH' : 'e.g. Apex Solar Ltd'}
+                            value={form.companyName}
+                            onChange={(e) => updateField('companyName', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="tradeName" className={labelClass}>
+                            {isDe ? 'Marken-/Geschäftsbezeichnung (falls abweichend)' : 'Trading / Brand Name (if different)'}
+                          </label>
+                          <input
+                            id="tradeName"
+                            type="text"
+                            value={form.tradeName}
+                            onChange={(e) => updateField('tradeName', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="legalForm" className={labelClass}>
+                            {isDe ? 'Rechtsform' : 'Legal Form'}
+                          </label>
+                          <input
+                            id="legalForm"
+                            type="text"
+                            placeholder={isDe ? 'z. B. GmbH, Einzelunternehmen, KG, AG' : 'e.g. Ltd, LLC, Sole Trader'}
+                            value={form.legalForm}
+                            onChange={(e) => updateField('legalForm', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="ownerOrRepresentative" className={labelClass}>
+                            {isDe ? 'Geschäftsführer / Inhaber (Vor- & Nachname)' : 'Managing Director / Owner (Full Name)'}
+                          </label>
+                          <input
+                            id="ownerOrRepresentative"
+                            type="text"
+                            autoComplete="name"
+                            value={form.ownerOrRepresentative}
+                            onChange={(e) => updateField('ownerOrRepresentative', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
+                        <div className="md:col-span-2">
+                          <label htmlFor="street" className={labelClass}>
+                            {isDe ? 'Straße & Hausnummer (kein Postfach) *' : 'Street Address (no PO box) *'}
+                          </label>
+                          <input
+                            id="street"
+                            type="text"
+                            required
+                            autoComplete="street-address"
+                            value={form.street}
+                            onChange={(e) => updateField('street', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="postalCode" className={labelClass}>
+                            {isDe ? 'PLZ *' : 'Postal / Eircode / ZIP *'}
+                          </label>
+                          <input
+                            id="postalCode"
+                            type="text"
+                            required
+                            autoComplete="postal-code"
+                            value={form.postalCode}
+                            onChange={(e) => updateField('postalCode', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="city" className={labelClass}>
+                            {isDe ? 'Ort / Stadt *' : 'City *'}
+                          </label>
+                          <input
+                            id="city"
+                            type="text"
+                            required
+                            autoComplete="address-level2"
+                            value={form.city}
+                            onChange={(e) => updateField('city', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                        <div>
+                          <label htmlFor="country" className={labelClass}>
+                            {isDe ? 'Land' : 'Country'}
+                          </label>
+                          <input
+                            id="country"
+                            type="text"
+                            autoComplete="country-name"
+                            value={form.country}
+                            onChange={(e) => updateField('country', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="email" className={labelClass}>
+                            {isDe ? 'Offizielle Kontakt-E-Mail *' : 'Official Contact Email *'}
+                          </label>
+                          <input
+                            id="email"
+                            type="email"
+                            required
+                            inputMode="email"
+                            autoComplete="email"
+                            placeholder="office@firma.at"
+                            value={form.email}
+                            onChange={(e) => updateField('email', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="billingEmail" className={labelClass}>
+                            {isDe ? 'Rechnungs-E-Mail (falls abweichend)' : 'Billing Email (if different)'}
+                          </label>
+                          <input
+                            id="billingEmail"
+                            type="email"
+                            inputMode="email"
+                            value={form.billingEmail}
+                            onChange={(e) => updateField('billingEmail', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="phone" className={labelClass}>
+                            {isDe ? 'Telefonnummer (Impressum & Click-to-Call)' : 'Business Phone (Legal & Click-to-Call)'}
+                          </label>
+                          <input
+                            id="phone"
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            placeholder="+43 1 234 56 78"
+                            value={form.phone}
+                            onChange={(e) => updateField('phone', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="whatsapp" className={labelClass}>
+                            {isDe ? 'WhatsApp Business (optional)' : 'WhatsApp Business (optional)'}
+                          </label>
+                          <input
+                            id="whatsapp"
+                            type="tel"
+                            inputMode="tel"
+                            value={form.whatsapp}
+                            onChange={(e) => updateField('whatsapp', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="websiteUrl" className={labelClass}>
+                            {isDe ? 'Aktuelle Website / Wunsch-Domain' : 'Current Website / Target Domain'}
+                          </label>
+                          <input
+                            id="websiteUrl"
+                            type="url"
+                            inputMode="url"
+                            placeholder="https://www.beispiel.at"
+                            value={form.websiteUrl}
+                            onChange={(e) => updateField('websiteUrl', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="border-t border-stone-rule pt-5">
+                        <p className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
+                          {isDe ? 'UID, REGISTER, KAMMER & VERSICHERUNG' : 'VAT / UID, REGISTER, CHAMBER & INSURANCE'}
+                        </p>
+                        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+                          <div>
+                            <label htmlFor="uidOrVat" className={labelClass}>
+                              {isDe ? taxLabels.uidDe : taxLabels.uidEn}
+                            </label>
+                            <input
+                              id="uidOrVat"
+                              type="text"
+                              placeholder={taxLabels.uidPlaceholder}
+                              value={form.uidOrVat}
+                              onChange={(e) => updateField('uidOrVat', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                          {form.primaryMarket === 'de' && (
+                            <div>
+                              <label htmlFor="economicId" className={labelClass}>
+                                {isDe ? 'Wirtschafts-IdNr. (W-IdNr., falls bekannt)' : 'Economic ID (W-IdNr., if issued)'}
+                              </label>
+                              <input
+                                id="economicId"
+                                type="text"
+                                placeholder="DE123456789-00001"
+                                value={form.economicId}
+                                onChange={(e) => updateField('economicId', e.target.value)}
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+                          <div>
+                            <label htmlFor="registerNumber" className={labelClass}>
+                              {isDe ? taxLabels.regNumDe : taxLabels.regNumEn}
+                            </label>
+                            <input
+                              id="registerNumber"
+                              type="text"
+                              placeholder={taxLabels.regNumPlaceholder}
+                              value={form.registerNumber}
+                              onChange={(e) => updateField('registerNumber', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="registerCourtOrPlace" className={labelClass}>
+                              {isDe ? taxLabels.regCourtDe : taxLabels.regCourtEn}
+                            </label>
+                            <input
+                              id="registerCourtOrPlace"
+                              type="text"
+                              placeholder={taxLabels.regCourtPlaceholder}
+                              value={form.registerCourtOrPlace}
+                              onChange={(e) => updateField('registerCourtOrPlace', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="chamberOrAuthority" className={labelClass}>
+                              {isDe ? taxLabels.chamberDe : taxLabels.chamberEn}
+                            </label>
+                            <input
+                              id="chamberOrAuthority"
+                              type="text"
+                              value={form.chamberOrAuthority}
+                              onChange={(e) => updateField('chamberOrAuthority', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="businessPurpose" className={labelClass}>
+                              {isDe
+                                ? 'Unternehmensgegenstand (AT Pflicht nach § 25 MedienG)'
+                                : 'Business Activity / Object'}
+                            </label>
+                            <input
+                              id="businessPurpose"
+                              type="text"
+                              placeholder={isDe ? 'z. B. Planung & Installation von Wärmepumpen und PV-Anlagen' : 'e.g. Design and installation of commercial HVAC systems'}
+                              value={form.businessPurpose}
+                              onChange={(e) => updateField('businessPurpose', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="professionTitleAndLaw" className={labelClass}>
+                              {isDe
+                                ? 'Reglementierter Beruf, Verleihungsstaat & Berufsrecht (falls zutreffend)'
+                                : 'Regulated Profession, Awarding Country & Rules (if applicable)'}
+                            </label>
+                            <input
+                              id="professionTitleAndLaw"
+                              type="text"
+                              placeholder={isDe ? 'z. B. Facharzt für Dermatologie (AT), ÄrzteG' : 'e.g. Solicitor (Ireland), Law Society'}
+                              value={form.professionTitleAndLaw}
+                              onChange={(e) => updateField('professionTitleAndLaw', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="liabilityInsurance" className={labelClass}>
+                              {isDe
+                                ? 'Berufshaftpflicht (Versicherer, Deckungssumme, Geltungsbereich)'
+                                : 'Professional Indemnity Insurance (Insurer, Coverage, Scope)'}
+                            </label>
+                            <input
+                              id="liabilityInsurance"
+                              type="text"
+                              placeholder={isDe ? 'z. B. Wiener Städtische, 5 Mio. EUR, EU-weit' : 'e.g. Allianz, EUR 5M coverage, EU-wide'}
+                              value={form.liabilityInsurance}
+                              onChange={(e) => updateField('liabilityInsurance', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 2: PRIVACY, TOOLS & OUTREACH */}
+                  {step === 2 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-stone-rule pb-4">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                          {isDe
+                            ? '2. Datenschutz, Tools, Hosting & Outreach'
+                            : '2. Privacy, Existing Tools, Hosting & Outreach'}
+                        </h2>
+                        <p className="mt-1 text-sm text-body">
+                          {isDe
+                            ? 'Damit Ihre Datenschutzerklärung, Consent-Einstellungen und alle Auftragsverarbeiter zu 100 % zu Ihrem echten Tech-Stack passen.'
+                            : 'Ensures your Privacy Policy, consent banner, and sub-processor disclosures match your real tech stack.'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="dpoAppointed" className={labelClass}>
+                            {isDe ? 'Datenschutzbeauftragter (DSB) benannt?' : 'Data Protection Officer (DPO) appointed?'}
+                          </label>
+                          <select
+                            id="dpoAppointed"
+                            value={form.dpoAppointed}
+                            onChange={(e) =>
+                              updateField('dpoAppointed', e.target.value as 'no' | 'yes' | 'unknown')
+                            }
+                            className={inputClass}
+                          >
+                            <option value="no">{isDe ? 'Nein' : 'No'}</option>
+                            <option value="yes">{isDe ? 'Ja' : 'Yes'}</option>
+                            <option value="unknown">{isDe ? 'Unklar / bitte prüfen' : 'Not sure'}</option>
+                          </select>
+                        </div>
+                        {form.dpoAppointed === 'yes' && (
+                          <div>
+                            <label htmlFor="dpoContact" className={labelClass}>
+                              {isDe ? 'Name & Kontakt des DSB' : 'DPO Name & Contact'}
+                            </label>
+                            <input
+                              id="dpoContact"
+                              type="text"
+                              value={form.dpoContact}
+                              onChange={(e) => updateField('dpoContact', e.target.value)}
+                              className={inputClass}
+                            />
+                          </div>
+                        )}
+                        <div>
+                          <label htmlFor="hostingProvider" className={labelClass}>
+                            {isDe ? 'Aktueller Domain-/Hosting-Anbieter' : 'Current Domain / Hosting Provider'}
+                          </label>
+                          <input
+                            id="hostingProvider"
+                            type="text"
+                            placeholder="z. B. World4You, Hetzner, IONOS, Cloudflare, GoDaddy"
+                            value={form.hostingProvider}
+                            onChange={(e) => updateField('hostingProvider', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="outreachPlanned" className={labelClass}>
+                            {isDe ? 'Newsletter oder E-Mail-Outreach geplant?' : 'Newsletter or Email Outreach planned?'}
+                          </label>
+                          <select
+                            id="outreachPlanned"
+                            value={form.outreachPlanned}
+                            onChange={(e) =>
+                              updateField('outreachPlanned', e.target.value as 'no' | 'yes' | 'unknown')
+                            }
+                            className={inputClass}
+                          >
+                            <option value="no">{isDe ? 'Nein' : 'No'}</option>
+                            <option value="yes">{isDe ? 'Ja' : 'Yes'}</option>
+                            <option value="unknown">{isDe ? 'Später eventuell' : 'Maybe later'}</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label htmlFor="euOrUkRepresentative" className={labelClass}>
+                            {isDe ? 'EU-/UK-Vertreter Art. 27 (nur falls Sitz außerhalb EU/UK)' : 'EU/UK Art. 27 Representative (if outside EU/UK)'}
+                          </label>
+                          <input
+                            id="euOrUkRepresentative"
+                            type="text"
+                            value={form.euOrUkRepresentative}
+                            onChange={(e) => updateField('euOrUkRepresentative', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="specialDataCategories" className={labelClass}>
+                            {isDe
+                              ? 'Besondere Daten / Zahlungen (z. B. Gesundheitsdaten Art. 9, HIPAA, Stripe)'
+                              : 'Sensitive Data / Payments (e.g. Health Art. 9, HIPAA, Stripe)'}
+                          </label>
+                          <input
+                            id="specialDataCategories"
+                            type="text"
+                            placeholder={isDe ? 'z. B. Nein / Patientenanamnese / Online-Zahlung' : 'e.g. None / Patient intake / Online checkout'}
+                            value={form.specialDataCategories}
+                            onChange={(e) => updateField('specialDataCategories', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="existingTools" className={labelClass}>
+                          {isDe
+                            ? 'Alle eingesetzten Tools, Tracker & Dienstleister (CRM, Ads, Kalender, Mail)'
+                            : 'All Used Tools, Trackers & Processors (CRM, Ads, Calendar, Email)'}
+                        </label>
+                        <textarea
+                          id="existingTools"
+                          rows={3}
+                          placeholder={
+                            isDe
+                              ? 'z. B. Google Ads, Meta Pixel, HubSpot, Pipedrive, Cal.com, Doctolib, Microsoft 365, Brevo'
+                              : 'e.g. Google Ads, Meta Pixel, HubSpot, Cal.com, Google Workspace, Stripe'
+                          }
+                          value={form.existingTools}
+                          onChange={(e) => updateField('existingTools', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 3: OFFER, NICHE & VERIFIED CONVERSION FACTS */}
+                  {step === 3 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-stone-rule pb-4">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                          {isDe
+                            ? '3. Angebot, Branche & belegbare Conversion-Fakten'
+                            : '3. Offer, Industry & Verified Conversion Facts'}
+                        </h2>
+                        <p className="mt-1 text-sm text-body">
+                          {isDe
+                            ? 'Wir erfinden niemals Zahlen, Bewertungen oder Garantien. Alles, was Sie hier belegen, macht Ihre Website maximal überzeugend.'
+                            : 'We never fabricate stats, reviews, or guarantees. Every real fact you enter here directly lifts your conversion rate.'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="industry" className={labelClass}>
+                            {isDe ? 'Genaue Branche' : 'Exact Industry'}
+                          </label>
+                          <input
+                            id="industry"
+                            type="text"
+                            placeholder={isDe ? 'z. B. Photovoltaik & Wärmepumpen, Ästhetik-Klinik, Kanzlei' : 'e.g. Heat Pumps & Solar, Aesthetic Clinic, Law Firm'}
+                            value={form.industry}
+                            onChange={(e) => updateField('industry', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="serviceRegion" className={labelClass}>
+                            {isDe ? 'Einzugsgebiet / Regionen / Stadtteile' : 'Service Area / Regions / Cities'}
+                          </label>
+                          <input
+                            id="serviceRegion"
+                            type="text"
+                            placeholder={isDe ? 'z. B. Wien (alle Bezirke), Mödling, Klosterneuburg' : 'e.g. Greater Dublin, Wicklow & Kildare'}
+                            value={form.serviceRegion}
+                            onChange={(e) => updateField('serviceRegion', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="foundedYear" className={labelClass}>
+                            {isDe ? 'Gründungsjahr / Jahre Erfahrung' : 'Founded Year / Years in Business'}
+                          </label>
+                          <input
+                            id="foundedYear"
+                            type="text"
+                            placeholder={isDe ? 'z. B. Seit 2012 (14 Jahre Erfahrung)' : 'e.g. Founded 2012 (14+ years)'}
+                            value={form.foundedYear}
+                            onChange={(e) => updateField('foundedYear', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="verifiedProjectCount" className={labelClass}>
+                            {isDe ? 'Belegbare Projekt-/Installations-/Kundenzahl' : 'Verified Project / Installation / Client Count'}
+                          </label>
+                          <input
+                            id="verifiedProjectCount"
+                            type="text"
+                            placeholder={isDe ? 'z. B. 420+ abgeschlossene Anlagen (nur echte Zahl)' : 'e.g. 420+ completed installations (verified only)'}
+                            value={form.verifiedProjectCount}
+                            onChange={(e) => updateField('verifiedProjectCount', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="mainOffer" className={labelClass}>
+                          {isDe ? 'Hauptangebot / Primäres Ziel der Website' : 'Main Offer / Primary CTA Goal'}
+                        </label>
+                        <textarea
+                          id="mainOffer"
+                          rows={2}
+                          placeholder={
+                            isDe
+                              ? 'z. B. Kostenlose Vor-Ort-Besichtigung & Fördercheck inkl. schriftlichem Fixpreisangebot'
+                              : 'e.g. Free site survey & grant eligibility check with written fixed-price quote'
+                          }
+                          value={form.mainOffer}
+                          onChange={(e) => updateField('mainOffer', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="targetAudience" className={labelClass}>
+                            {isDe ? 'Wunschkunden & häufigste Probleme' : 'Ideal Customers & Core Pain Points'}
+                          </label>
+                          <textarea
+                            id="targetAudience"
+                            rows={3}
+                            value={form.targetAudience}
+                            onChange={(e) => updateField('targetAudience', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="uspDifferentiator" className={labelClass}>
+                            {isDe ? 'Konkretes Alleinstellungsmerkmal (USP)' : 'Concrete Differentiator vs. Competitors'}
+                          </label>
+                          <textarea
+                            id="uspDifferentiator"
+                            rows={3}
+                            placeholder={isDe ? 'z. B. 100 % eigene Monteure, Fixpreis, 24h-Notdienst' : 'e.g. 100% in-house certified engineers, fixed pricing'}
+                            value={form.uspDifferentiator}
+                            onChange={(e) => updateField('uspDifferentiator', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="coreServices" className={labelClass}>
+                          {isDe ? 'Kernleistungen (3 bis 6 Hauptleistungen)' : 'Core Services (3 to 6 main services)'}
+                        </label>
+                        <textarea
+                          id="coreServices"
+                          rows={3}
+                          value={form.coreServices}
+                          onChange={(e) => updateField('coreServices', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="responseSla" className={labelClass}>
+                            {isDe ? 'Garantierte Rückmeldezeit auf Anfragen (SLA)' : 'Guaranteed Response Time (SLA)'}
+                          </label>
+                          <input
+                            id="responseSla"
+                            type="text"
+                            placeholder={isDe ? 'z. B. innerhalb von 2 Werktagsstunden' : 'e.g. within 4 business hours'}
+                            value={form.responseSla}
+                            onChange={(e) => updateField('responseSla', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="emergencyPhone" className={labelClass}>
+                            {isDe ? 'Notdienst-Nummer (falls vorhanden)' : 'Emergency Phone (if applicable)'}
+                          </label>
+                          <input
+                            id="emergencyPhone"
+                            type="tel"
+                            inputMode="tel"
+                            value={form.emergencyPhone}
+                            onChange={(e) => updateField('emergencyPhone', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="openingHours" className={labelClass}>
+                            {isDe ? 'Öffnungszeiten / Erreichbarkeit' : 'Opening Hours / Availability'}
+                          </label>
+                          <input
+                            id="openingHours"
+                            type="text"
+                            placeholder={isDe ? 'Mo–Fr 08:00–17:00 Uhr' : 'Mon–Fri 8:00 AM–5:00 PM'}
+                            value={form.openingHours}
+                            onChange={(e) => updateField('openingHours', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="bookingUrl" className={labelClass}>
+                            {isDe ? 'Online-Terminbuchungs-Link (Cal.com, Calendly, Doctolib)' : 'Booking Link (Cal.com, Calendly, etc.)'}
+                          </label>
+                          <input
+                            id="bookingUrl"
+                            type="url"
+                            inputMode="url"
+                            placeholder="https://cal.com/..."
+                            value={form.bookingUrl}
+                            onChange={(e) => updateField('bookingUrl', e.target.value)}
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="pricingOrGuarantee" className={labelClass}>
+                            {isDe ? 'Preisrahmen, Förderungen & Garantien (inkl. MwSt.-Hinweis)' : 'Pricing Ranges, Grants & Guarantees'}
+                          </label>
+                          <textarea
+                            id="pricingOrGuarantee"
+                            rows={2}
+                            value={form.pricingOrGuarantee}
+                            onChange={(e) => updateField('pricingOrGuarantee', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="existingReviewsSource" className={labelClass}>
+                            {isDe ? 'Verifizierte Bewertungen (Google-Score, Anzahl & Profil-Link)' : 'Verified Reviews (Google rating, count & link)'}
+                          </label>
+                          <textarea
+                            id="existingReviewsSource"
+                            rows={2}
+                            placeholder={isDe ? 'z. B. 4,9 Sterne aus 87 Google-Bewertungen + Link' : 'e.g. 4.9 stars from 87 Google reviews + URL'}
+                            value={form.existingReviewsSource}
+                            onChange={(e) => updateField('existingReviewsSource', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="certificationsAndBadges" className={labelClass}>
+                            {isDe ? 'Zertifikate, Gütesiegel, Partner & Kassenverträge' : 'Certifications, Accreditations & Partner Badges'}
+                          </label>
+                          <textarea
+                            id="certificationsAndBadges"
+                            rows={2}
+                            placeholder={isDe ? 'z. B. Meisterbetrieb, TÜV, ISO 9001, Fronius Partner' : 'e.g. SEAI Registered, Safe Electric, ISO 9001'}
+                            value={form.certificationsAndBadges}
+                            onChange={(e) => updateField('certificationsAndBadges', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="brandColorsOrStyle" className={labelClass}>
+                            {isDe ? 'Markenfarben (Hex), Stil & Social-Media-Links' : 'Brand Colors (Hex), Visual Style & Social Links'}
+                          </label>
+                          <textarea
+                            id="brandColorsOrStyle"
+                            rows={2}
+                            value={form.brandColorsOrStyle}
+                            onChange={(e) => updateField('brandColorsOrStyle', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                          <label htmlFor="frequentObjectionsFaq" className={labelClass}>
+                            {isDe
+                              ? 'Häufigste Kundenfragen & Einwände (für die Einwand-FAQ)'
+                              : 'Most Common Customer Questions & Objections (for FAQ)'}
+                          </label>
+                          <textarea
+                            id="frequentObjectionsFaq"
+                            rows={3}
+                            placeholder={isDe ? 'z. B. Wie lange dauert der Einbau? Welche Förderung gibt es? Ist das Erstgespräch kostenlos?' : 'e.g. How long does installation take? What grants apply? Is the quote free?'}
+                            value={form.frequentObjectionsFaq}
+                            onChange={(e) => updateField('frequentObjectionsFaq', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="socialLinks" className={labelClass}>
+                            {isDe ? 'Social-Media-Profile (LinkedIn, Instagram, YouTube, etc.)' : 'Social Media Profiles (LinkedIn, Instagram, YouTube)'}
+                          </label>
+                          <textarea
+                            id="socialLinks"
+                            rows={3}
+                            value={form.socialLinks}
+                            onChange={(e) => updateField('socialLinks', e.target.value)}
+                            className={textareaClass}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 4: TEAM, CASE STUDIES & TESTIMONIALS */}
+                  {step === 4 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-stone-rule pb-4">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                          {isDe
+                            ? '4. Team, Referenzprojekte & Kundenstimmen'
+                            : '4. Team, Case Studies & Approved Testimonials'}
+                        </h2>
+                        <p className="mt-1 text-sm text-body">
+                          {isDe
+                            ? 'Echte Ansprechpartner, konkrete Projekte und freigegebene Stimmen ersetzen leere Platzhalter auf Ihrer Seite.'
+                            : 'Real people, concrete projects, and approved reviews replace placeholders with verifiable trust.'}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label htmlFor="teamMembersText" className={labelClass}>
+                          {isDe
+                            ? 'Team-Mitglieder / Ansprechpartner (für /team & Hero — 1 Person pro Zeile)'
+                            : 'Team Members / Key Contacts (for /team & Hero — 1 person per line)'}
+                        </label>
+                        <textarea
+                          id="teamMembersText"
+                          rows={5}
+                          placeholder={
+                            isDe
+                              ? 'Titel & Name | Rolle | Qualifikation/Kammer | 1–2 Sätze faktenbasierte Bio\nBeispiel: Ing. Thomas Muster | Geschäftsführer | Baumeister seit 2014 | Über 200 sanierte Objekte in Wien.'
+                              : 'Title & Name | Role | Qualification/Registration | 1-2 sentence factual bio\nExample: Dr. Sarah Doyle | Medical Director | IMC #123456 | 12 years clinical experience in Dublin.'
+                          }
+                          value={form.teamMembersText}
+                          onChange={(e) => updateField('teamMembersText', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="caseStudiesText" className={labelClass}>
+                          {isDe
+                            ? 'Konkrete Referenzprojekte / Fallbeispiele (Ort, Ausgangslage, Lösung, Ergebnis)'
+                            : 'Concrete Reference Projects / Case Studies (Location, Challenge, Solution, Result)'}
+                        </label>
+                        <textarea
+                          id="caseStudiesText"
+                          rows={4}
+                          placeholder={
+                            isDe
+                              ? 'Beispiel: Einfamilienhaus 180 m² in Mödling | Ölheizung ersetzt durch 12 kW Luft-Wärmepumpe | Einbau in 3 Tagen.'
+                              : 'Example: 180 sqm detached home in Wicklow | Oil boiler replaced with 12 kW heat pump | Installed in 3 days.'
+                          }
+                          value={form.caseStudiesText}
+                          onChange={(e) => updateField('caseStudiesText', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="testimonialsText" className={labelClass}>
+                          {isDe
+                            ? 'Freigegebene Kundenstimmen (nur mit Zustimmung; bei Ärzten keine Behandlungsergebnisse!)'
+                            : 'Approved Client Testimonials (written approval required; no clinical outcome claims for clinics)'}
+                        </label>
+                        <textarea
+                          id="testimonialsText"
+                          rows={4}
+                          placeholder={
+                            isDe
+                              ? 'Zitat | Name + Rolle/Firma (oder Initialen) | Verifikationsquelle (z. B. Google)'
+                              : 'Quote | Full Name + Role/Company (or initials) | Verification source (e.g. Google)'
+                          }
+                          value={form.testimonialsText}
+                          onChange={(e) => updateField('testimonialsText', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="extraNotes" className={labelClass}>
+                          {isDe
+                            ? 'Sonstige Wünsche, wichtige Hinweise oder No-Gos'
+                            : 'Additional Notes, Special Requirements or No-Gos'}
+                        </label>
+                        <textarea
+                          id="extraNotes"
+                          rows={3}
+                          value={form.extraNotes}
+                          onChange={(e) => updateField('extraNotes', e.target.value)}
+                          className={textareaClass}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 5: LOGOS, PHOTOS & VIDEOS */}
+                  {step === 5 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-stone-rule pb-4">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                          {isDe
+                            ? '5. Logos, Fotos & Videos hochladen'
+                            : '5. Upload Logos, Photos & Videos'}
+                        </h2>
+                        <p className="mt-1 text-sm text-body">
+                          {isDe
+                            ? 'Alle Dateien landen verschlüsselt in einem privaten Projektspeicher (nicht öffentlich). Große Videos bis 250 MB werden direkt übertragen.'
+                            : 'All files upload directly to a private encrypted storage bucket (never public). Large videos up to 250 MB are supported directly.'}
+                        </p>
+                      </div>
+
+                      {!storageReady && (
+                        <div className="border-l-4 border-brass bg-brass-soft p-4 text-xs leading-relaxed text-ink">
+                          {isDe
+                            ? 'Hinweis: Der direkte Datei-Upload-Bucket ist in dieser Umgebung noch nicht verbunden. Nutzen Sie einfach das Cloud-Link-Feld (Google Drive / Dropbox / WeTransfer) unten.'
+                            : 'Note: Direct file storage bucket is not connected in this environment yet. Simply paste your Google Drive / Dropbox / WeTransfer link below.'}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {UPLOAD_ZONES.map((zone) => {
+                          const zoneAssets = uploadedAssets.filter((a) => a.category === zone.category);
+                          const zoneUploading = uploading.filter((u) => u.category === zone.category);
+                          const inputId = `upload-${zone.category}`;
+                          return (
+                            <div
+                              key={zone.category}
+                              className={`flex flex-col justify-between border border-stone-rule bg-white p-4 ${
+                                zone.isVideo ? 'md:col-span-2' : ''
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-start justify-between gap-2">
+                                  <h3 className="text-sm font-extrabold text-ink">
+                                    {isDe ? zone.titleDe : zone.titleEn}
+                                  </h3>
+                                  {zone.isVideo ? (
+                                    <Film className="h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
+                                  ) : (
+                                    <FileImage className="h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
+                                  )}
+                                </div>
+                                <p className="mt-1 text-xs leading-relaxed text-body">
+                                  {isDe ? zone.descDe : zone.descEn}
+                                </p>
+
+                                <label
+                                  htmlFor={inputId}
+                                  className={`mt-3 flex min-h-[52px] cursor-pointer items-center justify-center gap-2 border-2 border-dashed px-3 py-3 text-xs font-bold transition-colors ${
+                                    storageReady
+                                      ? 'border-basalt/50 bg-ivory text-ink hover:border-basalt hover:bg-stone'
+                                      : 'cursor-not-allowed border-stone-rule bg-stone/40 text-muted'
+                                  }`}
+                                >
+                                  <Upload className="h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
+                                  <span>{isDe ? 'Dateien auswählen' : 'Select files'}</span>
+                                  <input
+                                    id={inputId}
+                                    type="file"
+                                    multiple
+                                    accept={zone.accept}
+                                    disabled={!storageReady}
+                                    onChange={(e) => void handleFilesSelected(zone.category, zone.maxMb, e)}
+                                    className="sr-only"
+                                  />
+                                </label>
+                              </div>
+
+                              {zoneUploading.length > 0 && (
+                                <ul className="mt-3 space-y-2">
+                                  {zoneUploading.map((u) => (
+                                    <li
+                                      key={u.localId}
+                                      className={`border p-2.5 text-xs ${
+                                        u.error
+                                          ? 'border-loss bg-loss-soft text-loss'
+                                          : 'border-stone-rule bg-ivory text-ink'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate font-semibold">{u.fileName}</span>
+                                        {u.error ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => dismissUploadError(u.localId)}
+                                            className="font-bold underline"
+                                          >
+                                            ×
+                                          </button>
+                                        ) : (
+                                          <span className="font-mono-num font-bold">{u.progress}%</span>
+                                        )}
+                                      </div>
+                                      {u.error ? (
+                                        <p className="mt-1 text-[11px]">{u.error}</p>
+                                      ) : (
+                                        <div className="mt-1.5 h-1.5 w-full bg-stone">
+                                          <div
+                                            className="h-full bg-signal transition-all duration-150"
+                                            style={{ width: `${u.progress}%` }}
+                                          />
+                                        </div>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+
+                              {zoneAssets.length > 0 && (
+                                <ul className="mt-3 space-y-1.5">
+                                  {zoneAssets.map((asset) => (
+                                    <li
+                                      key={asset.objectPath}
+                                      className="flex items-center justify-between gap-2 border border-signal/40 bg-signal-soft px-2.5 py-2 text-xs text-ink"
+                                    >
+                                      <div className="flex min-w-0 items-center gap-2">
+                                        <Check className="h-3.5 w-3.5 shrink-0 text-signal" aria-hidden="true" />
+                                        <span className="truncate font-semibold">{asset.originalName}</span>
+                                        <span className="shrink-0 font-mono-num text-[11px] text-muted">
+                                          {formatBytes(asset.sizeBytes)}
+                                        </span>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => removeUploadedAsset(asset.objectPath)}
+                                        aria-label={isDe ? `${asset.originalName} entfernen` : `Remove ${asset.originalName}`}
+                                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-loss hover:bg-loss-soft"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="border-t border-stone-rule pt-5">
+                        <label htmlFor="externalMediaUrl" className={labelClass}>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Link2 className="h-3.5 w-3.5 text-brass-ink" aria-hidden="true" />
+                            <span>
+                              {isDe
+                                ? 'Optional: Google Drive / Dropbox / WeTransfer-Link (für sehr große Rohordner)'
+                                : 'Optional: Google Drive / Dropbox / WeTransfer Link (for large raw folders)'}
+                            </span>
+                          </span>
+                        </label>
+                        <input
+                          id="externalMediaUrl"
+                          type="url"
+                          inputMode="url"
+                          placeholder="https://drive.google.com/drive/folders/..."
+                          value={form.externalMediaUrl}
+                          onChange={(e) => updateField('externalMediaUrl', e.target.value)}
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div className="space-y-3">
+                        <label
+                          htmlFor="noMediaYet"
+                          className="flex cursor-pointer items-start gap-3 border border-stone-rule bg-white p-3.5 text-xs leading-relaxed text-body"
+                        >
+                          <input
+                            id="noMediaYet"
+                            type="checkbox"
+                            checked={form.noMediaYet}
+                            onChange={(e) => updateField('noMediaYet', e.target.checked)}
+                            className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
+                          />
+                          <span>
+                            {isDe
+                              ? 'Ich habe aktuell noch keine fertigen Fotos/Videos. Bitte bauen Sie saubere Foto-Platzhalter (ohne Stock-Gesichter) ein, damit wir unsere echten Bilder später nachreichen können.'
+                              : 'I do not have final photos/videos yet. Please use clean photo slots (no stock faces) so we can drop in our authentic visuals later.'}
+                          </span>
+                        </label>
+
+                        <div className="border-2 border-basalt bg-ivory p-4">
+                          <label
+                            htmlFor="mediaRightsConfirmed"
+                            className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink"
+                          >
+                            <input
+                              id="mediaRightsConfirmed"
+                              type="checkbox"
+                              checked={form.mediaRightsConfirmed}
+                              onChange={(e) => updateField('mediaRightsConfirmed', e.target.checked)}
+                              className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
+                            />
+                            <span>
+                              <strong>
+                                {isDe
+                                  ? 'Rechte- & Einwilligungsbestätigung für Bilder/Videos:'
+                                  : 'Media Rights & Consent Confirmation:'}
+                              </strong>{' '}
+                              {isDe
+                                ? 'Ich bestätige, dass wir die erforderlichen Nutzungsrechte an allen hochgeladenen oder verlinkten Fotos, Logos und Videos besitzen und für alle erkennbar abgebildeten Personen (Team, Kunden) eine gültige Einwilligung zur Veröffentlichung auf unserer Website (DSGVO Art. 6 / Bildnisschutz) vorliegt.'
+                                : 'I confirm that we hold the necessary usage rights for all uploaded or linked photos, logos, and videos, and have obtained valid written consent from all identifiable individuals (team members, clients) for website publication.'}
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 6: REVIEW & SUBMIT */}
+                  {step === 6 && (
+                    <div className="space-y-6">
+                      <div className="border-b border-stone-rule pb-4">
+                        <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                          {isDe ? '6. Übersicht prüfen & absenden' : '6. Review & Submit'}
+                        </h2>
+                        <p className="mt-1 text-sm text-body">
+                          {isDe
+                            ? 'Bitte prüfen Sie kurz Ihre wichtigsten Angaben. Nach dem Absenden erhalten Sie sofort Ihre Referenznummer und eine Kopie Ihrer Daten.'
+                            : 'Please review your key details below. After submitting, you will immediately receive a reference ID and a downloadable copy.'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div className="border border-stone-rule bg-white p-4">
+                          <h3 className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
+                            {isDe ? 'Unternehmen & Recht' : 'Company & Legal'}
+                          </h3>
+                          <dl className="mt-3 space-y-1.5 text-xs text-body">
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Firma: ' : 'Company: '}</dt>
+                              <dd className="inline">{form.companyName || '-'}</dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Markt: ' : 'Market: '}</dt>
+                              <dd className="inline">
+                                {form.primaryMarket.toUpperCase()} ({form.targetMarkets.map((m) => m.toUpperCase()).join(', ')})
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Anschrift: ' : 'Address: '}</dt>
+                              <dd className="inline">
+                                {form.street}, {form.postalCode} {form.city}, {form.country}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">E-Mail: </dt>
+                              <dd className="inline">{form.email || '-'}</dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">UID / VAT: </dt>
+                              <dd className="inline">
+                                {form.uidOrVat || (isDe ? 'offen (wird als Platzhalter markiert)' : 'open (marked as placeholder)')}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Register: ' : 'Register: '}</dt>
+                              <dd className="inline">
+                                {[form.registerNumber, form.registerCourtOrPlace].filter(Boolean).join(' · ') || '-'}
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
+
+                        <div className="border border-stone-rule bg-white p-4">
+                          <h3 className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
+                            {isDe ? 'Projekt & Medien' : 'Project & Media'}
+                          </h3>
+                          <dl className="mt-3 space-y-1.5 text-xs text-body">
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Branche: ' : 'Industry: '}</dt>
+                              <dd className="inline">{form.industry || '-'}</dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Region: ' : 'Region: '}</dt>
+                              <dd className="inline">{form.serviceRegion || '-'}</dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Hochgeladene Dateien: ' : 'Uploaded files: '}</dt>
+                              <dd className="inline font-mono-num font-bold text-signal">{uploadedAssets.length}</dd>
+                            </div>
+                            <div>
+                              <dt className="inline font-bold text-ink">{isDe ? 'Cloud-Link: ' : 'Cloud link: '}</dt>
+                              <dd className="inline break-all">{form.externalMediaUrl || '-'}</dd>
+                            </div>
+                          </dl>
+                        </div>
+                      </div>
+
+                      <p className="border-l-2 border-brass-ink bg-ivory p-3.5 text-xs leading-relaxed text-body">
+                        {isDe
+                          ? 'Datenschutzhinweis: Wir verarbeiten Ihre Angaben und Dateien ausschließlich zur Umsetzung Ihres Website-Projekts (Art. 6 Abs. 1 lit. b DSGVO). Details finden Sie in unseren '
+                          : 'Privacy notice: We process your details and files exclusively to deliver your website project (GDPR Art. 6(1)(b)). Full details are in our '}
+                        <a
+                          href={isDe ? '/privacy/dach' : '/privacy/ie'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-brass-ink underline"
+                        >
+                          {isDe ? 'Datenschutzhinweisen' : 'Privacy Policy'}
+                        </a>
+                        .
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Navigation Controls */}
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-stone-rule pt-6">
+                    {step > 1 ? (
+                      <button
+                        type="button"
+                        onClick={handlePrevStep}
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2 border border-basalt bg-white px-5 text-xs font-extrabold text-ink transition-colors hover:bg-stone"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>{isDe ? 'Zurück' : 'Back'}</span>
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+
+                    {step < 6 ? (
+                      <button
+                        type="button"
+                        onClick={handleNextStep}
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-basalt px-6 text-sm font-extrabold text-ivory transition-colors hover:bg-basalt-raised"
+                      >
+                        <span>{isDe ? 'Weiter' : 'Continue'}</span>
+                        <ArrowRight className="h-4 w-4 text-brass" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-brass px-7 text-sm font-extrabold text-basalt transition-colors hover:bg-brass-hover disabled:opacity-60"
+                      >
+                        <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>
+                          {submitting
+                            ? isDe
+                              ? 'Wird sicher übermittelt...'
+                              : 'Submitting securely...'
+                            : isDe
+                              ? 'Onboarding-Daten jetzt übermitteln'
+                              : 'Submit onboarding package'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </section>
+            )}
+          </>
+        )}
       </main>
+
+      <footer className="mt-12 border-t border-brass/35 bg-basalt text-chalk-muted">
+        <div className="mx-auto flex max-w-5xl flex-col justify-between gap-3 px-4 py-6 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <p className="font-mono-num text-xs text-chalk-dim">
+            {isDe
+              ? `© 2026 ${OPERATOR.brand} · ${OPERATOR.owner}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`
+              : `© 2026 ${OPERATOR.brand} · Operated by ${OPERATOR.owner}, Vienna, Austria`}
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={isDe ? '/impressum' : '/legal-notice'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-chalk underline hover:text-brass"
+            >
+              <span>{isDe ? 'Impressum' : 'Legal Notice'}</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+            <a
+              href={isDe ? '/privacy/dach' : '/privacy/ie'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-chalk underline hover:text-brass"
+            >
+              <span>{isDe ? 'Datenschutz' : 'Privacy Policy'}</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

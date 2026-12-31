@@ -129,7 +129,7 @@ function isKnownPathname(pathname: string): boolean {
   if (pathname.startsWith('/audit/') && pathname.replace(/^\/audit\//, '').length > 0) {
     return true;
   }
-  if (pathname === '/onboarding') {
+  if (pathname.startsWith('/onboarding/') && pathname.replace(/^\/onboarding\//, '').length > 0) {
     return true;
   }
   if (getLegalPageType(pathname) !== null) {
@@ -275,7 +275,7 @@ export default function App() {
       applyNotFoundSeoMeta();
       return;
     }
-    if (isThankYouPage || pathname.startsWith('/audit/') || pathname === '/onboarding') return;
+    if (isThankYouPage || pathname.startsWith('/audit/') || pathname.startsWith('/onboarding/')) return;
     applyDocumentSeoMeta(getRouteSeoMeta(pathname, jurisdiction, legalPageType));
   }, [jurisdiction, legalPageType, isThankYouPage, isNotFound, pathname]);
 
@@ -292,10 +292,11 @@ export default function App() {
     );
   }
 
-  if (pathname === '/onboarding') {
+  if (pathname.startsWith('/onboarding/')) {
+    const slug = pathname.replace(/^\/onboarding\//, '').replace(/\/+$/, '');
     return (
-      <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
-        <OnboardingPage />
+      <Suspense fallback={<div className="min-h-screen bg-obsidian" />}>
+        <OnboardingPage slug={slug} />
       </Suspense>
     );
   }
