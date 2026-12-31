@@ -21,7 +21,30 @@ import {
   Users,
 } from 'lucide-react';
 import { ONBOARDING_CLIENTS, type OnboardingClientPreset } from '../data/onboardingClients';
+import {
+  CHAMBERS_BY_MARKET,
+  COMMON_CERT_CHIPS_DE,
+  COMMON_CERT_CHIPS_EN,
+  COMMON_TOOLS_CHIPS,
+  COUNTRY_OPTIONS,
+  HOSTING_PROVIDER_OPTIONS,
+  INDUSTRY_AND_PURPOSE_PRESETS,
+  LEGAL_FORMS_BY_MARKET,
+  OPENING_HOURS_OPTIONS_DE,
+  OPENING_HOURS_OPTIONS_EN,
+  POSTAL_CITY_DIRECTORY,
+  PROFESSION_LAW_OPTIONS,
+  REGISTER_COURTS_BY_MARKET,
+  RESPONSE_SLA_OPTIONS_DE,
+  RESPONSE_SLA_OPTIONS_EN,
+  SPECIAL_DATA_OPTIONS_DE,
+  SPECIAL_DATA_OPTIONS_EN,
+  WEBSITE_LANGUAGE_OPTIONS,
+  type PostalCityEntry,
+  type SelectOption,
+} from '../data/onboardingOptions';
 import { OPERATOR } from '../i18n/shared';
+import OnboardingCombobox from './OnboardingCombobox';
 import SkipLink from './SkipLink';
 
 interface OnboardingPageProps {
@@ -547,6 +570,201 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         ? prev.targetMarkets.filter((item) => item !== m)
         : [...prev.targetMarkets, m];
       return { ...prev, targetMarkets: next.length > 0 ? next : [prev.primaryMarket] };
+    });
+  };
+
+  const countryOptions = useMemo<SelectOption[]>(
+    () =>
+      COUNTRY_OPTIONS.map((c) => ({
+        id: c.code,
+        value: isDe ? c.nameDe : c.nameEn,
+        meta: c.code,
+        keywords: `${c.nameDe} ${c.nameEn} ${c.code}`,
+      })),
+    [isDe]
+  );
+
+  const prioritizedPostalEntries = useMemo<PostalCityEntry[]>(() => {
+    const inMarket: PostalCityEntry[] = [];
+    const others: PostalCityEntry[] = [];
+    for (const entry of POSTAL_CITY_DIRECTORY) {
+      if (entry.market === form.primaryMarket) inMarket.push(entry);
+      else others.push(entry);
+    }
+    return [...inMarket, ...others];
+  }, [form.primaryMarket]);
+
+  const postalOptions = useMemo<SelectOption[]>(
+    () =>
+      prioritizedPostalEntries.map((entry) => ({
+        id: `${entry.market}:${entry.postalCode}:${entry.city}`,
+        value: entry.postalCode,
+        label: `${entry.postalCode} · ${entry.city}`,
+        meta: [entry.region, entry.market.toUpperCase()].filter(Boolean).join(' · '),
+        keywords: `${entry.postalCode} ${entry.city} ${entry.region || ''} ${entry.market}`,
+      })),
+    [prioritizedPostalEntries]
+  );
+
+  const cityOptions = useMemo<SelectOption[]>(
+    () =>
+      prioritizedPostalEntries.map((entry) => ({
+        id: `${entry.market}:${entry.postalCode}:${entry.city}`,
+        value: entry.city,
+        label: `${entry.city} (${entry.postalCode})`,
+        meta: [entry.region, entry.market.toUpperCase()].filter(Boolean).join(' · '),
+        keywords: `${entry.city} ${entry.postalCode} ${entry.region || ''} ${entry.market}`,
+      })),
+    [prioritizedPostalEntries]
+  );
+
+  const businessPurposeOptions = useMemo<SelectOption[]>(
+    () =>
+      INDUSTRY_AND_PURPOSE_PRESETS.map((p, idx) => ({
+        id: `ind-${idx}`,
+        value: isDe ? p.purposeDe : p.purposeEn,
+        meta: isDe ? p.industryDe : p.industryEn,
+        keywords: `${p.industryDe} ${p.industryEn} ${p.purposeDe} ${p.purposeEn} ${p.keywords}`,
+      })),
+    [isDe]
+  );
+
+  const industryOptions = useMemo<SelectOption[]>(
+    () =>
+      INDUSTRY_AND_PURPOSE_PRESETS.map((p, idx) => ({
+        id: `ind-${idx}`,
+        value: isDe ? p.industryDe : p.industryEn,
+        meta: isDe ? p.purposeDe : p.purposeEn,
+        keywords: `${p.industryDe} ${p.industryEn} ${p.purposeDe} ${p.purposeEn} ${p.keywords}`,
+      })),
+    [isDe]
+  );
+
+  const applyPostalCityEntry = (entry: PostalCityEntry, syncMarket: boolean) => {
+    const marketInfo = MARKETS.find((m) => m.id === entry.market);
+    setForm((prev) => ({
+      ...prev,
+      postalCode: entry.postalCode,
+      city: entry.city,
+      country: marketInfo ? (isDe ? marketInfo.countryDe : marketInfo.countryEn) : prev.country,
+      primaryMarket: syncMarket ? entry.market : prev.primaryMarket,
+      targetMarkets:
+        syncMarket && !prev.targetMarkets.includes(entry.market)
+          ? [...prev.targetMarkets, entry.market]
+          : prev.targetMarkets,
+    }));
+    if (stepError) setStepError('');
+  };
+
+  const handlePostalChange = (val: string) => {
+    const normalized = val.trim().toLowerCase();
+    const matchInMarket = POSTAL_CITY_DIRECTORY.find(
+      (e) => e.market === form.primaryMarket && e.postalCode.toLowerCase() === normalized
+    );
+    const uniqueGlobalMatch =
+      !matchInMarket && normalized.length >= 3
+        ? (() => {
+            const hits = POSTAL_CITY_DIRECTORY.filter(
+              (e) => e.postalCode.toLowerCase() === normalized
+            );
+            return hits.length === 1 ? hits[0] : undefined;
+          })()
+        : undefined;
+    const match = matchInMarket || uniqueGlobalMatch;
+
+    setForm((prev) => {
+      if (!match) return { ...prev, postalCode: val };
+      const marketInfo = MARKETS.find((m) => m.id === match.market);
+      return {
+        ...prev,
+        postalCode: val,
+        city: match.city,
+        country: prev.country.trim()
+          ? prev.country
+          : marketInfo
+            ? isDe
+              ? marketInfo.countryDe
+              : marketInfo.countryEn
+            : prev.country,
+      };
+    });
+    if (stepError) setStepError('');
+  };
+
+  const handlePostalOrCitySelect = (opt: SelectOption) => {
+    if (!opt.id) return;
+    const entry = POSTAL_CITY_DIRECTORY.find(
+      (e) => `${e.market}:${e.postalCode}:${e.city}` === opt.id
+    );
+    if (entry) applyPostalCityEntry(entry, true);
+  };
+
+  const handleCityChange = (val: string) => {
+    const normalized = val.trim().toLowerCase();
+    const cityHitsInMarket = POSTAL_CITY_DIRECTORY.filter(
+      (e) => e.market === form.primaryMarket && e.city.toLowerCase() === normalized
+    );
+    setForm((prev) => ({
+      ...prev,
+      city: val,
+      postalCode:
+        cityHitsInMarket.length === 1 && !prev.postalCode.trim()
+          ? cityHitsInMarket[0].postalCode
+          : prev.postalCode,
+    }));
+    if (stepError) setStepError('');
+  };
+
+  const handleCountrySelect = (opt: SelectOption) => {
+    const found = COUNTRY_OPTIONS.find((c) => c.code === opt.id);
+    if (found?.market) {
+      handleMarketChange(found.market);
+    } else {
+      updateField('country', opt.value);
+    }
+  };
+
+  const handleBusinessPurposeSelect = (opt: SelectOption) => {
+    const idx = opt.id ? Number(opt.id.replace('ind-', '')) : -1;
+    const presetItem = INDUSTRY_AND_PURPOSE_PRESETS[idx];
+    if (!presetItem) return;
+    setForm((prev) => ({
+      ...prev,
+      businessPurpose: opt.value,
+      industry: prev.industry.trim()
+        ? prev.industry
+        : isDe
+          ? presetItem.industryDe
+          : presetItem.industryEn,
+    }));
+  };
+
+  const handleIndustrySelect = (opt: SelectOption) => {
+    const idx = opt.id ? Number(opt.id.replace('ind-', '')) : -1;
+    const presetItem = INDUSTRY_AND_PURPOSE_PRESETS[idx];
+    if (!presetItem) return;
+    setForm((prev) => ({
+      ...prev,
+      industry: opt.value,
+      businessPurpose: prev.businessPurpose.trim()
+        ? prev.businessPurpose
+        : isDe
+          ? presetItem.purposeDe
+          : presetItem.purposeEn,
+    }));
+  };
+
+  const toggleCsvChip = (field: 'existingTools' | 'certificationsAndBadges', chip: string) => {
+    setForm((prev) => {
+      const currentItems = prev[field]
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const exists = currentItems.some((item) => item.toLowerCase() === chip.toLowerCase());
+      const nextItems = exists
+        ? currentItems.filter((item) => item.toLowerCase() !== chip.toLowerCase())
+        : [...currentItems, chip];
+      return { ...prev, [field]: nextItems.join(', ') };
     });
   };
 
@@ -1155,19 +1373,15 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                           </select>
                         </div>
 
-                        <div>
-                          <label htmlFor="websiteLanguages" className={labelClass}>
-                            {isDe ? 'Sprache(n) der Website' : 'Website Language(s)'}
-                          </label>
-                          <input
-                            id="websiteLanguages"
-                            type="text"
-                            placeholder={isDe ? 'z. B. Deutsch, Englisch' : 'e.g. English, German'}
-                            value={form.websiteLanguages}
-                            onChange={(e) => updateField('websiteLanguages', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="websiteLanguages"
+                          lang={lang}
+                          label={isDe ? 'Sprache(n) der Website' : 'Website Language(s)'}
+                          value={form.websiteLanguages}
+                          onChange={(val) => updateField('websiteLanguages', val)}
+                          options={WEBSITE_LANGUAGE_OPTIONS}
+                          placeholder={isDe ? 'Tippen oder auswählen...' : 'Type or select...'}
+                        />
 
                         <div>
                           <span className={labelClass}>
@@ -1248,19 +1462,19 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             className={inputClass}
                           />
                         </div>
-                        <div>
-                          <label htmlFor="legalForm" className={labelClass}>
-                            {isDe ? 'Rechtsform' : 'Legal Form'}
-                          </label>
-                          <input
-                            id="legalForm"
-                            type="text"
-                            placeholder={isDe ? 'z. B. GmbH, Einzelunternehmen, KG, AG' : 'e.g. Ltd, LLC, Sole Trader'}
-                            value={form.legalForm}
-                            onChange={(e) => updateField('legalForm', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="legalForm"
+                          lang={lang}
+                          label={isDe ? 'Rechtsform' : 'Legal Form'}
+                          value={form.legalForm}
+                          onChange={(val) => updateField('legalForm', val)}
+                          options={LEGAL_FORMS_BY_MARKET[form.primaryMarket]}
+                          placeholder={
+                            isDe
+                              ? 'Tippen oder wählen (z. B. GmbH, e.U., Einzelunternehmen)'
+                              : 'Type or select (e.g. Ltd, LLC, Sole Trader)'
+                          }
+                        />
                         <div>
                           <label htmlFor="ownerOrRepresentative" className={labelClass}>
                             {isDe ? 'Geschäftsführer / Inhaber (Vor- & Nachname)' : 'Managing Director / Owner (Full Name)'}
@@ -1291,50 +1505,46 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             className={inputClass}
                           />
                         </div>
-                        <div>
-                          <label htmlFor="postalCode" className={labelClass}>
-                            {isDe ? 'PLZ *' : 'Postal / Eircode / ZIP *'}
-                          </label>
-                          <input
-                            id="postalCode"
-                            type="text"
-                            required
-                            autoComplete="postal-code"
-                            value={form.postalCode}
-                            onChange={(e) => updateField('postalCode', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
-                        <div>
-                          <label htmlFor="city" className={labelClass}>
-                            {isDe ? 'Ort / Stadt *' : 'City *'}
-                          </label>
-                          <input
-                            id="city"
-                            type="text"
-                            required
-                            autoComplete="address-level2"
-                            value={form.city}
-                            onChange={(e) => updateField('city', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="postalCode"
+                          lang={lang}
+                          required
+                          autoComplete="postal-code"
+                          label={isDe ? 'PLZ *' : 'Postal / Eircode / ZIP *'}
+                          value={form.postalCode}
+                          onChange={handlePostalChange}
+                          onSelectOption={handlePostalOrCitySelect}
+                          options={postalOptions}
+                          placeholder={isDe ? 'z. B. 1010' : 'e.g. D02 / 1010'}
+                          helperText={isDe ? 'Ort wird automatisch ergänzt' : 'Auto-fills city & country'}
+                        />
+                        <OnboardingCombobox
+                          id="city"
+                          lang={lang}
+                          required
+                          autoComplete="address-level2"
+                          label={isDe ? 'Ort / Stadt *' : 'City *'}
+                          value={form.city}
+                          onChange={handleCityChange}
+                          onSelectOption={handlePostalOrCitySelect}
+                          options={cityOptions}
+                          placeholder={isDe ? 'z. B. Wien' : 'e.g. Dublin'}
+                          helperText={isDe ? 'PLZ wird automatisch ergänzt' : 'Auto-fills postal code'}
+                        />
                       </div>
 
                       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                        <div>
-                          <label htmlFor="country" className={labelClass}>
-                            {isDe ? 'Land' : 'Country'}
-                          </label>
-                          <input
-                            id="country"
-                            type="text"
-                            autoComplete="country-name"
-                            value={form.country}
-                            onChange={(e) => updateField('country', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="country"
+                          lang={lang}
+                          autoComplete="country-name"
+                          label={isDe ? 'Land' : 'Country'}
+                          value={form.country}
+                          onChange={(val) => updateField('country', val)}
+                          onSelectOption={handleCountrySelect}
+                          options={countryOptions}
+                          placeholder={isDe ? 'Land wählen oder tippen...' : 'Select or type country...'}
+                        />
                         <div>
                           <label htmlFor="email" className={labelClass}>
                             {isDe ? 'Offizielle Kontakt-E-Mail *' : 'Official Contact Email *'}
@@ -1454,61 +1664,64 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                               className={inputClass}
                             />
                           </div>
-                          <div>
-                            <label htmlFor="registerCourtOrPlace" className={labelClass}>
-                              {isDe ? taxLabels.regCourtDe : taxLabels.regCourtEn}
-                            </label>
-                            <input
-                              id="registerCourtOrPlace"
-                              type="text"
-                              placeholder={taxLabels.regCourtPlaceholder}
-                              value={form.registerCourtOrPlace}
-                              onChange={(e) => updateField('registerCourtOrPlace', e.target.value)}
-                              className={inputClass}
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="chamberOrAuthority" className={labelClass}>
-                              {isDe ? taxLabels.chamberDe : taxLabels.chamberEn}
-                            </label>
-                            <input
-                              id="chamberOrAuthority"
-                              type="text"
-                              value={form.chamberOrAuthority}
-                              onChange={(e) => updateField('chamberOrAuthority', e.target.value)}
-                              className={inputClass}
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="businessPurpose" className={labelClass}>
-                              {isDe
+                          <OnboardingCombobox
+                            id="registerCourtOrPlace"
+                            lang={lang}
+                            label={isDe ? taxLabels.regCourtDe : taxLabels.regCourtEn}
+                            value={form.registerCourtOrPlace}
+                            onChange={(val) => updateField('registerCourtOrPlace', val)}
+                            options={REGISTER_COURTS_BY_MARKET[form.primaryMarket]}
+                            placeholder={taxLabels.regCourtPlaceholder}
+                          />
+                          <OnboardingCombobox
+                            id="chamberOrAuthority"
+                            lang={lang}
+                            label={isDe ? taxLabels.chamberDe : taxLabels.chamberEn}
+                            value={form.chamberOrAuthority}
+                            onChange={(val) => updateField('chamberOrAuthority', val)}
+                            options={CHAMBERS_BY_MARKET[form.primaryMarket]}
+                            placeholder={isDe ? 'Tippen oder auswählen...' : 'Type or select...'}
+                          />
+                          <OnboardingCombobox
+                            id="businessPurpose"
+                            lang={lang}
+                            label={
+                              isDe
                                 ? 'Unternehmensgegenstand (AT Pflicht nach § 25 MedienG)'
-                                : 'Business Activity / Object'}
-                            </label>
-                            <input
-                              id="businessPurpose"
-                              type="text"
-                              placeholder={isDe ? 'z. B. Planung & Installation von Wärmepumpen und PV-Anlagen' : 'e.g. Design and installation of commercial HVAC systems'}
-                              value={form.businessPurpose}
-                              onChange={(e) => updateField('businessPurpose', e.target.value)}
-                              className={inputClass}
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="professionTitleAndLaw" className={labelClass}>
-                              {isDe
+                                : 'Business Activity / Object'
+                            }
+                            value={form.businessPurpose}
+                            onChange={(val) => updateField('businessPurpose', val)}
+                            onSelectOption={handleBusinessPurposeSelect}
+                            options={businessPurposeOptions}
+                            placeholder={
+                              isDe
+                                ? 'Branche/Tätigkeit tippen oder wählen...'
+                                : 'Type or select business activity...'
+                            }
+                            helperText={
+                              isDe
+                                ? 'Übernimmt die passende Branche in Schritt 3 automatisch.'
+                                : 'Auto-fills matching industry in Step 3.'
+                            }
+                          />
+                          <OnboardingCombobox
+                            id="professionTitleAndLaw"
+                            lang={lang}
+                            label={
+                              isDe
                                 ? 'Reglementierter Beruf, Verleihungsstaat & Berufsrecht (falls zutreffend)'
-                                : 'Regulated Profession, Awarding Country & Rules (if applicable)'}
-                            </label>
-                            <input
-                              id="professionTitleAndLaw"
-                              type="text"
-                              placeholder={isDe ? 'z. B. Facharzt für Dermatologie (AT), ÄrzteG' : 'e.g. Solicitor (Ireland), Law Society'}
-                              value={form.professionTitleAndLaw}
-                              onChange={(e) => updateField('professionTitleAndLaw', e.target.value)}
-                              className={inputClass}
-                            />
-                          </div>
+                                : 'Regulated Profession, Awarding Country & Rules (if applicable)'
+                            }
+                            value={form.professionTitleAndLaw}
+                            onChange={(val) => updateField('professionTitleAndLaw', val)}
+                            options={PROFESSION_LAW_OPTIONS}
+                            placeholder={
+                              isDe
+                                ? 'Tippen oder wählen (z. B. GewO, ÄrzteG, HwO)...'
+                                : 'Type or select (e.g. IMC, GMC, Law Society)...'
+                            }
+                          />
                           <div>
                             <label htmlFor="liabilityInsurance" className={labelClass}>
                               {isDe
@@ -1577,19 +1790,15 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             />
                           </div>
                         )}
-                        <div>
-                          <label htmlFor="hostingProvider" className={labelClass}>
-                            {isDe ? 'Aktueller Domain-/Hosting-Anbieter' : 'Current Domain / Hosting Provider'}
-                          </label>
-                          <input
-                            id="hostingProvider"
-                            type="text"
-                            placeholder="z. B. World4You, Hetzner, IONOS, Cloudflare, GoDaddy"
-                            value={form.hostingProvider}
-                            onChange={(e) => updateField('hostingProvider', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="hostingProvider"
+                          lang={lang}
+                          label={isDe ? 'Aktueller Domain-/Hosting-Anbieter' : 'Current Domain / Hosting Provider'}
+                          value={form.hostingProvider}
+                          onChange={(val) => updateField('hostingProvider', val)}
+                          options={HOSTING_PROVIDER_OPTIONS}
+                          placeholder={isDe ? 'Anbieter tippen oder wählen...' : 'Type or select provider...'}
+                        />
                         <div>
                           <label htmlFor="outreachPlanned" className={labelClass}>
                             {isDe ? 'Newsletter oder E-Mail-Outreach geplant?' : 'Newsletter or Email Outreach planned?'}
@@ -1619,21 +1828,19 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             className={inputClass}
                           />
                         </div>
-                        <div>
-                          <label htmlFor="specialDataCategories" className={labelClass}>
-                            {isDe
+                        <OnboardingCombobox
+                          id="specialDataCategories"
+                          lang={lang}
+                          label={
+                            isDe
                               ? 'Besondere Daten / Zahlungen (z. B. Gesundheitsdaten Art. 9, HIPAA, Stripe)'
-                              : 'Sensitive Data / Payments (e.g. Health Art. 9, HIPAA, Stripe)'}
-                          </label>
-                          <input
-                            id="specialDataCategories"
-                            type="text"
-                            placeholder={isDe ? 'z. B. Nein / Patientenanamnese / Online-Zahlung' : 'e.g. None / Patient intake / Online checkout'}
-                            value={form.specialDataCategories}
-                            onChange={(e) => updateField('specialDataCategories', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                              : 'Sensitive Data / Payments (e.g. Health Art. 9, HIPAA, Stripe)'
+                          }
+                          value={form.specialDataCategories}
+                          onChange={(val) => updateField('specialDataCategories', val)}
+                          options={isDe ? SPECIAL_DATA_OPTIONS_DE : SPECIAL_DATA_OPTIONS_EN}
+                          placeholder={isDe ? 'Tippen oder auswählen...' : 'Type or select...'}
+                        />
                       </div>
 
                       <div>
@@ -1642,13 +1849,36 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             ? 'Alle eingesetzten Tools, Tracker & Dienstleister (CRM, Ads, Kalender, Mail)'
                             : 'All Used Tools, Trackers & Processors (CRM, Ads, Calendar, Email)'}
                         </label>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {COMMON_TOOLS_CHIPS.map((tool) => {
+                            const active = form.existingTools
+                              .split(',')
+                              .some((item) => item.trim().toLowerCase() === tool.toLowerCase());
+                            return (
+                              <button
+                                key={tool}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => toggleCsvChip('existingTools', tool)}
+                                className={`inline-flex min-h-[44px] items-center gap-1.5 border px-3 text-xs font-bold transition-colors ${
+                                  active
+                                    ? 'border-basalt bg-basalt text-ivory'
+                                    : 'border-stone-rule bg-white text-body hover:border-basalt'
+                                }`}
+                              >
+                                {active && <Check className="h-3.5 w-3.5 text-brass" aria-hidden="true" />}
+                                <span>{tool}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
                         <textarea
                           id="existingTools"
                           rows={3}
                           placeholder={
                             isDe
-                              ? 'z. B. Google Ads, Meta Pixel, HubSpot, Pipedrive, Cal.com, Doctolib, Microsoft 365, Brevo'
-                              : 'e.g. Google Ads, Meta Pixel, HubSpot, Cal.com, Google Workspace, Stripe'
+                              ? 'Oben anklicken oder weitere Tools eintippen (z. B. HubSpot, Pipedrive, Doctolib, Brevo)'
+                              : 'Click above or type additional tools (e.g. HubSpot, Pipedrive, Cal.com, Stripe)'
                           }
                           value={form.existingTools}
                           onChange={(e) => updateField('existingTools', e.target.value)}
@@ -1675,19 +1905,25 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                       </div>
 
                       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                        <div>
-                          <label htmlFor="industry" className={labelClass}>
-                            {isDe ? 'Genaue Branche' : 'Exact Industry'}
-                          </label>
-                          <input
-                            id="industry"
-                            type="text"
-                            placeholder={isDe ? 'z. B. Photovoltaik & Wärmepumpen, Ästhetik-Klinik, Kanzlei' : 'e.g. Heat Pumps & Solar, Aesthetic Clinic, Law Firm'}
-                            value={form.industry}
-                            onChange={(e) => updateField('industry', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="industry"
+                          lang={lang}
+                          label={isDe ? 'Genaue Branche' : 'Exact Industry'}
+                          value={form.industry}
+                          onChange={(val) => updateField('industry', val)}
+                          onSelectOption={handleIndustrySelect}
+                          options={industryOptions}
+                          placeholder={
+                            isDe
+                              ? 'Branche tippen oder wählen (z. B. Solar, Klinik, Kanzlei)...'
+                              : 'Type or select industry (e.g. Solar, Clinic, Law Firm)...'
+                          }
+                          helperText={
+                            isDe
+                              ? 'Ergänzt bei Bedarf auch den Unternehmensgegenstand.'
+                              : 'Also auto-fills Business Activity if still blank.'
+                          }
+                        />
                         <div>
                           <label htmlFor="serviceRegion" className={labelClass}>
                             {isDe ? 'Einzugsgebiet / Regionen / Stadtteile' : 'Service Area / Regions / Cities'}
@@ -1789,19 +2025,15 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                       </div>
 
                       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                        <div>
-                          <label htmlFor="responseSla" className={labelClass}>
-                            {isDe ? 'Garantierte Rückmeldezeit auf Anfragen (SLA)' : 'Guaranteed Response Time (SLA)'}
-                          </label>
-                          <input
-                            id="responseSla"
-                            type="text"
-                            placeholder={isDe ? 'z. B. innerhalb von 2 Werktagsstunden' : 'e.g. within 4 business hours'}
-                            value={form.responseSla}
-                            onChange={(e) => updateField('responseSla', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="responseSla"
+                          lang={lang}
+                          label={isDe ? 'Garantierte Rückmeldezeit auf Anfragen (SLA)' : 'Guaranteed Response Time (SLA)'}
+                          value={form.responseSla}
+                          onChange={(val) => updateField('responseSla', val)}
+                          options={isDe ? RESPONSE_SLA_OPTIONS_DE : RESPONSE_SLA_OPTIONS_EN}
+                          placeholder={isDe ? 'Tippen oder auswählen...' : 'Type or select...'}
+                        />
                         <div>
                           <label htmlFor="emergencyPhone" className={labelClass}>
                             {isDe ? 'Notdienst-Nummer (falls vorhanden)' : 'Emergency Phone (if applicable)'}
@@ -1815,19 +2047,15 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             className={inputClass}
                           />
                         </div>
-                        <div>
-                          <label htmlFor="openingHours" className={labelClass}>
-                            {isDe ? 'Öffnungszeiten / Erreichbarkeit' : 'Opening Hours / Availability'}
-                          </label>
-                          <input
-                            id="openingHours"
-                            type="text"
-                            placeholder={isDe ? 'Mo–Fr 08:00–17:00 Uhr' : 'Mon–Fri 8:00 AM–5:00 PM'}
-                            value={form.openingHours}
-                            onChange={(e) => updateField('openingHours', e.target.value)}
-                            className={inputClass}
-                          />
-                        </div>
+                        <OnboardingCombobox
+                          id="openingHours"
+                          lang={lang}
+                          label={isDe ? 'Öffnungszeiten / Erreichbarkeit' : 'Opening Hours / Availability'}
+                          value={form.openingHours}
+                          onChange={(val) => updateField('openingHours', val)}
+                          options={isDe ? OPENING_HOURS_OPTIONS_DE : OPENING_HOURS_OPTIONS_EN}
+                          placeholder={isDe ? 'Mo–Fr 08:00–17:00 Uhr' : 'Mon-Fri 8:00 AM - 5:00 PM'}
+                        />
                         <div>
                           <label htmlFor="bookingUrl" className={labelClass}>
                             {isDe ? 'Online-Terminbuchungs-Link (Cal.com, Calendly, Doctolib)' : 'Booking Link (Cal.com, Calendly, etc.)'}
@@ -1874,10 +2102,33 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                           <label htmlFor="certificationsAndBadges" className={labelClass}>
                             {isDe ? 'Zertifikate, Gütesiegel, Partner & Kassenverträge' : 'Certifications, Accreditations & Partner Badges'}
                           </label>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {(isDe ? COMMON_CERT_CHIPS_DE : COMMON_CERT_CHIPS_EN).map((cert) => {
+                              const active = form.certificationsAndBadges
+                                .split(',')
+                                .some((item) => item.trim().toLowerCase() === cert.toLowerCase());
+                              return (
+                                <button
+                                  key={cert}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => toggleCsvChip('certificationsAndBadges', cert)}
+                                  className={`inline-flex min-h-[44px] items-center gap-1 border px-2.5 text-xs font-bold transition-colors ${
+                                    active
+                                      ? 'border-basalt bg-basalt text-ivory'
+                                      : 'border-stone-rule bg-white text-body hover:border-basalt'
+                                  }`}
+                                >
+                                  {active && <Check className="h-3 w-3 text-brass" aria-hidden="true" />}
+                                  <span>{cert}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
                           <textarea
                             id="certificationsAndBadges"
                             rows={2}
-                            placeholder={isDe ? 'z. B. Meisterbetrieb, TÜV, ISO 9001, Fronius Partner' : 'e.g. SEAI Registered, Safe Electric, ISO 9001'}
+                            placeholder={isDe ? 'Oben anklicken oder weitere ergänzen (z. B. Meisterbetrieb, TÜV, ISO 9001)' : 'Click above or add more (e.g. SEAI Registered, Safe Electric, ISO 9001)'}
                             value={form.certificationsAndBadges}
                             onChange={(e) => updateField('certificationsAndBadges', e.target.value)}
                             className={textareaClass}
@@ -1948,8 +2199,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                       <div>
                         <label htmlFor="teamMembersText" className={labelClass}>
                           {isDe
-                            ? 'Team-Mitglieder / Ansprechpartner (für /team & Hero — 1 Person pro Zeile)'
-                            : 'Team Members / Key Contacts (for /team & Hero — 1 person per line)'}
+                            ? 'Team-Mitglieder / Ansprechpartner (für /team & Hero · 1 Person pro Zeile)'
+                            : 'Team Members / Key Contacts (for /team & Hero · 1 person per line)'}
                         </label>
                         <textarea
                           id="teamMembersText"
