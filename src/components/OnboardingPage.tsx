@@ -1568,6 +1568,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   };
 
   const taxLabels = MARKET_TAX_LABELS[form.primaryMarket];
+  const privacyHref =
+    form.primaryMarket === 'us' ? '/privacy/us' : isDe ? '/privacy/dach' : '/privacy/ie';
   const progressPercent = Math.round((step / 6) * 100);
   const stepsMeta = [
     { num: 1, icon: Building2, de: 'Firma & Recht', en: 'Company & Legal' },
@@ -3440,7 +3442,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                           ? 'Datenschutzhinweis: Wir verarbeiten Ihre Angaben und Dateien ausschließlich zur Umsetzung Ihres Website-Projekts (Art. 6 Abs. 1 lit. b DSGVO). Details finden Sie in unseren '
                           : 'Privacy notice: We process your details and files exclusively to deliver your website project (GDPR Art. 6(1)(b)). Full details are in our '}
                         <a
-                          href={isDe ? '/privacy/dach' : '/privacy/ie'}
+                          href={privacyHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-bold text-brass-ink underline"
@@ -3524,7 +3526,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
             <a
-              href={isDe ? '/privacy/dach' : '/privacy/ie'}
+              href={privacyHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-chalk underline hover:text-brass"
