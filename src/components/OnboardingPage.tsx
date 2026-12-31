@@ -1070,13 +1070,14 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           objectPath?: string;
           resolvedMimeType?: string;
           error?: string;
+          code?: string;
         };
 
         if (!signRes.ok || !signData.ok || !signData.signedUrl || !signData.objectPath || !signData.bucket) {
-          throw new Error(
+          const baseErr =
             signData.error ||
-              (isDe ? 'Upload-Vorbereitung fehlgeschlagen.' : 'Could not prepare file upload.')
-          );
+            (isDe ? 'Upload-Vorbereitung fehlgeschlagen.' : 'Could not prepare file upload.');
+          throw new Error(signData.code ? `${baseErr} (${signData.code})` : baseErr);
         }
 
         const uploadMime = signData.resolvedMimeType || resolvedMime;

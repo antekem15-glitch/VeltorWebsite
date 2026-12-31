@@ -211,13 +211,19 @@ export async function handleOnboardingUploadUrl(
 
   try {
     let signRes = await requestSignedUrl();
+    let createBucketStatus: number | null = null;
+    let lastSignErrText = '';
 
-    // Auto-provision private bucket once if supabase/onboarding.sql hasn't been executed yet
+    // Auto-provision private bucket once if supabase/onboarding.sql hasn't been executed yet.
+    // Omit file_size_limit so it inherits the project's plan limit (works on both Supabase Free 50MB and Pro).
     if (!signRes.ok && (signRes.status === 400 || signRes.status === 404)) {
-      const errBody = await signRes.text().catch(() => '');
-      const isMissingBucket = /bucket/i.test(errBody) && /not\s*found/i.test(errBody);
+      lastSignErrText = await signRes.text().catch(() => '');
+      const isMissingBucket =
+        signRes.status === 404 ||
+        (/bucket/i.test(lastSignErrText) && /(not\s*found|does\s*not\s*exist)/i.test(lastSignErrText));
+
       if (isMissingBucket) {
-        const createRes = await safeServerFetch(`${supabaseUrl}/storage/v1/bucket`, {
+        let createRes = await safeServerFetch(`${supabaseUrl}/storage/v1/bucket`, {
           method: 'POST',
           headers: buildSupabaseServerHeaders(supabaseKey, {
             'Content-Type': 'application/json',
@@ -226,20 +232,59 @@ export async function handleOnboardingUploadUrl(
             id: bucket,
             name: bucket,
             public: false,
-            file_size_limit: MAX_VIDEO_BYTES,
             allowed_mime_types: [...ALL_ALLOWED_STORAGE_MIMES],
           }),
         });
+        createBucketStatus = createRes.status;
+
+        // Fallback without allowed_mime_types in case the Storage instance rejects a MIME entry (server still enforces strict allowlist)
+        if (!createRes.ok && createRes.status !== 409) {
+          createRes = await safeServerFetch(`${supabaseUrl}/storage/v1/bucket`, {
+            method: 'POST',
+            headers: buildSupabaseServerHeaders(supabaseKey, {
+              'Content-Type': 'application/json',
+            }),
+            body: JSON.stringify({
+              id: bucket,
+              name: bucket,
+              public: false,
+            }),
+          });
+          createBucketStatus = createRes.status;
+        }
+
         if (createRes.ok || createRes.status === 409) {
           signRes = await requestSignedUrl();
+          lastSignErrText = '';
         }
       }
     }
 
     if (!signRes.ok) {
+      const rawErr = lastSignErrText || (await signRes.text().catch(() => ''));
+      let safeReason = `HTTP_${signRes.status}`;
+      try {
+        const parsedErr = JSON.parse(rawErr) as { error?: unknown; message?: unknown; statusCode?: unknown };
+        const codePart =
+          typeof parsedErr.error === 'string'
+            ? parsedErr.error
+            : typeof parsedErr.message === 'string'
+              ? parsedErr.message
+              : '';
+        if (codePart) {
+          safeReason = `${signRes.status}:${codePart.replace(/[^a-zA-Z0-9 _.-]/g, '').slice(0, 60)}`;
+        }
+      } catch {
+        // Non-JSON upstream error
+      }
+      if (createBucketStatus !== null) {
+        safeReason = `${safeReason}|bucket:${createBucketStatus}`;
+      }
       console.error('[veltor-onboarding-sign-upload-error]', {
         requestId,
         status: signRes.status,
+        createBucketStatus,
+        safeReason,
       });
       return {
         status: 502,
@@ -248,6 +293,7 @@ export async function handleOnboardingUploadUrl(
           ok: false,
           error:
             'Upload preparation failed. Please try again or share a Google Drive / Dropbox link below.',
+          code: safeReason,
           requestId,
         },
       };

@@ -51,7 +51,8 @@ CREATE POLICY "veltor_onboarding_service_role_update"
   USING (TRUE)
   WITH CHECK (TRUE);
 
--- Private Storage Bucket for client logos, team/reference/location photos, PDFs, and videos (up to 250 MB/file).
+-- Private Storage Bucket for client logos, team/reference/location photos, PDFs, and videos.
+-- file_size_limit is NULL so it inherits the Supabase project's global limit (50 MB Free / up to 5 GB Pro).
 -- Never public: uploads happen exclusively through short-lived server-signed upload URLs,
 -- and downloads happen exclusively via Supabase Dashboard or server-signed download URLs.
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -59,7 +60,7 @@ VALUES (
   'veltor-onboarding-assets',
   'veltor-onboarding-assets',
   FALSE,
-  262144000,
+  NULL,
   ARRAY[
     'image/jpeg',
     'image/png',
