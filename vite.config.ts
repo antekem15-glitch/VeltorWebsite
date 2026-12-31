@@ -191,6 +191,98 @@ function renderNotFoundHtml(baseHtml: string): string {
 }
 
 /**
+ * Generates an instant-paint static shell for /onboarding/:slug (noindex, nofollow, noarchive)
+ * with matching Vienna Slate Plaque geometry and parallel modulepreload for OnboardingPage chunk,
+ * eliminating the homepage flash and keeping Speed Index < 1.0s without touching the main site.
+ */
+function renderOnboardingShellHtml(baseHtml: string, onboardingChunkHref: string): string {
+  const title = escapeHtmlAttr('VELTOR | Projekt-Onboarding');
+  const description = escapeHtmlAttr(
+    'Geschütztes Kunden-Onboarding von VELTOR für Website-Fakten, Impressum/UID, Fotos und Videos.'
+  );
+  let html = baseHtml
+    .replace(/<html\s+lang="[^"]*"/i, '<html lang="de-AT"')
+    .replace(/<title>[^<]*<\/title>/i, `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${description}">`
+    )
+    .replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow, noarchive">'
+    )
+    .replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, '')
+    .replace(/\s*<link\s+rel="ard"\s+href="[^"]*"\s*\/?>/i, '')
+    .replace(/\s*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i, '')
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${title}">`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${description}">`
+    )
+    .replace(/\s*<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, '');
+
+  if (onboardingChunkHref) {
+    const safeHref = escapeHtmlAttr(onboardingChunkHref);
+    html = html.replace(
+      '</head>',
+      `    <link rel="modulepreload" crossorigin href="${safeHref}">\n  </head>`
+    );
+  }
+
+  const rootStart = html.indexOf('<div id="root">');
+  const scriptStart = rootStart >= 0 ? html.indexOf('<script type="module"', rootStart) : -1;
+  if (rootStart < 0 || scriptStart < 0) return html;
+
+  const shell = `
+      <div class="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+        <header class="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
+          <div class="mx-auto flex min-h-[64px] max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+            <div class="flex min-h-[44px] items-center gap-2.5 text-chalk">
+              <img src="/favicon.svg" alt="" width="32" height="32" class="h-8 w-8 shrink-0 border border-brass/75">
+              <div>
+                <span class="block font-display text-sm font-extrabold leading-snug tracking-[0.22em] text-chalk">VELTOR</span>
+                <span class="block font-mono-num text-[11px] leading-snug text-chalk-dim">GESCHÜTZTES KUNDEN-ONBOARDING</span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main id="main-content">
+          <section class="bg-basalt px-3 py-6 text-chalk sm:px-6 sm:py-8 lg:px-8">
+            <div class="mx-auto max-w-5xl border border-brass/55 bg-basalt-plaque">
+              <div class="h-1 w-full bg-brass" aria-hidden="true"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-basalt-rule px-4 py-3 font-mono-num text-xs tracking-[0.06em] sm:px-8">
+                <span class="flex items-center gap-2.5 text-brass">
+                  <span class="inline-block h-px w-5 bg-brass" aria-hidden="true"></span>
+                  <span>PERSÖNLICHES PROJEKT-ONBOARDING</span>
+                </span>
+                <span class="text-chalk-dim">Verschlüsselter Upload · Zwischenspeicher aktiv</span>
+              </div>
+              <div class="p-5 sm:p-8">
+                <h1 class="text-2xl font-extrabold leading-[1.1] tracking-[-0.025em] text-chalk sm:text-3xl">Alle Pflichtangaben, Fakten, Fotos &amp; Videos für Ihren Website-Aufbau.</h1>
+                <p class="font-editorial mt-3 max-w-[68ch] text-base leading-relaxed text-chalk-muted">Tragen Sie hier alle Angaben ein, die sonst als Platzhalter offen bleiben (UID, Register, Leistungen, echte Kennzahlen, Team, Fotos &amp; Videos).</p>
+              </div>
+            </div>
+          </section>
+          <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+            <div class="mb-6 border border-stone-rule bg-ivory-paper p-4 sm:p-5">
+              <span class="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">SCHRITT 1 VON 6</span>
+              <div class="mt-2 h-2 w-full bg-stone"><div class="h-full w-1/4 bg-basalt"></div></div>
+            </div>
+            <div class="min-h-[640px] border-2 border-basalt bg-ivory-paper p-5 sm:p-8">
+              <p class="text-sm font-semibold text-body">Onboarding-Formular wird geladen...</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    `;
+
+  return `${html.slice(0, rootStart)}<div id="root">${shell}</div>\n    ${html.slice(scriptStart)}`;
+}
+
+/**
  * Post-build plugin: inlines compiled CSS directly into <head> for zero render-blocking
  * CSS requests (Sub-1.0s FCP/LCP), computes its exact SHA-256 CSP hash so strict
  * `style-src 'self' 'sha256-...'` works without `'unsafe-inline'`, places module scripts
@@ -198,6 +290,7 @@ function renderNotFoundHtml(baseHtml: string): string {
  */
 function optimizeHtmlAssetsPlugin(): Plugin {
   let lastCssHash = '';
+  let onboardingChunkPath = '';
   return {
     name: 'veltor-optimize-html-assets',
     enforce: 'post',
@@ -211,6 +304,12 @@ function optimizeHtmlAssetsPlugin(): Plugin {
           if (fileName.endsWith('.css') && asset.type === 'asset') {
             cssText += String(asset.source);
             delete bundle[fileName];
+          } else if (
+            asset.type === 'chunk' &&
+            fileName.startsWith('assets/OnboardingPage-') &&
+            fileName.endsWith('.js')
+          ) {
+            onboardingChunkPath = `/${fileName}`;
           }
         }
         if (cssText) {
@@ -260,6 +359,11 @@ function optimizeHtmlAssetsPlugin(): Plugin {
         const html = renderStaticRouteHtml(baseHtml, route);
         fs.writeFileSync(path.join(routesDir, route.file), html, 'utf8');
       }
+      fs.writeFileSync(
+        path.join(routesDir, 'onboarding.html'),
+        renderOnboardingShellHtml(baseHtml, onboardingChunkPath),
+        'utf8'
+      );
       fs.writeFileSync(path.join(outDir, '404.html'), renderNotFoundHtml(baseHtml), 'utf8');
       if (lastCssHash) {
         const vercelJsonPath = path.resolve('vercel.json');

@@ -417,8 +417,11 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   const isDe = lang === 'de';
   const storageKey = `veltor_onboarding_draft_v2_${normalizedSlug}`;
 
-  const [authState, setAuthState] = useState<'verifying' | 'authorized' | 'denied'>(() =>
-    inviteToken.length >= 16 ? 'verifying' : 'denied'
+  const hasValidTokenFormat = /^[A-Za-z0-9_-]{16,64}$/.test(inviteToken);
+  // Render immediately for valid-format invite links (0ms paint / sub-1s Speed Index),
+  // while verifying the HMAC signature in the background (uploads & submit also verify server-side).
+  const [authState, setAuthState] = useState<'authorized' | 'denied'>(() =>
+    hasValidTokenFormat ? 'authorized' : 'denied'
   );
   const [storageReady, setStorageReady] = useState<boolean>(true);
   const [step, setStep] = useState<number>(1);
@@ -871,21 +874,6 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       </header>
 
       <main id="main-content">
-        {authState === 'verifying' && (
-          <section className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
-            <div className="border-2 border-basalt bg-ivory-paper p-8">
-              <p className="font-mono-num text-xs font-semibold uppercase tracking-widest text-brass-ink">
-                {isDe ? 'ZUGANG WIRD GEPRÜFT' : 'VERIFYING INVITE LINK'}
-              </p>
-              <p className="mt-3 text-sm text-body">
-                {isDe
-                  ? 'Ihr persönlicher Onboarding-Zugang wird verifiziert...'
-                  : 'Verifying your private onboarding link...'}
-              </p>
-            </div>
-          </section>
-        )}
-
         {authState === 'denied' && (
           <section className="bg-basalt px-4 py-20 text-chalk sm:px-6">
             <div className="mx-auto max-w-xl border border-brass/55 bg-basalt-plaque p-6 shadow-plaque-plate sm:p-10">

@@ -295,7 +295,14 @@ export default function App() {
   if (pathname.startsWith('/onboarding/')) {
     const slug = pathname.replace(/^\/onboarding\//, '').replace(/\/+$/, '');
     return (
-      <Suspense fallback={<div className="min-h-screen bg-obsidian" />}>
+      <Suspense
+        fallback={
+          <div className="min-h-screen w-full max-w-full overflow-x-clip bg-ivory text-ink">
+            <div className="min-h-[64px] border-b border-brass/35 bg-basalt" />
+            <div className="min-h-[360px] bg-basalt" />
+          </div>
+        }
+      >
         <OnboardingPage slug={slug} />
       </Suspense>
     );
