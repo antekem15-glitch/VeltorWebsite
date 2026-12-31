@@ -17,7 +17,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'sha256-7qrRZiwEKNtjaAsvec/zElzmHA2TBg54G/8WI9KGeD0='; img-src 'self' data: https://c.clarity.ms; font-src 'self'; connect-src 'self' https://www.clarity.ms https://*.clarity.ms; frame-src 'self' https://cal.com https://app.cal.com https://www.loom.com https://loom.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self' https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'sha256-kO2gm9PLlRsu7O0fHFNYhHZ+Px5iMobaQvZcBvBTAtM='; img-src 'self' data: https://c.clarity.ms; font-src 'self'; connect-src 'self' https://www.clarity.ms https://*.clarity.ms; frame-src 'self' https://cal.com https://app.cal.com https://www.loom.com https://loom.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         },
         {
           "key": "X-Frame-Options",
@@ -46,7 +46,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-7qrRZiwEKNtjaAsvec/zElzmHA2TBg54G/8WI9KGeD0='; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-kO2gm9PLlRsu7O0fHFNYhHZ+Px5iMobaQvZcBvBTAtM='; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         }
       ]
     },

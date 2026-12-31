@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type MouseEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -1222,7 +1222,9 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     return null;
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = (e?: MouseEvent<HTMLButtonElement>) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     const err = validateStep(step);
     if (err) {
       if (step === 5 && !uploading.some((u) => !u.error) && !form.mediaRightsConfirmed) {
@@ -1243,6 +1245,13 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     setMediaRightsError(false);
     setStepError('');
     setStep((s) => Math.max(1, s - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const jumpToStepForEdit = (targetStep: number) => {
+    setMediaRightsError(false);
+    setStepError('');
+    setStep(targetStep);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1274,8 +1283,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     setStep(targetStep);
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+    if (step !== 6 || submitting) return;
     const err1 = validateStep(1);
     if (err1) {
       setMediaRightsError(false);
@@ -1359,7 +1368,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     }
   };
 
-  const downloadSummaryPdf = (refId: string) => {
+  const summarySections = useMemo<Array<OnboardingPdfSection & { stepNum: number }>>(() => {
     const categoryLabels: Record<AssetCategory, string> = isDe
       ? {
           logo: 'Logo & Brand',
@@ -1388,10 +1397,19 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           ? isDe
             ? 'Noch keine Dateien hochgeladen (Foto-Platzhalter angefordert)'
             : 'No files uploaded yet (photo placeholders requested)'
-          : '';
+          : isDe
+            ? 'Keine Dateien hochgeladen'
+            : 'No files uploaded';
 
-    const sections: OnboardingPdfSection[] = [
+    const addressParts = [
+      form.street.trim(),
+      [form.postalCode.trim(), form.city.trim()].filter(Boolean).join(' '),
+      form.country.trim(),
+    ].filter(Boolean);
+
+    return [
       {
+        stepNum: 1,
         title: isDe ? '1. Unternehmen, Anschrift & Recht' : '1. Company, Address & Legal',
         entries: [
           { label: isDe ? 'Firmenname' : 'Company Name', value: form.companyName },
@@ -1408,14 +1426,19 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           { label: isDe ? 'Website-Sprache(n)' : 'Website Language(s)', value: form.websiteLanguages },
           {
             label: isDe ? 'Anschrift' : 'Address',
-            value: `${form.street}, ${form.postalCode} ${form.city}, ${form.country}`,
+            value: addressParts.join(', '),
           },
           { label: isDe ? 'Kontakt-E-Mail' : 'Contact Email', value: form.email },
           { label: isDe ? 'Rechnungs-E-Mail' : 'Billing Email', value: form.billingEmail },
           { label: isDe ? 'Telefon' : 'Phone', value: form.phone },
           { label: 'WhatsApp', value: form.whatsapp },
           { label: isDe ? 'Website / Domain' : 'Website / Domain', value: form.websiteUrl },
-          { label: 'UID / VAT', value: form.uidOrVat },
+          {
+            label: 'UID / VAT',
+            value:
+              form.uidOrVat ||
+              (isDe ? 'offen (wird als Platzhalter markiert)' : 'open (marked as placeholder)'),
+          },
           { label: isDe ? 'Wirtschafts-IdNr.' : 'Economic ID', value: form.economicId },
           { label: isDe ? 'Registernummer' : 'Register Number', value: form.registerNumber },
           { label: isDe ? 'Registergericht / Ort' : 'Register Court / Place', value: form.registerCourtOrPlace },
@@ -1426,6 +1449,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         ],
       },
       {
+        stepNum: 2,
         title: isDe ? '2. Datenschutz, Hosting & Tools' : '2. Privacy, Hosting & Tech Stack',
         entries: [
           {
@@ -1463,6 +1487,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         ],
       },
       {
+        stepNum: 3,
         title: isDe ? '3. Angebot, Branche & Fakten' : '3. Offer, Industry & Verified Facts',
         entries: [
           { label: isDe ? 'Genaue Branche' : 'Industry', value: form.industry },
@@ -1486,6 +1511,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         ],
       },
       {
+        stepNum: 4,
         title: isDe ? '4. Team, Referenzen & Kundenstimmen' : '4. Team, Case Studies & Testimonials',
         entries: [
           { label: isDe ? 'Team / Ansprechpartner' : 'Team Members', value: form.teamMembersText },
@@ -1495,6 +1521,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         ],
       },
       {
+        stepNum: 5,
         title: isDe ? '5. Hochgeladene Dateien & Medien' : '5. Uploaded Files & Media',
         entries: [
           { label: isDe ? 'Hochgeladene Dateien' : 'Uploaded Files', value: uploadedFilesText },
@@ -1506,13 +1533,15 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                 ? 'Bestätigt (Nutzungsrechte & Einwilligungen liegen vor)'
                 : 'Confirmed (usage rights & written consent obtained)'
               : isDe
-                ? 'Keine Medien übermittelt'
-                : 'No media submitted',
+                ? 'Noch nicht bestätigt'
+                : 'Not confirmed yet',
           },
         ],
       },
     ];
+  }, [form, isDe, uploadedAssets]);
 
+  const downloadSummaryPdf = (refId: string) => {
     const submittedAt = new Date().toLocaleDateString(isDe ? 'de-AT' : 'en-GB', {
       year: 'numeric',
       month: '2-digit',
@@ -1524,7 +1553,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       referenceId: refId,
       companyName: form.companyName || normalizedSlug || 'VELTOR',
       submittedAt,
-      sections,
+      sections: summarySections,
     });
 
     const pdfBuffer = new ArrayBuffer(pdfBytes.byteLength);
@@ -1806,7 +1835,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
                 {/* Engraved Multi-Step Form */}
                 <form
-                  onSubmit={handleSubmit}
+                  onSubmit={(e) => e.preventDefault()}
                   noValidate
                   className="border-2 border-basalt bg-ivory-paper p-5 sm:p-8"
                 >
@@ -3281,9 +3310,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                           </span>
                         </label>
 
-                        <div>
+                        <div ref={mediaRightsBoxRef}>
                           <div
-                            ref={mediaRightsBoxRef}
                             className={`border-2 bg-ivory p-4 transition-colors ${
                               mediaRightsError ? 'border-loss' : 'border-basalt'
                             }`}
@@ -3329,7 +3357,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                               id="mediaRightsConfirmed-error"
                               role="alert"
                               aria-live="assertive"
-                              className="mt-2.5 flex items-start gap-2.5 border-l-4 border-loss bg-loss-soft p-3.5 text-sm font-semibold text-loss"
+                              className="flex items-start gap-2.5 border-2 border-t-0 border-loss bg-loss-soft px-4 py-3 text-sm font-semibold text-loss"
                             >
                               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                               <span>{mediaRightsErrorMessage}</span>
@@ -3349,75 +3377,62 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                         </h2>
                         <p className="mt-1 text-sm text-body">
                           {isDe
-                            ? 'Bitte prüfen Sie kurz Ihre wichtigsten Angaben. Nach dem Absenden erhalten Sie sofort Ihre Referenznummer und eine Kopie Ihrer Daten.'
-                            : 'Please review your key details below. After submitting, you will immediately receive a reference ID and a downloadable copy.'}
+                            ? 'Bitte kontrollieren Sie hier noch einmal in Ruhe alle Ihre Eingaben. Über „Bearbeiten“ können Sie jeden Abschnitt direkt anpassen. Erst mit Klick auf „Onboarding-Daten jetzt übermitteln“ wird das Formular abgesendet.'
+                            : 'Please review all of your entries below before submitting. Use "Edit" on any section to make changes. Your onboarding package is only sent when you click "Submit onboarding package".'}
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div className="border border-stone-rule bg-white p-4">
-                          <h3 className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
-                            {isDe ? 'Unternehmen & Recht' : 'Company & Legal'}
-                          </h3>
-                          <dl className="mt-3 space-y-1.5 text-xs text-body">
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Firma: ' : 'Company: '}</dt>
-                              <dd className="inline">{form.companyName || '-'}</dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Markt: ' : 'Market: '}</dt>
-                              <dd className="inline">
-                                {form.primaryMarket.toUpperCase()} ({form.targetMarkets.map((m) => m.toUpperCase()).join(', ')})
-                              </dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Anschrift: ' : 'Address: '}</dt>
-                              <dd className="inline">
-                                {form.street}, {form.postalCode} {form.city}, {form.country}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">E-Mail: </dt>
-                              <dd className="inline">{form.email || '-'}</dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">UID / VAT: </dt>
-                              <dd className="inline">
-                                {form.uidOrVat || (isDe ? 'offen (wird als Platzhalter markiert)' : 'open (marked as placeholder)')}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Register: ' : 'Register: '}</dt>
-                              <dd className="inline">
-                                {[form.registerNumber, form.registerCourtOrPlace].filter(Boolean).join(' · ') || '-'}
-                              </dd>
-                            </div>
-                          </dl>
-                        </div>
+                      <div className="space-y-4">
+                        {summarySections.map((section) => {
+                          const visibleEntries = section.entries.filter(
+                            (entry) => entry.value.trim().length > 0
+                          );
+                          return (
+                            <div
+                              key={section.stepNum}
+                              className="border border-stone-rule bg-white p-4 sm:p-5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-rule pb-3">
+                                <h3 className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
+                                  {section.title}
+                                </h3>
+                                <button
+                                  type="button"
+                                  onClick={() => jumpToStepForEdit(section.stepNum)}
+                                  className="inline-flex min-h-[44px] items-center border border-stone-rule bg-ivory px-3 text-xs font-bold text-ink transition-colors hover:border-basalt hover:bg-stone"
+                                >
+                                  {isDe ? 'Bearbeiten' : 'Edit'}
+                                </button>
+                              </div>
 
-                        <div className="border border-stone-rule bg-white p-4">
-                          <h3 className="font-mono-num text-xs font-bold uppercase tracking-wider text-brass-ink">
-                            {isDe ? 'Projekt & Medien' : 'Project & Media'}
-                          </h3>
-                          <dl className="mt-3 space-y-1.5 text-xs text-body">
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Branche: ' : 'Industry: '}</dt>
-                              <dd className="inline">{form.industry || '-'}</dd>
+                              {visibleEntries.length === 0 ? (
+                                <p className="mt-3 text-xs text-muted">
+                                  {isDe
+                                    ? 'Keine optionalen Angaben eingetragen.'
+                                    : 'No optional details entered.'}
+                                </p>
+                              ) : (
+                                <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-2">
+                                  {visibleEntries.map((entry) => {
+                                    const isMultiline =
+                                      entry.value.includes('\n') || entry.value.length > 90;
+                                    return (
+                                      <div
+                                        key={`${section.stepNum}-${entry.label}`}
+                                        className={isMultiline ? 'sm:col-span-2' : ''}
+                                      >
+                                        <dt className="font-bold text-ink">{entry.label}</dt>
+                                        <dd className="mt-0.5 whitespace-pre-line break-words text-body">
+                                          {entry.value}
+                                        </dd>
+                                      </div>
+                                    );
+                                  })}
+                                </dl>
+                              )}
                             </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Region: ' : 'Region: '}</dt>
-                              <dd className="inline">{form.serviceRegion || '-'}</dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Hochgeladene Dateien: ' : 'Uploaded files: '}</dt>
-                              <dd className="inline font-mono-num font-bold text-signal">{uploadedAssets.length}</dd>
-                            </div>
-                            <div>
-                              <dt className="inline font-bold text-ink">{isDe ? 'Cloud-Link: ' : 'Cloud link: '}</dt>
-                              <dd className="inline break-all">{form.externalMediaUrl || '-'}</dd>
-                            </div>
-                          </dl>
-                        </div>
+                          );
+                        })}
                       </div>
 
                       <p className="border-l-2 border-brass-ink bg-ivory p-3.5 text-xs leading-relaxed text-body">
@@ -3441,6 +3456,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                   <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-stone-rule pt-6">
                     {step > 1 ? (
                       <button
+                        key="onboarding-prev-btn"
                         type="button"
                         onClick={handlePrevStep}
                         className="inline-flex min-h-[52px] items-center justify-center gap-2 border border-basalt bg-white px-5 text-xs font-extrabold text-ink transition-colors hover:bg-stone"
@@ -3454,6 +3470,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
                     {step < 6 ? (
                       <button
+                        key="onboarding-next-btn"
                         type="button"
                         onClick={handleNextStep}
                         className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-basalt px-6 text-sm font-extrabold text-ivory transition-colors hover:bg-basalt-raised"
@@ -3463,8 +3480,10 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                       </button>
                     ) : (
                       <button
-                        type="submit"
+                        key="onboarding-submit-btn"
+                        type="button"
                         disabled={submitting}
+                        onClick={() => void handleSubmit()}
                         className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-brass px-7 text-sm font-extrabold text-basalt transition-colors hover:bg-brass-hover disabled:opacity-60"
                       >
                         <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
