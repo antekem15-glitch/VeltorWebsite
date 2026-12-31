@@ -562,6 +562,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   const [hoursFrom, setHoursFrom] = useState<string>('08:00');
   const [hoursTo, setHoursTo] = useState<string>('17:00');
   const idempotencyKeyRef = useRef<string>(createIdempotencyKey(normalizedSlug || 'client'));
+  const formCardRef = useRef<HTMLFormElement | null>(null);
   const mediaRightsBoxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -1175,6 +1176,19 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     ? 'Bitte bestätigen Sie die Rechte- & Einwilligungsbestätigung für Bilder und Videos, um fortzufahren.'
     : 'Please confirm the media rights & consent box to continue.';
 
+  const scrollFormIntoView = () => {
+    window.requestAnimationFrame(() => {
+      const formEl = formCardRef.current;
+      if (!formEl) return;
+      const headerOffset = 80;
+      const targetTop = Math.max(
+        0,
+        formEl.getBoundingClientRect().top + window.scrollY - headerOffset
+      );
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    });
+  };
+
   const focusMediaRightsError = () => {
     setMediaRightsError(true);
     setStepError('');
@@ -1233,26 +1247,27 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       }
       setMediaRightsError(false);
       setStepError(err);
+      scrollFormIntoView();
       return;
     }
     setMediaRightsError(false);
     setStepError('');
     setStep((s) => Math.min(6, s + 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollFormIntoView();
   };
 
   const handlePrevStep = () => {
     setMediaRightsError(false);
     setStepError('');
     setStep((s) => Math.max(1, s - 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollFormIntoView();
   };
 
   const jumpToStepForEdit = (targetStep: number) => {
     setMediaRightsError(false);
     setStepError('');
     setStep(targetStep);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollFormIntoView();
   };
 
   const handleStepTabClick = (targetStep: number) => {
@@ -1274,6 +1289,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         } else {
           setMediaRightsError(false);
           setStepError(err);
+          scrollFormIntoView();
         }
         return;
       }
@@ -1290,6 +1306,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       setMediaRightsError(false);
       setStep(1);
       setStepError(err1);
+      scrollFormIntoView();
       return;
     }
     const err5 = validateStep(5);
@@ -1300,6 +1317,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       } else {
         setMediaRightsError(false);
         setStepError(err5);
+        scrollFormIntoView();
       }
       return;
     }
@@ -1837,6 +1855,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
                 {/* Engraved Multi-Step Form */}
                 <form
+                  ref={formCardRef}
                   onSubmit={(e) => e.preventDefault()}
                   noValidate
                   className="border-2 border-basalt bg-ivory-paper p-5 sm:p-8"
