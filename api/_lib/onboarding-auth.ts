@@ -23,6 +23,8 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/png',
   'image/webp',
   'image/avif',
+  'image/heic',
+  'image/heif',
 ]);
 
 export const ALLOWED_DOC_MIME_TYPES = new Set(['application/pdf']);
@@ -33,16 +35,55 @@ export const ALLOWED_VIDEO_MIME_TYPES = new Set([
   'video/webm',
 ]);
 
+export const ALL_ALLOWED_STORAGE_MIMES: readonly string[] = [
+  ...ALLOWED_IMAGE_MIME_TYPES,
+  ...ALLOWED_DOC_MIME_TYPES,
+  ...ALLOWED_VIDEO_MIME_TYPES,
+];
+
 const MIME_TO_EXTENSIONS: Record<string, readonly string[]> = {
   'image/jpeg': ['.jpg', '.jpeg'],
   'image/png': ['.png'],
   'image/webp': ['.webp'],
   'image/avif': ['.avif'],
+  'image/heic': ['.heic'],
+  'image/heif': ['.heif'],
   'application/pdf': ['.pdf'],
   'video/mp4': ['.mp4', '.m4v'],
   'video/quicktime': ['.mov'],
   'video/webm': ['.webm'],
 };
+
+const EXTENSION_TO_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+};
+
+export function inferAllowedMimeType(fileName: string, rawMimeType: string): string {
+  const mime = rawMimeType.trim().toLowerCase();
+  if (mime && mime !== 'application/octet-stream' && MIME_TO_EXTENSIONS[mime]) {
+    return mime;
+  }
+  const cleanName = fileName.trim().toLowerCase();
+  const dotIdx = cleanName.lastIndexOf('.');
+  if (dotIdx >= 0) {
+    const ext = cleanName.slice(dotIdx);
+    if (EXTENSION_TO_MIME[ext]) {
+      return EXTENSION_TO_MIME[ext];
+    }
+  }
+  return mime;
+}
 
 export function normalizeOnboardingSlug(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -131,16 +172,17 @@ export function validateUploadMetadata(input: {
   fileName: string;
   mimeType: string;
   sizeBytes: number;
-}): { ok: true; safeFileName: string; extension: string } | { ok: false; error: string } {
+}): { ok: true; safeFileName: string; extension: string; resolvedMimeType: string } | { ok: false; error: string } {
   if (!ALLOWED_ASSET_CATEGORIES.has(input.category)) {
     return { ok: false, error: 'Unsupported asset category.' };
   }
-  const mime = input.mimeType.trim().toLowerCase();
+  const mime = inferAllowedMimeType(input.fileName, input.mimeType);
   const allowedExts = MIME_TO_EXTENSIONS[mime];
   if (!allowedExts) {
     return {
       ok: false,
-      error: 'Unsupported file type. Allowed: JPG, PNG, WebP, AVIF, PDF, MP4, MOV, WebM.',
+      error:
+        'Unsupported file type. Allowed: JPG, PNG, WebP, AVIF, HEIC/HEIF, PDF (Logo), MP4, MOV, WebM.',
     };
   }
 
@@ -155,10 +197,10 @@ export function validateUploadMetadata(input: {
     (input.category === 'team' || input.category === 'before_after' || input.category === 'location') &&
     !isImage
   ) {
-    return { ok: false, error: 'Photo category accepts JPG, PNG, WebP, or AVIF images only.' };
+    return { ok: false, error: 'Photo category accepts JPG, PNG, WebP, AVIF, or HEIC/HEIF images only.' };
   }
   if (input.category === 'logo' && !isImage && !isDoc) {
-    return { ok: false, error: 'Logo category accepts PNG, WebP, JPG, AVIF, or PDF files only.' };
+    return { ok: false, error: 'Logo category accepts JPG, PNG, WebP, AVIF, HEIC/HEIF, or PDF files only.' };
   }
 
   if (!Number.isFinite(input.sizeBytes) || input.sizeBytes <= 0) {
@@ -186,7 +228,7 @@ export function validateUploadMetadata(input: {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'asset';
 
-  return { ok: true, safeFileName: `${safeStem}${extension}`, extension };
+  return { ok: true, safeFileName: `${safeStem}${extension}`, extension, resolvedMimeType: mime };
 }
 
 export interface OnboardingCompanyFactsInput {

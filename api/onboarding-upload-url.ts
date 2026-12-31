@@ -23,6 +23,7 @@ import {
   type ApiHeaderMap,
 } from './_lib/security.js';
 import {
+  ALL_ALLOWED_STORAGE_MIMES,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
   normalizeOnboardingSlug,
@@ -196,9 +197,9 @@ export async function handleOnboardingUploadUrl(
   const uniquePrefix = `${Date.now()}-${randomBytes(4).toString('hex')}`;
   const objectPath = `${slug}/${category}/${uniquePrefix}-${metaCheck.safeFileName}`;
 
-  try {
+  const requestSignedUrl = () => {
     const signEndpoint = `${supabaseUrl}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${encodeStoragePath(objectPath)}`;
-    const signRes = await safeServerFetch(signEndpoint, {
+    return safeServerFetch(signEndpoint, {
       method: 'POST',
       headers: buildSupabaseServerHeaders(supabaseKey, {
         'Content-Type': 'application/json',
@@ -206,6 +207,34 @@ export async function handleOnboardingUploadUrl(
       }),
       body: JSON.stringify({}),
     });
+  };
+
+  try {
+    let signRes = await requestSignedUrl();
+
+    // Auto-provision private bucket once if supabase/onboarding.sql hasn't been executed yet
+    if (!signRes.ok && (signRes.status === 400 || signRes.status === 404)) {
+      const errBody = await signRes.text().catch(() => '');
+      const isMissingBucket = /bucket/i.test(errBody) && /not\s*found/i.test(errBody);
+      if (isMissingBucket) {
+        const createRes = await safeServerFetch(`${supabaseUrl}/storage/v1/bucket`, {
+          method: 'POST',
+          headers: buildSupabaseServerHeaders(supabaseKey, {
+            'Content-Type': 'application/json',
+          }),
+          body: JSON.stringify({
+            id: bucket,
+            name: bucket,
+            public: false,
+            file_size_limit: MAX_VIDEO_BYTES,
+            allowed_mime_types: [...ALL_ALLOWED_STORAGE_MIMES],
+          }),
+        });
+        if (createRes.ok || createRes.status === 409) {
+          signRes = await requestSignedUrl();
+        }
+      }
+    }
 
     if (!signRes.ok) {
       console.error('[veltor-onboarding-sign-upload-error]', {
@@ -250,6 +279,7 @@ export async function handleOnboardingUploadUrl(
         bucket,
         objectPath,
         safeFileName: metaCheck.safeFileName,
+        resolvedMimeType: metaCheck.resolvedMimeType,
       },
     };
   } catch (err) {

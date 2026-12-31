@@ -88,6 +88,25 @@ test('Upload metadata validator blocks SVG, HTML, executables, and oversized fil
   });
   assert.equal(sanitized.ok, true);
   assert.equal(sanitized.safeFileName, 'passwd.png');
+
+  // iPhone HEIC photo + empty browser MIME (macOS Finder drag-and-drop) resolve cleanly
+  const heicCheck = onboardingAuth.validateUploadMetadata({
+    category: 'team',
+    fileName: 'IMG_4821.HEIC',
+    mimeType: '',
+    sizeBytes: 3 * 1024 * 1024,
+  });
+  assert.equal(heicCheck.ok, true);
+  assert.equal(heicCheck.resolvedMimeType, 'image/heic');
+
+  const octetJpg = onboardingAuth.validateUploadMetadata({
+    category: 'location',
+    fileName: 'Praxis-Empfang.JPG',
+    mimeType: 'application/octet-stream',
+    sizeBytes: 2 * 1024 * 1024,
+  });
+  assert.equal(octetJpg.ok, true);
+  assert.equal(octetJpg.resolvedMimeType, 'image/jpeg');
 });
 
 test('Upload URL endpoint rejects invalid token and non-JSON content-type', async () => {

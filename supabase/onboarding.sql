@@ -65,6 +65,8 @@ VALUES (
     'image/png',
     'image/webp',
     'image/avif',
+    'image/heic',
+    'image/heif',
     'application/pdf',
     'video/mp4',
     'video/quicktime',

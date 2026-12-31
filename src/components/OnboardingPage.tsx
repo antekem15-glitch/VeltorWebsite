@@ -259,9 +259,38 @@ const MARKET_TAX_LABELS: Record<
   },
 };
 
+const CLIENT_EXT_TO_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+};
+
+function resolveClientFileMime(file: File): string {
+  const raw = (file.type || '').trim().toLowerCase();
+  if (raw && raw !== 'application/octet-stream') return raw;
+  const lower = file.name.trim().toLowerCase();
+  const dot = lower.lastIndexOf('.');
+  if (dot >= 0 && CLIENT_EXT_TO_MIME[lower.slice(dot)]) {
+    return CLIENT_EXT_TO_MIME[lower.slice(dot)];
+  }
+  return raw;
+}
+
 const UPLOAD_ZONES: readonly {
   category: AssetCategory;
   accept: string;
+  allowedMimes: readonly string[];
+  formatsLabelDe: string;
+  formatsLabelEn: string;
   maxMb: number;
   isVideo?: boolean;
   titleDe: string;
@@ -271,49 +300,64 @@ const UPLOAD_ZONES: readonly {
 }[] = [
   {
     category: 'logo',
-    accept: 'image/png,image/webp,image/jpeg,image/avif,application/pdf',
+    accept: 'image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif,application/pdf,.png,.jpg,.jpeg,.webp,.avif,.heic,.heif,.pdf',
+    allowedMimes: ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/heic', 'image/heif', 'application/pdf'],
+    formatsLabelDe: 'Erlaubt: PNG, JPG, WebP, AVIF, HEIC, PDF · max. 25 MB',
+    formatsLabelEn: 'Allowed: PNG, JPG, WebP, AVIF, HEIC, PDF · max 25 MB',
     maxMb: 25,
     titleDe: '1. Logo & Brand-Dateien',
     titleEn: '1. Logo & Brand Assets',
-    descDe: 'Hochauflösendes Logo (PNG transparent, WebP oder PDF) & Brand-Guide. Max. 25 MB/Datei.',
-    descEn: 'High-res logo (transparent PNG, WebP, or PDF) & brand guide. Max 25 MB/file.',
+    descDe: 'Hochauflösendes Logo (PNG transparent, WebP oder PDF) & Brand-Guide.',
+    descEn: 'High-res logo (transparent PNG, WebP, or PDF) & brand guide.',
   },
   {
     category: 'team',
-    accept: 'image/jpeg,image/png,image/webp,image/avif',
+    accept: 'image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif',
+    allowedMimes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'],
+    formatsLabelDe: 'Erlaubt: JPG, PNG, WebP, AVIF, HEIC · max. 25 MB',
+    formatsLabelEn: 'Allowed: JPG, PNG, WebP, AVIF, HEIC · max 25 MB',
     maxMb: 25,
     titleDe: '2. Team- & Ansprechpartner-Fotos',
     titleEn: '2. Team & Contact Portraits',
-    descDe: 'Echte Porträts von Geschäftsführung, Fachärzten, Partnern oder Meisterteam (keine Stock-Fotos). Max. 25 MB/Datei.',
-    descEn: 'Authentic portraits of founders, clinicians, partners, or in-house team (no stock photos). Max 25 MB/file.',
+    descDe: 'Echte Porträts von Geschäftsführung, Fachärzten, Partnern oder Meisterteam (keine Stock-Fotos).',
+    descEn: 'Authentic portraits of founders, clinicians, partners, or in-house team (no stock photos).',
   },
   {
     category: 'before_after',
-    accept: 'image/jpeg,image/png,image/webp,image/avif',
+    accept: 'image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif',
+    allowedMimes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'],
+    formatsLabelDe: 'Erlaubt: JPG, PNG, WebP, AVIF, HEIC · max. 25 MB',
+    formatsLabelEn: 'Allowed: JPG, PNG, WebP, AVIF, HEIC · max 25 MB',
     maxMb: 25,
     titleDe: '3. Vorher-/Nachher- & Referenzprojekte',
     titleEn: '3. Before/After & Project Photos',
-    descDe: 'Echte abgeschlossene Projekte, Baustellen, Anlagen oder Ergebnisse. Max. 25 MB/Datei.',
-    descEn: 'Real completed projects, installations, or before/after photos. Max 25 MB/file.',
+    descDe: 'Echte abgeschlossene Projekte, Baustellen, Anlagen oder Ergebnisse.',
+    descEn: 'Real completed projects, installations, or before/after photos.',
   },
   {
     category: 'location',
-    accept: 'image/jpeg,image/png,image/webp,image/avif',
+    accept: 'image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif',
+    allowedMimes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'],
+    formatsLabelDe: 'Erlaubt: JPG, PNG, WebP, AVIF, HEIC · max. 25 MB',
+    formatsLabelEn: 'Allowed: JPG, PNG, WebP, AVIF, HEIC · max 25 MB',
     maxMb: 25,
     titleDe: '4. Standort, Praxis, Büro & Fuhrpark',
     titleEn: '4. Clinic, Office, Location & Fleet Photos',
-    descDe: 'Empfang, Praxis-/Büroräume, Werkstatt, Lager oder Firmenfahrzeuge. Max. 25 MB/Datei.',
-    descEn: 'Reception, clinic/office interiors, workshop, warehouse, or company fleet. Max 25 MB/file.',
+    descDe: 'Empfang, Praxis-/Büroräume, Werkstatt, Lager oder Firmenfahrzeuge.',
+    descEn: 'Reception, clinic/office interiors, workshop, warehouse, or company fleet.',
   },
   {
     category: 'video',
-    accept: 'video/mp4,video/quicktime,video/webm',
+    accept: 'video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm',
+    allowedMimes: ['video/mp4', 'video/quicktime', 'video/webm'],
+    formatsLabelDe: 'Erlaubt: MP4, MOV, WebM · max. 250 MB',
+    formatsLabelEn: 'Allowed: MP4, MOV, WebM · max 250 MB',
     maxMb: 250,
     isVideo: true,
     titleDe: '5. Videos (Vorstellung, Rundgang, Baustelle, Kundenstimmen)',
     titleEn: '5. Videos (Intro, Walkthrough, Site, Testimonials)',
-    descDe: 'Direkter Upload für MP4, MOV oder WebM bis 250 MB pro Datei (mit Live-Fortschritt). Für noch größere Rohdateien bitte den Cloud-Link unten nutzen.',
-    descEn: 'Direct upload for MP4, MOV, or WebM up to 250 MB per file (live progress bar). For larger raw footage, use the cloud link below.',
+    descDe: 'Direkter Upload mit Live-Fortschritt. Für noch größere Rohdateien bitte den Cloud-Link unten nutzen.',
+    descEn: 'Direct upload with live progress bar. For larger raw footage, use the cloud link below.',
   },
 ];
 
@@ -334,13 +378,14 @@ function createIdempotencyKey(slug: string): string {
 function uploadFileViaSignedUrl(
   signedUrl: string,
   file: File,
+  contentType: string,
   onProgress: (percent: number) => void
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', signedUrl, true);
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-    xhr.setRequestHeader('x-upsert', 'false');
+    // Keep headers minimal (Content-Type only) so Supabase Storage signed PUT succeeds cleanly without CORS preflight rejections
+    xhr.setRequestHeader('Content-Type', contentType || 'application/octet-stream');
 
     xhr.upload.onprogress = (evt) => {
       if (evt.lengthComputable && evt.total > 0) {
@@ -351,12 +396,25 @@ function uploadFileViaSignedUrl(
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress(100);
         resolve();
+      } else if (xhr.status === 415) {
+        reject(
+          new Error(
+            'Dateityp wird vom Projektspeicher nicht akzeptiert (HTTP 415). Bitte als JPG, PNG oder WebP hochladen.'
+          )
+        );
+      } else if (xhr.status === 413) {
+        reject(new Error('Datei überschreitet das Speicherlimit (HTTP 413). Bitte Cloud-Link unten nutzen.'));
       } else {
-        reject(new Error(`Upload failed (HTTP ${xhr.status}).`));
+        reject(new Error(`Upload fehlgeschlagen (HTTP ${xhr.status}). Bitte erneut versuchen oder Cloud-Link unten nutzen.`));
       }
     };
-    xhr.onerror = () => reject(new Error('Network error during file upload.'));
-    xhr.onabort = () => reject(new Error('Upload aborted.'));
+    xhr.onerror = () =>
+      reject(
+        new Error(
+          'Netzwerk- oder CORS-Fehler beim Hochladen. Bitte erneut versuchen oder den Cloud-Link unten nutzen.'
+        )
+      );
+    xhr.onabort = () => reject(new Error('Upload abgebrochen.'));
     xhr.send(file);
   });
 }
@@ -943,26 +1001,19 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     : '';
 
   const processFilesForZone = async (
-    category: AssetCategory,
-    maxMb: number,
-    accept: string,
+    zone: (typeof UPLOAD_ZONES)[number],
     files: File[]
   ) => {
     if (files.length === 0) return;
 
-    const allowedMimes = new Set(
-      accept
-        .split(',')
-        .map((m) => m.trim().toLowerCase())
-        .filter(Boolean)
-    );
-
+    const { category, maxMb, allowedMimes } = zone;
     setStepError('');
 
     for (const file of files) {
       const localId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const mime = (file.type || '').toLowerCase();
-      if (allowedMimes.size > 0 && mime && !allowedMimes.has(mime)) {
+      const resolvedMime = resolveClientFileMime(file);
+      if (!resolvedMime || !allowedMimes.includes(resolvedMime)) {
+        const ext = file.name.includes('.') ? `.${file.name.split('.').pop()?.toLowerCase()}` : '';
         setUploading((prev) => [
           ...prev,
           {
@@ -971,8 +1022,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
             fileName: file.name,
             progress: 0,
             error: isDe
-              ? `Dateityp nicht erlaubt (${mime}). Bitte passendes Format für diesen Bereich nutzen.`
-              : `File type not supported here (${mime}). Please use a matching file format.`,
+              ? `Dateityp nicht erlaubt (${ext || resolvedMime || 'unbekannt'}). ${zone.formatsLabelDe}.`
+              : `File type not supported (${ext || resolvedMime || 'unknown'}). ${zone.formatsLabelEn}.`,
           },
         ]);
         continue;
@@ -1007,7 +1058,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
             token: inviteToken,
             category,
             fileName: file.name,
-            mimeType: file.type || 'application/octet-stream',
+            mimeType: resolvedMime,
             sizeBytes: file.size,
           }),
         });
@@ -1017,6 +1068,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           signedUrl?: string;
           bucket?: string;
           objectPath?: string;
+          resolvedMimeType?: string;
           error?: string;
         };
 
@@ -1027,7 +1079,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           );
         }
 
-        await uploadFileViaSignedUrl(signData.signedUrl, file, (percent) => {
+        const uploadMime = signData.resolvedMimeType || resolvedMime;
+        await uploadFileViaSignedUrl(signData.signedUrl, file, uploadMime, (percent) => {
           setUploading((prev) =>
             prev.map((item) => (item.localId === localId ? { ...item, progress: percent } : item))
           );
@@ -1040,7 +1093,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
             bucket: signData.bucket as string,
             objectPath: signData.objectPath as string,
             originalName: file.name,
-            mimeType: file.type || 'application/octet-stream',
+            mimeType: uploadMime,
             sizeBytes: file.size,
           },
         ]);
@@ -1062,14 +1115,12 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   };
 
   const handleFilesSelected = async (
-    category: AssetCategory,
-    maxMb: number,
-    accept: string,
+    zone: (typeof UPLOAD_ZONES)[number],
     e: ChangeEvent<HTMLInputElement>
   ) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
-    await processFilesForZone(category, maxMb, accept, files);
+    await processFilesForZone(zone, files);
   };
 
   const handleZoneDragOver = (category: AssetCategory, e: DragEvent<HTMLElement>) => {
@@ -1094,9 +1145,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   };
 
   const handleZoneDrop = (
-    category: AssetCategory,
-    maxMb: number,
-    accept: string,
+    zone: (typeof UPLOAD_ZONES)[number],
     e: DragEvent<HTMLElement>
   ) => {
     e.preventDefault();
@@ -1104,7 +1153,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     setDragActiveCategory(null);
     if (!storageReady) return;
     const files = Array.from(e.dataTransfer?.files || []);
-    void processFilesForZone(category, maxMb, accept, files);
+    void processFilesForZone(zone, files);
   };
 
   const removeUploadedAsset = (objectPath: string) => {
@@ -2818,9 +2867,17 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                         </h2>
                         <p className="mt-1 text-sm text-body">
                           {isDe
-                            ? 'Alle Dateien landen verschlüsselt in einem privaten Projektspeicher (nicht öffentlich). Große Videos bis 250 MB werden direkt übertragen.'
-                            : 'All files upload directly to a private encrypted storage bucket (never public). Large videos up to 250 MB are supported directly.'}
+                            ? 'Alle Dateien landen verschlüsselt in einem privaten Projektspeicher (nicht öffentlich). Ziehen Sie Dateien per Drag & Drop in den passenden Bereich oder klicken Sie zum Auswählen.'
+                            : 'All files upload directly to a private encrypted storage bucket (never public). Drag & drop files into any box below or click to browse.'}
                         </p>
+                        <div className="mt-3 border border-stone-rule bg-white px-3.5 py-2.5 text-xs leading-relaxed text-body">
+                          <strong className="text-ink">
+                            {isDe ? 'Erlaubte Dateitypen: ' : 'Supported file types: '}
+                          </strong>
+                          {isDe
+                            ? 'Bilder: JPG, PNG, WebP, AVIF, HEIC/HEIF (iPhone-Fotos) bis 25 MB · Logos zusätzlich PDF · Videos: MP4, MOV, WebM bis 250 MB. Nicht erlaubt (Sicherheit): SVG, ZIP, HTML, EXE – Vektor-Logos bitte als PDF oder hochauflösendes PNG hochladen.'
+                            : 'Photos: JPG, PNG, WebP, AVIF, HEIC/HEIF (iPhone photos) up to 25 MB · Logos also accept PDF · Videos: MP4, MOV, WebM up to 250 MB. Blocked for security: SVG, ZIP, HTML, EXE - please upload vector logos as PDF or high-res PNG.'}
+                        </div>
                       </div>
 
                       {!storageReady && (
@@ -2847,7 +2904,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                               onDragEnter={(e) => handleZoneDragOver(zone.category, e)}
                               onDragOver={(e) => handleZoneDragOver(zone.category, e)}
                               onDragLeave={(e) => handleZoneDragLeave(zone.category, e)}
-                              onDrop={(e) => handleZoneDrop(zone.category, zone.maxMb, zone.accept, e)}
+                              onDrop={(e) => handleZoneDrop(zone, e)}
                               className={`flex flex-col justify-between border p-4 transition-colors ${
                                 isDragging
                                   ? 'border-basalt bg-brass-soft'
@@ -2867,6 +2924,9 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                                 </div>
                                 <p className="mt-1 text-xs leading-relaxed text-body">
                                   {isDe ? zone.descDe : zone.descEn}
+                                </p>
+                                <p className="mt-2 inline-block border border-stone-rule bg-ivory px-2 py-0.5 font-mono-num text-[11px] font-semibold text-ink">
+                                  {isDe ? zone.formatsLabelDe : zone.formatsLabelEn}
                                 </p>
 
                                 <label
@@ -2902,9 +2962,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                                     multiple
                                     accept={zone.accept}
                                     disabled={!storageReady}
-                                    onChange={(e) =>
-                                      void handleFilesSelected(zone.category, zone.maxMb, zone.accept, e)
-                                    }
+                                    onChange={(e) => void handleFilesSelected(zone, e)}
                                     className="sr-only"
                                   />
                                 </label>
