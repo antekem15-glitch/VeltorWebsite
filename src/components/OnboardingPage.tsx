@@ -27,6 +27,8 @@ import {
   COMMON_CERT_CHIPS_EN,
   COMMON_TOOLS_CHIPS,
   COUNTRY_OPTIONS,
+  DAY_RANGE_OPTIONS_DE,
+  DAY_RANGE_OPTIONS_EN,
   HOSTING_PROVIDER_OPTIONS,
   INDUSTRY_AND_PURPOSE_PRESETS,
   LEGAL_FORMS_BY_MARKET,
@@ -39,6 +41,7 @@ import {
   RESPONSE_SLA_OPTIONS_EN,
   SPECIAL_DATA_OPTIONS_DE,
   SPECIAL_DATA_OPTIONS_EN,
+  TIME_SLOTS_30M,
   WEBSITE_LANGUAGE_OPTIONS,
   findCityTypoSuggestion,
   findPostalMatchInMarket,
@@ -488,6 +491,9 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   const [stepError, setStepError] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [success, setSuccess] = useState<SubmissionSuccess | null>(null);
+  const [hoursDayRange, setHoursDayRange] = useState<string>('Mo–Fr');
+  const [hoursFrom, setHoursFrom] = useState<string>('08:00');
+  const [hoursTo, setHoursTo] = useState<string>('17:00');
   const idempotencyKeyRef = useRef<string>(createIdempotencyKey(normalizedSlug || 'client'));
 
   useEffect(() => {
@@ -853,6 +859,35 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       return { ...prev, [field]: nextItems.join(', ') };
     });
   };
+
+  const dayRangeOptions = isDe ? DAY_RANGE_OPTIONS_DE : DAY_RANGE_OPTIONS_EN;
+  const activeDayRange = dayRangeOptions.includes(hoursDayRange)
+    ? hoursDayRange
+    : dayRangeOptions[0];
+
+  const applyCustomOpeningHours = (mode: 'replace' | 'append') => {
+    const slot = isDe
+      ? `${activeDayRange} ${hoursFrom}–${hoursTo} Uhr`
+      : `${activeDayRange} ${hoursFrom}-${hoursTo}`;
+    setForm((prev) => {
+      const existing = prev.openingHours.trim();
+      if (
+        mode === 'append' &&
+        existing &&
+        !existing.toLowerCase().includes('persönlich besprechen') &&
+        !existing.toLowerCase().includes('discuss in person')
+      ) {
+        return { ...prev, openingHours: `${existing} · ${slot}` };
+      }
+      return { ...prev, openingHours: slot };
+    });
+  };
+
+  const isOtherIndustry =
+    form.industry.startsWith('Andere') || form.industry.startsWith('Other');
+  const otherIndustryDetail = form.industry.includes(':')
+    ? form.industry.split(':').slice(1).join(':').trimStart()
+    : '';
 
   const handleFilesSelected = async (
     category: AssetCategory,
@@ -2073,25 +2108,59 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                       </div>
 
                       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                        <OnboardingCombobox
-                          id="industry"
-                          lang={lang}
-                          label={isDe ? 'Genaue Branche' : 'Exact Industry'}
-                          value={form.industry}
-                          onChange={(val) => updateField('industry', val)}
-                          onSelectOption={handleIndustrySelect}
-                          options={industryOptions}
-                          placeholder={
-                            isDe
-                              ? 'Branche tippen oder wählen (z. B. Solar, Klinik, Kanzlei)...'
-                              : 'Type or select industry (e.g. Solar, Clinic, Law Firm)...'
-                          }
-                          helperText={
-                            isDe
-                              ? 'Ergänzt bei Bedarf auch den Unternehmensgegenstand.'
-                              : 'Also auto-fills Business Activity if still blank.'
-                          }
-                        />
+                        <div>
+                          <OnboardingCombobox
+                            id="industry"
+                            lang={lang}
+                            label={isDe ? 'Genaue Branche' : 'Exact Industry'}
+                            value={form.industry}
+                            onChange={(val) => updateField('industry', val)}
+                            onSelectOption={handleIndustrySelect}
+                            options={industryOptions}
+                            placeholder={
+                              isDe
+                                ? 'Branche tippen oder wählen (z. B. Solar, Klinik, Andere)...'
+                                : 'Type or select industry (e.g. Solar, Clinic, Other)...'
+                            }
+                            helperText={
+                              isDe
+                                ? 'Ergänzt bei Bedarf auch den Unternehmensgegenstand.'
+                                : 'Also auto-fills Business Activity if still blank.'
+                            }
+                          />
+                          {isOtherIndustry && (
+                            <div className="mt-2.5 border-l-2 border-brass bg-white p-3">
+                              <label htmlFor="industryOtherDetail" className={labelClass}>
+                                {isDe
+                                  ? 'Andere Branche kurz benennen (optional)'
+                                  : 'Specify custom industry (optional)'}
+                              </label>
+                              <input
+                                id="industryOtherDetail"
+                                type="text"
+                                placeholder={
+                                  isDe
+                                    ? 'z. B. Bootsbau, Akustikbau, Logistik oder leer lassen'
+                                    : 'e.g. Logistics, Custom Joinery, or leave blank'
+                                }
+                                value={otherIndustryDetail}
+                                onChange={(e) => {
+                                  const detail = e.target.value;
+                                  const base = isDe
+                                    ? 'Andere / Sonstige Branche'
+                                    : 'Other / Custom Industry';
+                                  updateField(
+                                    'industry',
+                                    detail.trim()
+                                      ? `${isDe ? 'Andere' : 'Other'}: ${detail}`
+                                      : base
+                                  );
+                                }}
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+                        </div>
                         <div>
                           <label htmlFor="serviceRegion" className={labelClass}>
                             {isDe ? 'Einzugsgebiet / Regionen / Stadtteile' : 'Service Area / Regions / Cities'}
@@ -2215,16 +2284,131 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                             className={inputClass}
                           />
                         </div>
-                        <OnboardingCombobox
-                          id="openingHours"
-                          lang={lang}
-                          label={isDe ? 'Öffnungszeiten / Erreichbarkeit' : 'Opening Hours / Availability'}
-                          value={form.openingHours}
-                          onChange={(val) => updateField('openingHours', val)}
-                          options={isDe ? OPENING_HOURS_OPTIONS_DE : OPENING_HOURS_OPTIONS_EN}
-                          placeholder={isDe ? 'Mo–Fr 08:00–17:00 Uhr' : 'Mon-Fri 8:00 AM - 5:00 PM'}
-                        />
-                        <div>
+                        <div className="md:col-span-2">
+                          <OnboardingCombobox
+                            id="openingHours"
+                            lang={lang}
+                            label={isDe ? 'Öffnungszeiten / Erreichbarkeit' : 'Opening Hours / Availability'}
+                            value={form.openingHours}
+                            onChange={(val) => updateField('openingHours', val)}
+                            options={isDe ? OPENING_HOURS_OPTIONS_DE : OPENING_HOURS_OPTIONS_EN}
+                            placeholder={
+                              isDe
+                                ? 'Vorlage wählen, unten Zeit einstellen oder „Persönlich besprechen“'
+                                : 'Pick preset, set custom times below, or "Discuss in person"'
+                            }
+                          />
+
+                          {/* Custom Day & Time Picker + "Persönlich besprechen" quick option */}
+                          <div className="mt-2.5 border border-stone-rule bg-white p-3.5">
+                            <p className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-muted">
+                              {isDe
+                                ? 'Oder individuelle Zeiten zusammenstellen'
+                                : 'Or pick custom days & hours'}
+                            </p>
+                            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                              <div>
+                                <label
+                                  htmlFor="hoursDayRange"
+                                  className="block text-[11px] font-bold uppercase text-ink"
+                                >
+                                  {isDe ? 'Tage' : 'Days'}
+                                </label>
+                                <select
+                                  id="hoursDayRange"
+                                  value={activeDayRange}
+                                  onChange={(e) => setHoursDayRange(e.target.value)}
+                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 text-xs font-semibold text-ink focus:border-basalt"
+                                >
+                                  {dayRangeOptions.map((d) => (
+                                    <option key={d} value={d}>
+                                      {d}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label
+                                  htmlFor="hoursFrom"
+                                  className="block text-[11px] font-bold uppercase text-ink"
+                                >
+                                  {isDe ? 'Von' : 'From'}
+                                </label>
+                                <select
+                                  id="hoursFrom"
+                                  value={hoursFrom}
+                                  onChange={(e) => setHoursFrom(e.target.value)}
+                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 font-mono-num text-xs font-semibold text-ink focus:border-basalt"
+                                >
+                                  {TIME_SLOTS_30M.map((t) => (
+                                    <option key={t} value={t}>
+                                      {t}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label
+                                  htmlFor="hoursTo"
+                                  className="block text-[11px] font-bold uppercase text-ink"
+                                >
+                                  {isDe ? 'Bis' : 'To'}
+                                </label>
+                                <select
+                                  id="hoursTo"
+                                  value={hoursTo}
+                                  onChange={(e) => setHoursTo(e.target.value)}
+                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 font-mono-num text-xs font-semibold text-ink focus:border-basalt"
+                                >
+                                  {TIME_SLOTS_30M.map((t) => (
+                                    <option key={t} value={t}>
+                                      {t}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => applyCustomOpeningHours('replace')}
+                                className="inline-flex min-h-[44px] items-center border border-basalt bg-basalt px-3.5 text-xs font-bold text-ivory hover:bg-basalt-raised"
+                              >
+                                {isDe ? 'Zeit übernehmen' : 'Set hours'}
+                              </button>
+                              {form.openingHours.trim().length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => applyCustomOpeningHours('append')}
+                                  className="inline-flex min-h-[44px] items-center border border-basalt bg-white px-3.5 text-xs font-bold text-ink hover:bg-stone"
+                                >
+                                  {isDe ? '+ Weiteren Zeitraum anhängen' : '+ Append another slot'}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateField(
+                                    'openingHours',
+                                    isDe ? 'Persönlich besprechen' : 'Discuss in person'
+                                  )
+                                }
+                                className={`inline-flex min-h-[44px] items-center border px-3.5 text-xs font-bold transition-colors ${
+                                  form.openingHours.toLowerCase().includes('persönlich besprechen') ||
+                                  form.openingHours.toLowerCase().includes('discuss in person')
+                                    ? 'border-brass bg-brass-soft text-ink'
+                                    : 'border-stone-rule bg-ivory text-body hover:border-basalt'
+                                }`}
+                              >
+                                {isDe ? 'Persönlich besprechen' : 'Discuss in person'}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="md:col-span-2">
                           <label htmlFor="bookingUrl" className={labelClass}>
                             {isDe ? 'Online-Terminbuchungs-Link (Cal.com, Calendly, Doctolib)' : 'Booking Link (Cal.com, Calendly, etc.)'}
                           </label>

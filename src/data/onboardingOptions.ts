@@ -636,6 +636,13 @@ export const INDUSTRY_AND_PURPOSE_PRESETS: readonly IndustryPreset[] = [
     purposeEn: 'Insurance brokerage, wealth advisory, and mortgage consulting',
     keywords: 'versicherung finanzen makler kredit vermögen',
   },
+  {
+    industryDe: 'Andere / Sonstige Branche',
+    industryEn: 'Other / Custom Industry',
+    purposeDe: 'Andere / Persönlich besprechen',
+    purposeEn: 'Other / Discuss in person',
+    keywords: 'andere sonstige custom other individuell sonstiges',
+  },
 ];
 
 export const PROFESSION_LAW_OPTIONS: readonly SelectOption[] = [
@@ -702,6 +709,7 @@ export const RESPONSE_SLA_OPTIONS_EN: readonly SelectOption[] = [
 ];
 
 export const OPENING_HOURS_OPTIONS_DE: readonly SelectOption[] = [
+  { value: 'Persönlich besprechen', meta: 'Im Kickoff gemeinsam festlegen' },
   { value: 'Mo–Fr 08:00–17:00 Uhr' },
   { value: 'Mo–Fr 08:00–18:00 Uhr' },
   { value: 'Mo–Fr 07:30–16:30 Uhr' },
@@ -712,11 +720,66 @@ export const OPENING_HOURS_OPTIONS_DE: readonly SelectOption[] = [
 ];
 
 export const OPENING_HOURS_OPTIONS_EN: readonly SelectOption[] = [
+  { value: 'Discuss in person', meta: 'Finalize together during kickoff' },
   { value: 'Mon-Fri 8:00 AM - 5:00 PM' },
   { value: 'Mon-Fri 9:00 AM - 5:30 PM' },
   { value: 'Mon-Fri 8:00 AM - 6:00 PM · Sat 9:00 AM - 1:00 PM' },
   { value: '24/7 Emergency Call-Out Available' },
   { value: 'By Appointment Only' },
+];
+
+export const DAY_RANGE_OPTIONS_DE: readonly string[] = [
+  'Mo–Fr',
+  'Mo–Do',
+  'Fr',
+  'Sa',
+  'Mo–Sa',
+  'Mo–So',
+];
+
+export const DAY_RANGE_OPTIONS_EN: readonly string[] = [
+  'Mon-Fri',
+  'Mon-Thu',
+  'Fri',
+  'Sat',
+  'Mon-Sat',
+  'Mon-Sun',
+];
+
+export const TIME_SLOTS_30M: readonly string[] = [
+  '06:00',
+  '06:30',
+  '07:00',
+  '07:30',
+  '08:00',
+  '08:30',
+  '09:00',
+  '09:30',
+  '10:00',
+  '10:30',
+  '11:00',
+  '11:30',
+  '12:00',
+  '12:30',
+  '13:00',
+  '13:30',
+  '14:00',
+  '14:30',
+  '15:00',
+  '15:30',
+  '16:00',
+  '16:30',
+  '17:00',
+  '17:30',
+  '18:00',
+  '18:30',
+  '19:00',
+  '19:30',
+  '20:00',
+  '20:30',
+  '21:00',
+  '21:30',
+  '22:00',
 ];
 
 export const SPECIAL_DATA_OPTIONS_DE: readonly SelectOption[] = [
