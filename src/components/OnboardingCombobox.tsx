@@ -13,7 +13,9 @@ interface OnboardingComboboxProps {
   required?: boolean;
   autoComplete?: string;
   inputMode?: 'text' | 'numeric' | 'tel' | 'email' | 'url';
+  maxLength?: number;
   helperText?: string;
+  errorText?: string;
   emptyHint?: string;
   lang?: 'de' | 'en';
 }
@@ -33,7 +35,9 @@ export default function OnboardingCombobox({
   required,
   autoComplete = 'off',
   inputMode = 'text',
+  maxLength,
   helperText,
+  errorText,
   emptyHint,
   lang = 'de',
 }: OnboardingComboboxProps) {
@@ -113,9 +117,11 @@ export default function OnboardingCombobox({
           aria-expanded={open}
           aria-controls={listboxId}
           aria-autocomplete="list"
+          aria-invalid={Boolean(errorText)}
           required={required}
           autoComplete={autoComplete}
           inputMode={inputMode}
+          maxLength={maxLength}
           placeholder={placeholder}
           value={value}
           onFocus={() => {
@@ -129,7 +135,11 @@ export default function OnboardingCombobox({
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          className="block min-h-[48px] w-full border border-stone-rule bg-white py-2.5 pl-3.5 pr-10 text-sm text-ink placeholder:text-muted/70 focus:border-basalt"
+          className={`block min-h-[48px] w-full border bg-white py-2.5 pl-3.5 pr-10 text-sm text-ink placeholder:text-muted/70 ${
+            errorText
+              ? 'border-loss focus:border-loss'
+              : 'border-stone-rule focus:border-basalt'
+          }`}
         />
 
         <button
@@ -221,8 +231,14 @@ export default function OnboardingCombobox({
         )}
       </div>
 
-      {helperText && (
-        <p className="mt-1 text-[11px] leading-snug text-muted">{helperText}</p>
+      {errorText ? (
+        <p role="alert" className="mt-1 text-[11px] font-semibold leading-snug text-loss">
+          {errorText}
+        </p>
+      ) : (
+        helperText && (
+          <p className="mt-1 text-[11px] leading-snug text-muted">{helperText}</p>
+        )
       )}
     </div>
   );

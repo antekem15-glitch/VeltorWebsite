@@ -10,6 +10,7 @@ let server;
 let onboardingAuth;
 let uploadRoute;
 let submitRoute;
+let onboardingOptions;
 
 before(async () => {
   process.env.ONBOARDING_TOKEN_SECRET = TEST_SECRET;
@@ -21,6 +22,7 @@ before(async () => {
   onboardingAuth = await server.ssrLoadModule('/api/_lib/onboarding-auth.ts');
   uploadRoute = await server.ssrLoadModule('/api/onboarding-upload-url.ts');
   submitRoute = await server.ssrLoadModule('/api/onboarding-submit.ts');
+  onboardingOptions = await server.ssrLoadModule('/src/data/onboardingOptions.ts');
 });
 
 after(async () => {
@@ -241,4 +243,81 @@ test('company-facts.json builder outputs legal-precheck v1.3.0 schema without in
   assert.equal(unternehmen.unternehmensgegenstand, 'Planung & Bauausführung');
   assert.equal(unternehmen.adresse.plz, '1010');
   assert.ok(String(unternehmen.wirtschafts_idnr).startsWith('[PLACEHOLDER:'));
+});
+
+test('Postal code and city validation enforces strict country rules while allowing unlisted valid towns', async () => {
+  // Country resolution isolates directory strictly per country
+  assert.equal(onboardingOptions.resolveDirectoryMarket('Deutschland', 'at'), 'de');
+  assert.equal(onboardingOptions.resolveDirectoryMarket('Liechtenstein', 'at'), null);
+
+  // Valid unlisted postal codes are allowed
+  assert.equal(onboardingOptions.validatePostalCode('2460', 'at', true).valid, true);
+  assert.equal(onboardingOptions.validatePostalCode('82467', 'de', true).valid, true);
+  assert.equal(onboardingOptions.validatePostalCode('D02 AF30', 'ie', false).valid, true);
+  assert.equal(onboardingOptions.validatePostalCode('SW1A 1AA', 'uk', false).valid, true);
+
+  // Invalid postal codes are rejected
+  assert.equal(onboardingOptions.validatePostalCode('12345', 'at', true).valid, false);
+  assert.equal(onboardingOptions.validatePostalCode('0000', 'at', true).valid, false);
+  assert.equal(onboardingOptions.validatePostalCode('1010', 'de', true).valid, false);
+  assert.equal(onboardingOptions.validatePostalCode('12345', 'ie', false).valid, false);
+
+  // City validation rejects digits & gibberish, accepts real town names with dots/hyphens/umlauts
+  assert.equal(onboardingOptions.validateCityName('St. Pölten', true).valid, true);
+  assert.equal(onboardingOptions.validateCityName('Biel/Bienne', true).valid, true);
+  assert.equal(onboardingOptions.validateCityName('Wien123', true).valid, false);
+  assert.equal(onboardingOptions.validateCityName('asdfg', true).valid, false);
+  assert.equal(onboardingOptions.validateCityName('sdfgh', true).valid, false);
+  assert.equal(onboardingOptions.validateCityName('aaaa', true).valid, false);
+  assert.equal(onboardingOptions.validateCityName('Innsbruck', true).valid, true);
+
+  // Typo detection works strictly within selected market
+  assert.equal(onboardingOptions.findCityTypoSuggestion('Wein', 'at')?.city, 'Wien');
+  assert.equal(onboardingOptions.findCityTypoSuggestion('Münchn', 'de')?.city, 'München');
+  assert.equal(onboardingOptions.findCityTypoSuggestion('Wein', 'de'), undefined);
+
+  // Server endpoint rejects invalid PLZ or numeric city name
+  const token = onboardingAuth.signOnboardingToken('muster-bau', TEST_SECRET);
+  const headers = {
+    host: '127.0.0.1:5173',
+    origin: 'http://127.0.0.1:5173',
+    'content-type': 'application/json',
+    'sec-fetch-site': 'same-origin',
+  };
+
+  const badPlz = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      slug: 'muster-bau',
+      token,
+      lang: 'de',
+      primaryMarket: 'at',
+      companyName: 'Muster Bau GmbH',
+      street: 'Hauptstraße 12',
+      postalCode: '12345',
+      city: 'Wien',
+      country: 'Österreich',
+      email: 'office@musterbau.at',
+    },
+    remoteAddress: '198.51.100.30',
+  });
+  assert.equal(badPlz.status, 400);
+
+  const badCity = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      slug: 'muster-bau',
+      token,
+      lang: 'de',
+      primaryMarket: 'at',
+      companyName: 'Muster Bau GmbH',
+      street: 'Hauptstraße 12',
+      postalCode: '2460',
+      city: 'Bruck123',
+      country: 'Österreich',
+      email: 'office@musterbau.at',
+    },
+    remoteAddress: '198.51.100.31',
+  });
+  assert.equal(badCity.status, 400);
 });

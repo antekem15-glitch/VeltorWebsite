@@ -40,6 +40,13 @@ import {
   SPECIAL_DATA_OPTIONS_DE,
   SPECIAL_DATA_OPTIONS_EN,
   WEBSITE_LANGUAGE_OPTIONS,
+  findCityTypoSuggestion,
+  findPostalMatchInMarket,
+  resolveDirectoryMarket,
+  sanitizeCityInput,
+  sanitizePostalInput,
+  validateCityName,
+  validatePostalCode,
   type PostalCityEntry,
   type SelectOption,
 } from '../data/onboardingOptions';
@@ -584,38 +591,39 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     [isDe]
   );
 
-  const prioritizedPostalEntries = useMemo<PostalCityEntry[]>(() => {
-    const inMarket: PostalCityEntry[] = [];
-    const others: PostalCityEntry[] = [];
-    for (const entry of POSTAL_CITY_DIRECTORY) {
-      if (entry.market === form.primaryMarket) inMarket.push(entry);
-      else others.push(entry);
-    }
-    return [...inMarket, ...others];
-  }, [form.primaryMarket]);
+  const activeDirectoryMarket = useMemo(
+    () => resolveDirectoryMarket(form.country, form.primaryMarket),
+    [form.country, form.primaryMarket]
+  );
+
+  // Strictly show ONLY postal/city entries for the currently selected country (never mix Austrian cities into DE/CH/IE/UK/US)
+  const countryPostalEntries = useMemo<PostalCityEntry[]>(() => {
+    if (!activeDirectoryMarket) return [];
+    return POSTAL_CITY_DIRECTORY.filter((entry) => entry.market === activeDirectoryMarket);
+  }, [activeDirectoryMarket]);
 
   const postalOptions = useMemo<SelectOption[]>(
     () =>
-      prioritizedPostalEntries.map((entry) => ({
+      countryPostalEntries.map((entry) => ({
         id: `${entry.market}:${entry.postalCode}:${entry.city}`,
         value: entry.postalCode,
         label: `${entry.postalCode} · ${entry.city}`,
-        meta: [entry.region, entry.market.toUpperCase()].filter(Boolean).join(' · '),
-        keywords: `${entry.postalCode} ${entry.city} ${entry.region || ''} ${entry.market}`,
+        meta: entry.region || entry.market.toUpperCase(),
+        keywords: `${entry.postalCode} ${entry.city} ${entry.region || ''}`,
       })),
-    [prioritizedPostalEntries]
+    [countryPostalEntries]
   );
 
   const cityOptions = useMemo<SelectOption[]>(
     () =>
-      prioritizedPostalEntries.map((entry) => ({
+      countryPostalEntries.map((entry) => ({
         id: `${entry.market}:${entry.postalCode}:${entry.city}`,
         value: entry.city,
         label: `${entry.city} (${entry.postalCode})`,
-        meta: [entry.region, entry.market.toUpperCase()].filter(Boolean).join(' · '),
-        keywords: `${entry.city} ${entry.postalCode} ${entry.region || ''} ${entry.market}`,
+        meta: entry.region || entry.market.toUpperCase(),
+        keywords: `${entry.city} ${entry.postalCode} ${entry.region || ''}`,
       })),
-    [prioritizedPostalEntries]
+    [countryPostalEntries]
   );
 
   const businessPurposeOptions = useMemo<SelectOption[]>(
@@ -656,28 +664,16 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     if (stepError) setStepError('');
   };
 
-  const handlePostalChange = (val: string) => {
-    const normalized = val.trim().toLowerCase();
-    const matchInMarket = POSTAL_CITY_DIRECTORY.find(
-      (e) => e.market === form.primaryMarket && e.postalCode.toLowerCase() === normalized
-    );
-    const uniqueGlobalMatch =
-      !matchInMarket && normalized.length >= 3
-        ? (() => {
-            const hits = POSTAL_CITY_DIRECTORY.filter(
-              (e) => e.postalCode.toLowerCase() === normalized
-            );
-            return hits.length === 1 ? hits[0] : undefined;
-          })()
-        : undefined;
-    const match = matchInMarket || uniqueGlobalMatch;
+  const handlePostalChange = (rawVal: string) => {
+    const cleanVal = sanitizePostalInput(rawVal, activeDirectoryMarket);
+    const match = findPostalMatchInMarket(cleanVal, activeDirectoryMarket);
 
     setForm((prev) => {
-      if (!match) return { ...prev, postalCode: val };
+      if (!match) return { ...prev, postalCode: cleanVal };
       const marketInfo = MARKETS.find((m) => m.id === match.market);
       return {
         ...prev,
-        postalCode: val,
+        postalCode: cleanVal,
         city: match.city,
         country: prev.country.trim()
           ? prev.country
@@ -699,14 +695,17 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     if (entry) applyPostalCityEntry(entry, true);
   };
 
-  const handleCityChange = (val: string) => {
-    const normalized = val.trim().toLowerCase();
-    const cityHitsInMarket = POSTAL_CITY_DIRECTORY.filter(
-      (e) => e.market === form.primaryMarket && e.city.toLowerCase() === normalized
-    );
+  const handleCityChange = (rawVal: string) => {
+    const cleanVal = sanitizeCityInput(rawVal);
+    const normalized = cleanVal.trim().toLowerCase();
+    const cityHitsInMarket = activeDirectoryMarket
+      ? POSTAL_CITY_DIRECTORY.filter(
+          (e) => e.market === activeDirectoryMarket && e.city.toLowerCase() === normalized
+        )
+      : [];
     setForm((prev) => ({
       ...prev,
-      city: val,
+      city: cleanVal,
       postalCode:
         cityHitsInMarket.length === 1 && !prev.postalCode.trim()
           ? cityHitsInMarket[0].postalCode
@@ -714,6 +713,93 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     }));
     if (stepError) setStepError('');
   };
+
+  const postalValidation = useMemo(() => {
+    if (!form.postalCode.trim()) return { valid: true as const };
+    return validatePostalCode(form.postalCode, activeDirectoryMarket, isDe);
+  }, [activeDirectoryMarket, form.postalCode, isDe]);
+
+  const cityValidation = useMemo(() => {
+    if (!form.city.trim()) return { valid: true as const };
+    return validateCityName(form.city, isDe);
+  }, [form.city, isDe]);
+
+  const postalCityMismatch = useMemo(() => {
+    if (!form.postalCode.trim() || !form.city.trim()) return null;
+    const matched = findPostalMatchInMarket(form.postalCode, activeDirectoryMarket);
+    if (!matched) return null;
+    if (matched.city.toLowerCase() === form.city.trim().toLowerCase()) return null;
+    return matched;
+  }, [activeDirectoryMarket, form.city, form.postalCode]);
+
+  const cityTypoSuggestion = useMemo(() => {
+    if (!form.city.trim() || !cityValidation.valid || postalCityMismatch) return null;
+    return findCityTypoSuggestion(form.city, activeDirectoryMarket) || null;
+  }, [activeDirectoryMarket, cityValidation.valid, form.city, postalCityMismatch]);
+
+  const postalMeta = useMemo(() => {
+    switch (activeDirectoryMarket) {
+      case 'at':
+        return {
+          inputMode: 'numeric' as const,
+          maxLength: 4,
+          placeholder: 'z. B. 1010',
+          helper: isDe
+            ? '4 Ziffern (auch Orte außerhalb der Liste erlaubt)'
+            : '4 digits (any valid Austrian PLZ allowed)',
+        };
+      case 'de':
+        return {
+          inputMode: 'numeric' as const,
+          maxLength: 5,
+          placeholder: 'z. B. 80331',
+          helper: isDe
+            ? '5 Ziffern (auch Orte außerhalb der Liste erlaubt)'
+            : '5 digits (any valid German PLZ allowed)',
+        };
+      case 'ch':
+        return {
+          inputMode: 'numeric' as const,
+          maxLength: 4,
+          placeholder: 'z. B. 8001',
+          helper: isDe
+            ? '4 Ziffern (auch Orte außerhalb der Liste erlaubt)'
+            : '4 digits (any valid Swiss PLZ allowed)',
+        };
+      case 'ie':
+        return {
+          inputMode: 'text' as const,
+          maxLength: 8,
+          placeholder: 'e.g. D02 AF30',
+          helper: isDe
+            ? 'Eircode (z. B. D02 oder D02 AF30)'
+            : 'Irish Eircode (e.g. D02 or D02 AF30)',
+        };
+      case 'uk':
+        return {
+          inputMode: 'text' as const,
+          maxLength: 8,
+          placeholder: 'e.g. SW1A 1AA',
+          helper: isDe
+            ? 'UK Postcode (z. B. SW1A 1AA)'
+            : 'UK Postcode (e.g. SW1A 1AA)',
+        };
+      case 'us':
+        return {
+          inputMode: 'numeric' as const,
+          maxLength: 10,
+          placeholder: 'e.g. 10001',
+          helper: isDe ? '5-stelliger US ZIP-Code' : '5-digit US ZIP code',
+        };
+      default:
+        return {
+          inputMode: 'text' as const,
+          maxLength: 10,
+          placeholder: isDe ? 'PLZ eingeben' : 'Enter postal code',
+          helper: isDe ? 'Gültige Postleitzahl (3–10 Zeichen)' : 'Valid postal code (3-10 chars)',
+        };
+    }
+  }, [activeDirectoryMarket, isDe]);
 
   const handleCountrySelect = (opt: SelectOption) => {
     const found = COUNTRY_OPTIONS.find((c) => c.code === opt.id);
@@ -884,14 +970,18 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           ? 'Bitte geben Sie eine gültige Kontakt-E-Mail-Adresse an.'
           : 'Please enter a valid contact email address.';
       }
-      if (
-        form.street.trim().length < 2 ||
-        form.postalCode.trim().length < 2 ||
-        form.city.trim().length < 2
-      ) {
+      if (form.street.trim().length < 2) {
         return isDe
-          ? 'Bitte geben Sie die vollständige ladungsfähige Anschrift (Straße, PLZ, Ort) an.'
-          : 'Please enter the complete business address (street, postal code, city).';
+          ? 'Bitte geben Sie Straße und Hausnummer (ladungsfähige Anschrift) an.'
+          : 'Please enter the street address and house number.';
+      }
+      const plzCheck = validatePostalCode(form.postalCode, activeDirectoryMarket, isDe);
+      if (!plzCheck.valid) {
+        return plzCheck.error || (isDe ? 'Bitte eine gültige PLZ angeben.' : 'Please enter a valid postal code.');
+      }
+      const cityCheck = validateCityName(form.city, isDe);
+      if (!cityCheck.valid) {
+        return cityCheck.error || (isDe ? 'Bitte einen gültigen Ort angeben.' : 'Please enter a valid city.');
       }
     }
     if (targetStep === 5) {
@@ -1510,28 +1600,106 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                           lang={lang}
                           required
                           autoComplete="postal-code"
+                          inputMode={postalMeta.inputMode}
+                          maxLength={postalMeta.maxLength}
                           label={isDe ? 'PLZ *' : 'Postal / Eircode / ZIP *'}
                           value={form.postalCode}
                           onChange={handlePostalChange}
                           onSelectOption={handlePostalOrCitySelect}
                           options={postalOptions}
-                          placeholder={isDe ? 'z. B. 1010' : 'e.g. D02 / 1010'}
-                          helperText={isDe ? 'Ort wird automatisch ergänzt' : 'Auto-fills city & country'}
+                          placeholder={postalMeta.placeholder}
+                          helperText={postalMeta.helper}
+                          errorText={postalValidation.valid ? undefined : postalValidation.error}
+                          emptyHint={
+                            isDe
+                              ? 'Nicht in der Liste? Jede gültige PLZ wird direkt übernommen.'
+                              : 'Not listed? Any valid postal code is accepted directly.'
+                          }
                         />
                         <OnboardingCombobox
                           id="city"
                           lang={lang}
                           required
                           autoComplete="address-level2"
+                          maxLength={80}
                           label={isDe ? 'Ort / Stadt *' : 'City *'}
                           value={form.city}
                           onChange={handleCityChange}
                           onSelectOption={handlePostalOrCitySelect}
                           options={cityOptions}
-                          placeholder={isDe ? 'z. B. Wien' : 'e.g. Dublin'}
-                          helperText={isDe ? 'PLZ wird automatisch ergänzt' : 'Auto-fills postal code'}
+                          placeholder={
+                            activeDirectoryMarket === 'de'
+                              ? 'z. B. München'
+                              : activeDirectoryMarket === 'ch'
+                                ? 'z. B. Zürich'
+                                : activeDirectoryMarket === 'ie'
+                                  ? 'e.g. Dublin'
+                                  : activeDirectoryMarket === 'uk'
+                                    ? 'e.g. London'
+                                    : activeDirectoryMarket === 'us'
+                                      ? 'e.g. Austin'
+                                      : isDe
+                                        ? 'z. B. Wien'
+                                        : 'e.g. Vienna'
+                          }
+                          helperText={
+                            isDe
+                              ? 'Nur Buchstaben · PLZ wird bei bekannten Orten ergänzt'
+                              : 'Letters only · auto-fills postal code for known cities'
+                          }
+                          errorText={cityValidation.valid ? undefined : cityValidation.error}
+                          emptyHint={
+                            isDe
+                              ? 'Nicht in der Liste? Jeder gültige Ortsname wird direkt übernommen.'
+                              : 'Not listed? Any valid city name is accepted directly.'
+                          }
                         />
                       </div>
+
+                      {(postalCityMismatch || cityTypoSuggestion) && (
+                        <div
+                          role="status"
+                          className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-brass bg-brass-soft px-4 py-3 text-xs text-ink"
+                        >
+                          {postalCityMismatch ? (
+                            <>
+                              <span>
+                                {isDe
+                                  ? `Hinweis: Die PLZ ${postalCityMismatch.postalCode} gehört laut Verzeichnis zu „${postalCityMismatch.city}“${postalCityMismatch.region ? ` (${postalCityMismatch.region})` : ''}.`
+                                  : `Note: Postal code ${postalCityMismatch.postalCode} corresponds to "${postalCityMismatch.city}"${postalCityMismatch.region ? ` (${postalCityMismatch.region})` : ''}.`}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateField('city', postalCityMismatch.city)}
+                                className="inline-flex min-h-[44px] items-center border border-basalt bg-basalt px-3 font-bold text-ivory hover:bg-basalt-raised"
+                              >
+                                {isDe
+                                  ? `„${postalCityMismatch.city}“ übernehmen`
+                                  : `Use "${postalCityMismatch.city}"`}
+                              </button>
+                            </>
+                          ) : (
+                            cityTypoSuggestion && (
+                              <>
+                                <span>
+                                  {isDe
+                                    ? `Meinten Sie „${cityTypoSuggestion.city}“?`
+                                    : `Did you mean "${cityTypoSuggestion.city}"?`}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => applyPostalCityEntry(cityTypoSuggestion, false)}
+                                  className="inline-flex min-h-[44px] items-center border border-basalt bg-basalt px-3 font-bold text-ivory hover:bg-basalt-raised"
+                                >
+                                  {isDe
+                                    ? `„${cityTypoSuggestion.city}“ (${cityTypoSuggestion.postalCode}) übernehmen`
+                                    : `Use "${cityTypoSuggestion.city}" (${cityTypoSuggestion.postalCode})`}
+                                </button>
+                              </>
+                            )
+                          )}
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                         <OnboardingCombobox

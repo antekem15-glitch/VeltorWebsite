@@ -173,6 +173,69 @@ function isValidEmail(email: string): boolean {
   );
 }
 
+function resolveServerPostalMarket(country: string, primaryMarket: string): string | null {
+  const c = country.trim().toLowerCase();
+  if (!c) return primaryMarket;
+  if (c === 'at' || c.includes('österreich') || c.includes('austria')) return 'at';
+  if (c === 'de' || c.includes('deutsch') || c.includes('germany')) return 'de';
+  if (c === 'ch' || c.includes('schweiz') || c.includes('switzerland')) return 'ch';
+  if (c === 'ie' || c.includes('irland') || c.includes('ireland')) return 'ie';
+  if (
+    c === 'uk' ||
+    c.includes('vereinigtes königreich') ||
+    c.includes('united kingdom') ||
+    c.includes('england') ||
+    c.includes('scotland')
+  ) {
+    return 'uk';
+  }
+  if (c === 'us' || c === 'usa' || c.includes('united states')) return 'us';
+  return null;
+}
+
+function isValidServerPostalCode(postalCode: string, country: string, primaryMarket: string): boolean {
+  const val = postalCode.trim();
+  const market = resolveServerPostalMarket(country, primaryMarket);
+  if (market === 'at') {
+    if (!/^[1-9]\d{3}$/.test(val)) return false;
+    const n = Number(val);
+    return n >= 1010 && n <= 9992;
+  }
+  if (market === 'de') {
+    if (!/^(?:0[1-9]\d{3}|[1-9]\d{4})$/.test(val)) return false;
+    const n = Number(val);
+    return n >= 1001 && n <= 99998;
+  }
+  if (market === 'ch') {
+    if (!/^[1-9]\d{3}$/.test(val)) return false;
+    const n = Number(val);
+    return n >= 1000 && n <= 9658;
+  }
+  if (market === 'ie') {
+    return /^[AC-FHKNPRTV-Y]\d{2}(?:\s?[0-9AC-FHKNPRTV-Y]{4})?$/i.test(val);
+  }
+  if (market === 'uk') {
+    return /^(?:[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]{1,2}\d[A-Z\d]?)$/i.test(val);
+  }
+  if (market === 'us') {
+    if (!/^\d{5}(?:-\d{4})?$/.test(val)) return false;
+    const n = Number(val.slice(0, 5));
+    return n >= 501 && n <= 99950;
+  }
+  return /^[A-Z0-9][A-Z0-9\s-]{1,8}[A-Z0-9]$/i.test(val);
+}
+
+function isValidServerCity(city: string): boolean {
+  const val = city.trim();
+  if (!val || /\d/.test(val)) return false;
+  if (!/^\p{L}[\p{L}\s.'/-]{1,79}$/u.test(val)) return false;
+  const letters = val.match(/\p{L}/gu) || [];
+  if (letters.length < 2) return false;
+  if (/(.)\1{3,}/iu.test(val) || /(?:asdf|qwert|yxcv|zxcv|hjkl)/i.test(val)) return false;
+  if (letters.length >= 4 && !/[aeiouyäöüáéíóúàèìòùâêîôûåøæœ]/i.test(val)) return false;
+  return true;
+}
+
 function sanitizeOptionalHttpsUrl(value: unknown, maxLength = 450): string {
   const raw = sanitizeLine(value, maxLength);
   if (!raw) return '';
@@ -500,6 +563,20 @@ export async function handleOnboardingSubmit(
       status: 400,
       corsOrigin,
       payload: { ok: false, error: 'Full business address (street, postal code, city) is required.' },
+    };
+  }
+  if (!isValidServerPostalCode(postalCode, country, primaryMarket)) {
+    return {
+      status: 400,
+      corsOrigin,
+      payload: { ok: false, error: 'Invalid postal code format for the selected country.' },
+    };
+  }
+  if (!isValidServerCity(city)) {
+    return {
+      status: 400,
+      corsOrigin,
+      payload: { ok: false, error: 'City name must contain valid letters only (no digits).' },
     };
   }
 

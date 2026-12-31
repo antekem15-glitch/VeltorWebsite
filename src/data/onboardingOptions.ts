@@ -69,7 +69,10 @@ export const POSTAL_CITY_DIRECTORY: readonly PostalCityEntry[] = [
   { market: 'at', postalCode: '1220', city: 'Wien', region: 'Donaustadt' },
   { market: 'at', postalCode: '1230', city: 'Wien', region: 'Liesing' },
   { market: 'at', postalCode: '2000', city: 'Stockerau', region: 'Niederösterreich' },
+  { market: 'at', postalCode: '2020', city: 'Hollabrunn', region: 'Niederösterreich' },
   { market: 'at', postalCode: '2100', city: 'Korneuburg', region: 'Niederösterreich' },
+  { market: 'at', postalCode: '2130', city: 'Mistelbach', region: 'Niederösterreich' },
+  { market: 'at', postalCode: '2230', city: 'Gänserndorf', region: 'Niederösterreich' },
   { market: 'at', postalCode: '2320', city: 'Schwechat', region: 'Niederösterreich' },
   { market: 'at', postalCode: '2331', city: 'Vösendorf', region: 'Niederösterreich' },
   { market: 'at', postalCode: '2340', city: 'Mödling', region: 'Niederösterreich' },
@@ -78,28 +81,43 @@ export const POSTAL_CITY_DIRECTORY: readonly PostalCityEntry[] = [
   { market: 'at', postalCode: '2380', city: 'Perchtoldsdorf', region: 'Niederösterreich' },
   { market: 'at', postalCode: '2500', city: 'Baden', region: 'Niederösterreich' },
   { market: 'at', postalCode: '2700', city: 'Wiener Neustadt', region: 'Niederösterreich' },
+  { market: 'at', postalCode: '3002', city: 'Purkersdorf', region: 'Niederösterreich' },
   { market: 'at', postalCode: '3100', city: 'St. Pölten', region: 'Niederösterreich' },
   { market: 'at', postalCode: '3300', city: 'Amstetten', region: 'Niederösterreich' },
   { market: 'at', postalCode: '3400', city: 'Klosterneuburg', region: 'Niederösterreich' },
   { market: 'at', postalCode: '3430', city: 'Tulln an der Donau', region: 'Niederösterreich' },
   { market: 'at', postalCode: '3500', city: 'Krems an der Donau', region: 'Niederösterreich' },
+  { market: 'at', postalCode: '3910', city: 'Zwettl', region: 'Niederösterreich' },
   { market: 'at', postalCode: '4020', city: 'Linz', region: 'Oberösterreich' },
   { market: 'at', postalCode: '4040', city: 'Linz', region: 'Urfahr' },
   { market: 'at', postalCode: '4050', city: 'Traun', region: 'Oberösterreich' },
+  { market: 'at', postalCode: '4052', city: 'Ansfelden', region: 'Oberösterreich' },
   { market: 'at', postalCode: '4060', city: 'Leonding', region: 'Oberösterreich' },
   { market: 'at', postalCode: '4400', city: 'Steyr', region: 'Oberösterreich' },
   { market: 'at', postalCode: '4600', city: 'Wels', region: 'Oberösterreich' },
   { market: 'at', postalCode: '4810', city: 'Gmunden', region: 'Oberösterreich' },
+  { market: 'at', postalCode: '4820', city: 'Bad Ischl', region: 'Oberösterreich' },
+  { market: 'at', postalCode: '4840', city: 'Vöcklabruck', region: 'Oberösterreich' },
   { market: 'at', postalCode: '4910', city: 'Ried im Innkreis', region: 'Oberösterreich' },
+  { market: 'at', postalCode: '5280', city: 'Braunau am Inn', region: 'Oberösterreich' },
   { market: 'at', postalCode: '5020', city: 'Salzburg', region: 'Salzburg' },
   { market: 'at', postalCode: '5400', city: 'Hallein', region: 'Salzburg' },
+  { market: 'at', postalCode: '5500', city: 'Bischofshofen', region: 'Salzburg' },
   { market: 'at', postalCode: '5600', city: 'St. Johann im Pongau', region: 'Salzburg' },
   { market: 'at', postalCode: '5700', city: 'Zell am See', region: 'Salzburg' },
+  { market: 'at', postalCode: '5760', city: 'Saalfelden am Steinernen Meer', region: 'Salzburg' },
   { market: 'at', postalCode: '6020', city: 'Innsbruck', region: 'Tirol' },
+  { market: 'at', postalCode: '6060', city: 'Hall in Tirol', region: 'Tirol' },
+  { market: 'at', postalCode: '6130', city: 'Schwaz', region: 'Tirol' },
+  { market: 'at', postalCode: '6300', city: 'Wörgl', region: 'Tirol' },
   { market: 'at', postalCode: '6330', city: 'Kufstein', region: 'Tirol' },
   { market: 'at', postalCode: '6370', city: 'Kitzbühel', region: 'Tirol' },
+  { market: 'at', postalCode: '9900', city: 'Lienz', region: 'Tirol' },
+  { market: 'at', postalCode: '6700', city: 'Bludenz', region: 'Vorarlberg' },
   { market: 'at', postalCode: '6800', city: 'Feldkirch', region: 'Vorarlberg' },
+  { market: 'at', postalCode: '6845', city: 'Hohenems', region: 'Vorarlberg' },
   { market: 'at', postalCode: '6850', city: 'Dornbirn', region: 'Vorarlberg' },
+  { market: 'at', postalCode: '6890', city: 'Lustenau', region: 'Vorarlberg' },
   { market: 'at', postalCode: '6900', city: 'Bregenz', region: 'Vorarlberg' },
   { market: 'at', postalCode: '7000', city: 'Eisenstadt', region: 'Burgenland' },
   { market: 'at', postalCode: '7100', city: 'Neusiedl am See', region: 'Burgenland' },
@@ -107,12 +125,19 @@ export const POSTAL_CITY_DIRECTORY: readonly PostalCityEntry[] = [
   { market: 'at', postalCode: '8010', city: 'Graz', region: 'Steiermark' },
   { market: 'at', postalCode: '8020', city: 'Graz', region: 'Steiermark' },
   { market: 'at', postalCode: '8045', city: 'Graz', region: 'Andritz' },
+  { market: 'at', postalCode: '8160', city: 'Weiz', region: 'Steiermark' },
+  { market: 'at', postalCode: '8200', city: 'Gleisdorf', region: 'Steiermark' },
+  { market: 'at', postalCode: '8330', city: 'Feldbach', region: 'Steiermark' },
+  { market: 'at', postalCode: '8430', city: 'Leibnitz', region: 'Steiermark' },
   { market: 'at', postalCode: '8600', city: 'Bruck an der Mur', region: 'Steiermark' },
   { market: 'at', postalCode: '8605', city: 'Kapfenberg', region: 'Steiermark' },
   { market: 'at', postalCode: '8700', city: 'Leoben', region: 'Steiermark' },
+  { market: 'at', postalCode: '8720', city: 'Knittelfeld', region: 'Steiermark' },
   { market: 'at', postalCode: '9020', city: 'Klagenfurt am Wörthersee', region: 'Kärnten' },
+  { market: 'at', postalCode: '9300', city: 'St. Veit an der Glan', region: 'Kärnten' },
   { market: 'at', postalCode: '9400', city: 'Wolfsberg', region: 'Kärnten' },
   { market: 'at', postalCode: '9500', city: 'Villach', region: 'Kärnten' },
+  { market: 'at', postalCode: '9560', city: 'Feldkirchen in Kärnten', region: 'Kärnten' },
   { market: 'at', postalCode: '9800', city: 'Spittal an der Drau', region: 'Kärnten' },
 
   // Germany — major cities
@@ -751,3 +776,360 @@ export const COMMON_CERT_CHIPS_EN: readonly string[] = [
   'GMC / IMC Registered',
   '100% In-House Team',
 ];
+
+/**
+ * Resolves the active directory market strictly from the selected country text
+ * (falling back to primaryMarket only when country is empty).
+ * Returns null for countries without a dedicated local PLZ directory (e.g. IT, NL, LI),
+ * so Austrian/German entries never leak into other countries' dropdowns.
+ */
+export function resolveDirectoryMarket(
+  countryText: string,
+  fallbackMarket: OnboardingMarket
+): OnboardingMarket | null {
+  const normalized = countryText.trim().toLowerCase();
+  if (!normalized) return fallbackMarket;
+  const matched = COUNTRY_OPTIONS.find(
+    (c) =>
+      c.nameDe.toLowerCase() === normalized ||
+      c.nameEn.toLowerCase() === normalized ||
+      c.code.toLowerCase() === normalized
+  );
+  if (matched) return matched.market ?? null;
+  // Partial country match for typed names like "Österreich", "Germany", "UK"
+  if (normalized.includes('österreich') || normalized.includes('austria')) return 'at';
+  if (normalized.includes('deutsch') || normalized.includes('germany')) return 'de';
+  if (normalized.includes('schweiz') || normalized.includes('switzerland')) return 'ch';
+  if (normalized.includes('irland') || normalized.includes('ireland')) return 'ie';
+  if (
+    normalized.includes('vereinigtes königreich') ||
+    normalized.includes('united kingdom') ||
+    normalized.includes('england') ||
+    normalized.includes('scotland') ||
+    normalized.includes('großbritannien')
+  ) {
+    return 'uk';
+  }
+  if (normalized === 'usa' || normalized.includes('united states') || normalized.includes('vereinigte staaten')) {
+    return 'us';
+  }
+  return null;
+}
+
+/**
+ * Strict per-country input sanitizer for Postal / ZIP / Eircode fields.
+ * Prevents invalid characters (e.g. letters in AT/DE/CH/US) while typing.
+ */
+export function sanitizePostalInput(raw: string, market: OnboardingMarket | null): string {
+  if (market === 'at' || market === 'ch') {
+    return raw.replace(/\D/g, '').slice(0, 4);
+  }
+  if (market === 'de') {
+    return raw.replace(/\D/g, '').slice(0, 5);
+  }
+  if (market === 'us') {
+    return raw.replace(/[^0-9-]/g, '').slice(0, 10);
+  }
+  if (market === 'ie' || market === 'uk') {
+    return raw
+      .toUpperCase()
+      .replace(/[^A-Z0-9 ]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .slice(0, 8);
+  }
+  return raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9 -]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .slice(0, 10);
+}
+
+/**
+ * Validates any postal code (including small villages not present in the curated dropdown)
+ * strictly against the official national postal code format of the chosen country.
+ */
+export function validatePostalCode(
+  postalCode: string,
+  market: OnboardingMarket | null,
+  isDe: boolean
+): { valid: boolean; error?: string } {
+  const value = postalCode.trim();
+  if (!value) {
+    return {
+      valid: false,
+      error: isDe ? 'Bitte eine gültige PLZ eingeben.' : 'Please enter a valid postal code.',
+    };
+  }
+
+  if (market === 'at') {
+    if (!/^[1-9]\d{3}$/.test(value)) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Österreichische PLZ muss genau 4 Ziffern haben (1010–9992, z. B. 1010).'
+          : 'Austrian postal codes must be exactly 4 digits (1010-9992).',
+      };
+    }
+    const num = Number(value);
+    if (num < 1010 || num > 9992) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Ungültige österreichische PLZ (gültiger Bereich: 1010–9992).'
+          : 'Invalid Austrian postal code (valid range: 1010-9992).',
+      };
+    }
+    return { valid: true };
+  }
+
+  if (market === 'de') {
+    if (!/^(?:0[1-9]\d{3}|[1-9]\d{4})$/.test(value)) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Deutsche PLZ muss genau 5 Ziffern haben (01001–99998, z. B. 80331).'
+          : 'German postal codes must be exactly 5 digits (01001-99998).',
+      };
+    }
+    const num = Number(value);
+    if (num < 1001 || num > 99998) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Ungültige deutsche PLZ (gültiger Bereich: 01001–99998).'
+          : 'Invalid German postal code (valid range: 01001-99998).',
+      };
+    }
+    return { valid: true };
+  }
+
+  if (market === 'ch') {
+    if (!/^[1-9]\d{3}$/.test(value)) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Schweizer PLZ muss genau 4 Ziffern haben (1000–9658, z. B. 8001).'
+          : 'Swiss postal codes must be exactly 4 digits (1000-9658).',
+      };
+    }
+    const num = Number(value);
+    if (num < 1000 || num > 9658) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Ungültige Schweizer PLZ (gültiger Bereich: 1000–9658).'
+          : 'Invalid Swiss postal code (valid range: 1000-9658).',
+      };
+    }
+    return { valid: true };
+  }
+
+  if (market === 'ie') {
+    // Official Irish Eircode format (Routing Key 3 chars, or full 7-char Eircode like D02 AF30)
+    // Valid Eircode letters exclude B, G, I, J, L, M, O, Q, S, U, Z
+    if (!/^[AC-FHKNPRTV-Y]\d{2}(?:\s?[0-9AC-FHKNPRTV-Y]{4})?$/i.test(value)) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Ungültiger irischer Eircode (z. B. D02 oder D02 AF30).'
+          : 'Invalid Irish Eircode (e.g. D02 or D02 AF30).',
+      };
+    }
+    return { valid: true };
+  }
+
+  if (market === 'uk') {
+    if (!/^(?:[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]{1,2}\d[A-Z\d]?)$/i.test(value)) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'Ungültiger UK-Postcode (z. B. SW1A 1AA oder EC1A).'
+          : 'Invalid UK postcode (e.g. SW1A 1AA or EC1A).',
+      };
+    }
+    return { valid: true };
+  }
+
+  if (market === 'us') {
+    if (!/^\d{5}(?:-\d{4})?$/.test(value)) {
+      return {
+        valid: false,
+        error: isDe
+          ? 'US ZIP-Code muss 5 Ziffern haben (z. B. 10001 oder 10001-1234).'
+          : 'US ZIP code must be 5 digits (e.g. 10001 or 10001-1234).',
+      };
+    }
+    const zip5 = Number(value.slice(0, 5));
+    if (zip5 < 501 || zip5 > 99950) {
+      return {
+        valid: false,
+        error: isDe ? 'Ungültiger US ZIP-Code.' : 'Invalid US ZIP code.',
+      };
+    }
+    return { valid: true };
+  }
+
+  // Other countries (e.g. IT, NL, LI, FR, ES)
+  if (!/^[A-Z0-9][A-Z0-9\s-]{1,8}[A-Z0-9]$/i.test(value)) {
+    return {
+      valid: false,
+      error: isDe
+        ? 'Bitte eine gültige Postleitzahl (3–10 Zeichen) eingeben.'
+        : 'Please enter a valid postal code (3-10 characters).',
+    };
+  }
+  return { valid: true };
+}
+
+/**
+ * Strips all digits and disallowed symbols from city/town input immediately while typing.
+ * Allows Unicode letters (incl. ÄÖÜß & accents), spaces, hyphens, dots ("St. Pölten"),
+ * slashes ("Biel/Bienne"), and apostrophes.
+ */
+export function sanitizeCityInput(raw: string): string {
+  return raw.replace(/[^\p{L}\s.'/-]/gu, '').slice(0, 80);
+}
+
+/**
+ * Validates that a city/town name consists strictly of plausible letters (no digits/gibberish).
+ */
+export function validateCityName(
+  city: string,
+  isDe: boolean
+): { valid: boolean; error?: string } {
+  const value = city.trim();
+  if (!value) {
+    return {
+      valid: false,
+      error: isDe ? 'Bitte Ort / Stadt eingeben.' : 'Please enter a city or town.',
+    };
+  }
+  if (/\d/.test(value)) {
+    return {
+      valid: false,
+      error: isDe
+        ? 'Ort / Stadt darf keine Ziffern enthalten.'
+        : 'City / town cannot contain numbers.',
+    };
+  }
+  if (!/^\p{L}[\p{L}\s.'/-]{1,79}$/u.test(value)) {
+    return {
+      valid: false,
+      error: isDe
+        ? 'Bitte einen gültigen Ortsnamen (nur Buchstaben) eingeben.'
+        : 'Please enter a valid city name (letters only).',
+    };
+  }
+  const lettersOnly = value.match(/\p{L}/gu) || [];
+  if (lettersOnly.length < 2) {
+    return {
+      valid: false,
+      error: isDe
+        ? 'Ortsname muss mindestens 2 Buchstaben enthalten.'
+        : 'City name must contain at least 2 letters.',
+    };
+  }
+  if (/(.)\1{3,}/iu.test(value) || /(?:asdf|qwert|yxcv|zxcv|hjkl)/i.test(value)) {
+    return {
+      valid: false,
+      error: isDe
+        ? 'Bitte einen echten Ortsnamen eingeben.'
+        : 'Please enter a real city name.',
+    };
+  }
+  if (lettersOnly.length >= 4 && !/[aeiouyäöüáéíóúàèìòùâêîôûåøæœ]/i.test(value)) {
+    return {
+      valid: false,
+      error: isDe
+        ? 'Dieser Ortsname wirkt ungültig. Bitte Schreibweise prüfen.'
+        : 'This city name looks invalid. Please check the spelling.',
+    };
+  }
+  return { valid: true };
+}
+
+/**
+ * Finds a matching postal directory entry strictly within the given market.
+ * Supports full Irish Eircodes ("D02 AF30" -> routing key "D02") and UK postcodes ("SW1A 1AA" -> "SW1A").
+ */
+export function findPostalMatchInMarket(
+  postalCode: string,
+  market: OnboardingMarket | null
+): PostalCityEntry | undefined {
+  if (!market) return undefined;
+  const normalized = postalCode.trim().toUpperCase();
+  if (!normalized) return undefined;
+
+  const exact = POSTAL_CITY_DIRECTORY.find(
+    (e) => e.market === market && e.postalCode.toUpperCase() === normalized
+  );
+  if (exact) return exact;
+
+  if (market === 'ie' && normalized.length >= 3) {
+    const routingKey = normalized.replace(/\s+/g, '').slice(0, 3);
+    return POSTAL_CITY_DIRECTORY.find(
+      (e) => e.market === 'ie' && e.postalCode.toUpperCase() === routingKey
+    );
+  }
+
+  if (market === 'uk' && normalized.includes(' ')) {
+    const outward = normalized.split(' ')[0];
+    return POSTAL_CITY_DIRECTORY.find(
+      (e) => e.market === 'uk' && e.postalCode.toUpperCase() === outward
+    );
+  }
+
+  return undefined;
+}
+
+function damerauLevenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+    }
+  }
+  return dp[m][n];
+}
+
+/**
+ * Checks if a typed city name in the active market is a likely typo of a known city
+ * (e.g. "Wein" -> "Wien", "Münchn" -> "München", "Salzbrug" -> "Salzburg").
+ */
+export function findCityTypoSuggestion(
+  city: string,
+  market: OnboardingMarket | null
+): PostalCityEntry | undefined {
+  if (!market) return undefined;
+  const normalized = city.trim().toLowerCase();
+  if (normalized.length < 3) return undefined;
+
+  const entries = POSTAL_CITY_DIRECTORY.filter((e) => e.market === market);
+  // If already an exact city match in this market, no typo suggestion needed
+  if (entries.some((e) => e.city.toLowerCase() === normalized)) return undefined;
+
+  let best: { entry: PostalCityEntry; dist: number } | undefined;
+  const seenCities = new Set<string>();
+  for (const entry of entries) {
+    const lower = entry.city.toLowerCase();
+    if (seenCities.has(lower)) continue;
+    seenCities.add(lower);
+
+    const maxDist = lower.length <= 5 ? 1 : 2;
+    if (Math.abs(lower.length - normalized.length) > maxDist) continue;
+    const dist = damerauLevenshtein(normalized, lower);
+    if (dist > 0 && dist <= maxDist && (!best || dist < best.dist)) {
+      best = { entry, dist };
+    }
+  }
+  return best?.entry;
+}
