@@ -207,6 +207,66 @@ test('/api/naming enforces 403 auth, CSRF, input length limits, and Gemini 10-it
   assert.equal(ok.status, 200);
   assert.equal(ok.payload.vorschlaege.length, 10);
   assert.equal(namingRoute.normalizeDomainStem('Österreich-Büro.at'), 'oesterreich-buero');
+
+  // Automatic fallback: Gemini returns 429 -> Groq succeeds transparently
+  const calledUrls = [];
+  const fallbackFetch = async (url) => {
+    calledUrls.push(String(url));
+    if (String(url).includes('generativelanguage.googleapis.com')) {
+      return { ok: false, status: 429, json: async () => ({}) };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ vorschlaege: buildMockSuggestions() }),
+            },
+          },
+        ],
+      }),
+    };
+  };
+
+  const groqFallbackRes = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-token': token },
+      body: { branche: 'Photovoltaik Fachbetrieb' },
+    },
+    {
+      env: {
+        ONBOARDING_TOKEN_SECRET: TEST_SECRET,
+        GEMINI_API_KEY: 'dummy-gemini',
+        GROQ_API_KEY: 'dummy-groq',
+      },
+      fetchImpl: fallbackFetch,
+    }
+  );
+  assert.equal(groqFallbackRes.status, 200);
+  assert.equal(groqFallbackRes.payload.vorschlaege.length, 10);
+  assert.ok(calledUrls.some((u) => u.includes('generativelanguage.googleapis.com')));
+  assert.ok(calledUrls.some((u) => u.includes('api.groq.com/openai/v1/chat/completions')));
+
+  // Groq-only mode (without GEMINI_API_KEY) also works
+  const groqOnlyRes = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-token': token },
+      body: { branche: 'Steuerberatung für Ärzte' },
+    },
+    {
+      env: {
+        ONBOARDING_TOKEN_SECRET: TEST_SECRET,
+        GROQ_API_KEY: 'dummy-groq',
+      },
+      fetchImpl: fallbackFetch,
+    }
+  );
+  assert.equal(groqOnlyRes.status, 200);
+  assert.equal(groqOnlyRes.payload.vorschlaege.length, 10);
 });
 
 test('/api/naming domain-check enforces token auth, validates domain stem, and falls back gracefully', async () => {

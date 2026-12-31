@@ -19,9 +19,15 @@ import { NAMING_APP_HTML, NAMING_DENIED_HTML } from './_lib/naming-template.js';
 import type { ApiHeaderMap } from './_lib/security.js';
 
 const MAX_BODY_BYTES = 16_384;
-const GEMINI_TIMEOUT_MS = 30_000;
+const PROVIDER_ATTEMPT_TIMEOUT_MS = 14_000;
 const DOMAIN_CHECK_TIMEOUT_MS = 6_000;
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
+const DEFAULT_GROQ_MODELS = [
+  'llama-3.3-70b-versatile',
+  'openai/gpt-oss-120b',
+  'llama-3.1-8b-instant',
+] as const;
+const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DOMAIN_LABEL_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TARGET_TLDS = ['at', 'de', 'com'] as const;
 
@@ -67,7 +73,19 @@ Wende bei jedem Vorschlag alle folgenden 7 Regeln konsequent an:
 - Keine Sonderzeichen, Bindestriche oder Zahlen, außer sie sind ein zentrales Konzept.
 
 ### Ausgabeformat
-Gib ausschließlich ein valides JSON-Objekt gemäß Schema mit exakt 10 Vorschlägen im Feld "vorschlaege" zurück.`;
+Gib ausschließlich ein valides JSON-Objekt ohne Markdown-Codeblöcke oder zusätzlichen Text zurück. Nutze exakt folgende Struktur mit genau 10 Einträgen in "vorschlaege":
+{
+  "vorschlaege": [
+    {
+      "name": "BeispielName",
+      "kategorie": "Metaphorisch",
+      "domain_stamm": "beispielname",
+      "kurzbegruendung": "1 bis 2 prägnante Sätze zur Passung.",
+      "radio_test_score": "Hoch",
+      "hinweis_markenrecht": "Kurzer Hinweis zu Unterscheidungskraft oder Prüfbedarf."
+    }
+  ]
+}`;
 
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -285,12 +303,25 @@ function buildUserPrompt(data: {
   ].join('\n');
 }
 
-function parseGeminiSuggestions(rawText: string): NamingSuggestion[] | null {
+function parseProviderSuggestions(rawText: string): NamingSuggestion[] | null {
+  const cleanedRaw = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
   let parsed: unknown;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(cleanedRaw);
   } catch {
-    return null;
+    const start = cleanedRaw.indexOf('{');
+    const end = cleanedRaw.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+    try {
+      parsed = JSON.parse(cleanedRaw.slice(start, end + 1));
+    } catch {
+      return null;
+    }
   }
   if (!isPlainObject(parsed) || !Array.isArray(parsed.vorschlaege)) {
     return null;
@@ -321,6 +352,113 @@ function parseGeminiSuggestions(rawText: string): NamingSuggestion[] | null {
   }
 
   return normalized.length === 10 ? normalized : null;
+}
+
+function buildModelCascade(preferredRaw: string | undefined, defaults: readonly string[]): string[] {
+  const models: string[] = [];
+  const preferred = typeof preferredRaw === 'string' ? preferredRaw.trim() : '';
+  if (preferred && /^[a-z0-9._/-]{3,80}$/i.test(preferred)) {
+    models.push(preferred);
+  }
+  for (const m of defaults) {
+    if (!models.includes(m)) models.push(m);
+  }
+  return models;
+}
+
+async function callGeminiModel(
+  fetchImpl: typeof globalThis.fetch,
+  apiKey: string,
+  model: string,
+  userPrompt: string
+): Promise<{ suggestions: NamingSuggestion[] | null; authFailed: boolean }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROVIDER_ATTEMPT_TIMEOUT_MS);
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const res = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.85,
+          responseMimeType: 'application/json',
+          responseSchema: RESPONSE_SCHEMA,
+        },
+      }),
+      signal: controller.signal,
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      return { suggestions: null, authFailed: true };
+    }
+    if (!res.ok) {
+      return { suggestions: null, authFailed: false };
+    }
+
+    const json = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const suggestions = typeof rawText === 'string' ? parseProviderSuggestions(rawText) : null;
+    return { suggestions, authFailed: false };
+  } catch {
+    return { suggestions: null, authFailed: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGroqModel(
+  fetchImpl: typeof globalThis.fetch,
+  apiKey: string,
+  model: string,
+  userPrompt: string
+): Promise<{ suggestions: NamingSuggestion[] | null; authFailed: boolean }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROVIDER_ATTEMPT_TIMEOUT_MS);
+  try {
+    const res = await fetchImpl(GROQ_CHAT_COMPLETIONS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.85,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      return { suggestions: null, authFailed: true };
+    }
+    if (!res.ok) {
+      return { suggestions: null, authFailed: false };
+    }
+
+    const json = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const rawText = json?.choices?.[0]?.message?.content;
+    const suggestions = typeof rawText === 'string' ? parseProviderSuggestions(rawText) : null;
+    return { suggestions, authFailed: false };
+  } catch {
+    return { suggestions: null, authFailed: false };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function interpretAvailability(val: unknown): DomainAvailability {
@@ -605,7 +743,8 @@ export async function handleNamingRequest(
   }
 
   const geminiApiKey = typeof env.GEMINI_API_KEY === 'string' ? env.GEMINI_API_KEY.trim() : '';
-  if (!geminiApiKey) {
+  const groqApiKey = typeof env.GROQ_API_KEY === 'string' ? env.GROQ_API_KEY.trim() : '';
+  if (!geminiApiKey && !groqApiKey) {
     return {
       status: 503,
       contentType: 'application/json',
@@ -613,80 +752,48 @@ export async function handleNamingRequest(
     };
   }
 
-  const rawModel =
-    typeof env.GEMINI_MODEL === 'string' && env.GEMINI_MODEL.trim()
-      ? env.GEMINI_MODEL.trim()
-      : DEFAULT_GEMINI_MODEL;
-  const safeModel = /^[a-z0-9._-]{3,64}$/i.test(rawModel) ? rawModel : DEFAULT_GEMINI_MODEL;
+  const userPrompt = buildUserPrompt(validated.data);
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
-
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent`;
-    const geminiRes = await fetchImpl(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': geminiApiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: buildUserPrompt(validated.data) }] }],
-        generationConfig: {
-          temperature: 0.85,
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      }),
-      signal: controller.signal,
-    });
-
-    if (!geminiRes.ok) {
-      return {
-        status: 502,
-        contentType: 'application/json',
-        payload: {
-          error:
-            'Die Namensgenerierung konnte kurzfristig nicht abgeschlossen werden. Bitte versuche es in einem Moment erneut.',
-        },
-      };
+  // 1) Primary cascade: Gemini (structured JSON schema)
+  if (geminiApiKey) {
+    const geminiModels = buildModelCascade(env.GEMINI_MODEL, DEFAULT_GEMINI_MODELS);
+    for (const model of geminiModels) {
+      const attempt = await callGeminiModel(fetchImpl, geminiApiKey, model, userPrompt);
+      if (attempt.suggestions) {
+        return {
+          status: 200,
+          contentType: 'application/json',
+          payload: { vorschlaege: attempt.suggestions },
+        };
+      }
+      if (attempt.authFailed) break;
     }
-
-    const geminiJson = (await geminiRes.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const rawText = geminiJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-    const suggestions = typeof rawText === 'string' ? parseGeminiSuggestions(rawText) : null;
-
-    if (!suggestions) {
-      return {
-        status: 502,
-        contentType: 'application/json',
-        payload: {
-          error:
-            'Die Antwort konnte nicht im erwarteten Format verarbeitet werden. Bitte erneut versuchen.',
-        },
-      };
-    }
-
-    return {
-      status: 200,
-      contentType: 'application/json',
-      payload: { vorschlaege: suggestions },
-    };
-  } catch {
-    return {
-      status: 504,
-      contentType: 'application/json',
-      payload: {
-        error:
-          'Zeitüberschreitung oder Verbindungsfehler bei der Generierung. Bitte erneut versuchen.',
-      },
-    };
-  } finally {
-    clearTimeout(timer);
   }
+
+  // 2) Fallback cascade: Groq free-tier models (OpenAI-compatible JSON mode)
+  if (groqApiKey) {
+    const groqModels = buildModelCascade(env.GROQ_MODEL, DEFAULT_GROQ_MODELS);
+    for (const model of groqModels) {
+      const attempt = await callGroqModel(fetchImpl, groqApiKey, model, userPrompt);
+      if (attempt.suggestions) {
+        return {
+          status: 200,
+          contentType: 'application/json',
+          payload: { vorschlaege: attempt.suggestions },
+        };
+      }
+      if (attempt.authFailed) break;
+    }
+  }
+
+  return {
+    status: 502,
+    contentType: 'application/json',
+    payload: {
+      error:
+        'Die Namensgenerierung konnte kurzfristig nicht abgeschlossen werden. Bitte versuche es in einem Moment erneut.',
+    },
+  };
 }
 
 interface VercelReq {
