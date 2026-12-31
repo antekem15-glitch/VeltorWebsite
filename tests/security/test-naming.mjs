@@ -305,6 +305,126 @@ test('/api/naming domain-check enforces token auth, validates domain stem, and f
   assert.equal(fallback.status, 200);
   assert.equal(fallback.payload.ok, false);
   assert.equal(fallback.payload.status, 'unavailable');
+
+  // Primary DoH (.at/.de) + Verisign RDAP (.com) check
+  const dohRdapFetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith('https://rdap.verisign.com/com/v1/domain/')) {
+      return { ok: true, status: 404, json: async () => ({}) };
+    }
+    if (u.includes('name=veltor.at')) {
+      return { ok: true, status: 200, json: async () => ({ Status: 3 }) };
+    }
+    if (u.includes('name=veltor.de')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ Status: 0, Answer: [{ type: 2, data: 'ns1.example.de.' }] }),
+      };
+    }
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+
+  const liveShape = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: { cookie: `${namingAuth.NAMING_SESSION_COOKIE}=${token}` },
+      query: { action: 'domain-check', name: 'veltor' },
+    },
+    { env, fetchImpl: dohRdapFetch }
+  );
+  assert.equal(liveShape.status, 200);
+  assert.equal(liveShape.payload.ok, true);
+  assert.equal(liveShape.payload.status, 'checked');
+  assert.deepEqual(liveShape.payload.domains, {
+    at: 'available',
+    de: 'taken',
+    com: 'available',
+  });
+
+  // Fallback to api.domainee.dev when DoH/RDAP are unavailable
+  const domaineeFallbackRes = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: { cookie: `${namingAuth.NAMING_SESSION_COOKIE}=${token}` },
+      query: { action: 'domain-check', name: 'veltor' },
+    },
+    {
+      env,
+      fetchImpl: async (url) => {
+        if (String(url).includes('api.domainee.dev')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              ok: true,
+              data: {
+                name: 'veltor',
+                results: [
+                  { tld: 'at', available: true },
+                  { tld: 'de', available: false },
+                  { tld: 'com', available: false },
+                ],
+              },
+            }),
+          };
+        }
+        return { ok: false, status: 503, json: async () => ({}) };
+      },
+    }
+  );
+  assert.equal(domaineeFallbackRes.status, 200);
+  assert.equal(domaineeFallbackRes.payload.ok, true);
+  assert.deepEqual(domaineeFallbackRes.payload.domains, {
+    at: 'available',
+    de: 'taken',
+    com: 'taken',
+  });
+
+  // POST /api/naming automatically returns inline domain_checks for all 10 suggestions
+  const inlineGen = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-token': token },
+      body: { branche: 'Photovoltaik' },
+    },
+    {
+      env: { ONBOARDING_TOKEN_SECRET: TEST_SECRET, GEMINI_API_KEY: 'dummy-key' },
+      fetchImpl: async (url) => {
+        const u = String(url);
+        if (u.includes('generativelanguage.googleapis.com')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              candidates: [
+                {
+                  content: {
+                    parts: [{ text: JSON.stringify({ vorschlaege: buildMockSuggestions() }) }],
+                  },
+                },
+              ],
+            }),
+          };
+        }
+        if (u.startsWith('https://rdap.verisign.com/com/v1/domain/')) {
+          return { ok: true, status: 404, json: async () => ({}) };
+        }
+        if (u.startsWith('https://dns.google/resolve')) {
+          return { ok: true, status: 200, json: async () => ({ Status: 3 }) };
+        }
+        return { ok: false, status: 500, json: async () => ({}) };
+      },
+    }
+  );
+  assert.equal(inlineGen.status, 200);
+  assert.equal(inlineGen.payload.vorschlaege.length, 10);
+  assert.equal(Object.keys(inlineGen.payload.domain_checks).length, 10);
+  assert.deepEqual(inlineGen.payload.domain_checks.markenname1.domains, {
+    at: 'available',
+    de: 'available',
+    com: 'available',
+  });
 });
 
 test('robots.txt disallows /namen and template enforces XSS safety, sessionStorage-only, and replaceState token hygiene', () => {

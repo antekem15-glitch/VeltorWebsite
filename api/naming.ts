@@ -20,7 +20,12 @@ import type { ApiHeaderMap } from './_lib/security.js';
 
 const MAX_BODY_BYTES = 16_384;
 const PROVIDER_ATTEMPT_TIMEOUT_MS = 14_000;
-const DOMAIN_CHECK_TIMEOUT_MS = 6_000;
+const DOMAIN_CHECK_TIMEOUT_MS = 3_500;
+const INLINE_DOMAIN_PER_REQUEST_TIMEOUT_MS = 2_200;
+const INLINE_DOMAIN_BATCH_BUDGET_MS = 3_500;
+const GOOGLE_DOH_URL = 'https://dns.google/resolve';
+const CLOUDFLARE_DOH_URL = 'https://cloudflare-dns.com/dns-query';
+const VERISIGN_COM_RDAP_URL = 'https://rdap.verisign.com/com/v1/domain/';
 const DEFAULT_GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
 const DEFAULT_GROQ_MODELS = [
   'llama-3.3-70b-versatile',
@@ -548,6 +553,197 @@ function normalizeDomaineePayload(
   return domains;
 }
 
+interface DomainCheckPayload {
+  ok: boolean;
+  status: 'checked' | 'unavailable';
+  name: string;
+  domains: Record<'at' | 'de' | 'com', DomainAvailability>;
+}
+
+async function fetchWithTimeout(
+  fetchImpl: typeof globalThis.fetch,
+  url: string,
+  headers: Record<string, string>,
+  timeoutMs: number
+): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetchImpl(url, {
+      method: 'GET',
+      headers,
+      signal: controller.signal,
+    });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkDohNs(
+  fetchImpl: typeof globalThis.fetch,
+  baseUrl: string,
+  fqdn: string,
+  timeoutMs: number
+): Promise<DomainAvailability> {
+  const url = `${baseUrl}?name=${encodeURIComponent(fqdn)}&type=NS`;
+  const res = await fetchWithTimeout(fetchImpl, url, { Accept: 'application/dns-json' }, timeoutMs);
+  if (!res || !res.ok) return 'unknown';
+
+  try {
+    const json = (await res.json()) as {
+      Status?: number;
+      Answer?: unknown[];
+      Authority?: Array<{ name?: string; type?: number }>;
+    };
+    if (json?.Status === 3) {
+      return 'available';
+    }
+    if (json?.Status === 0) {
+      if (Array.isArray(json.Answer) && json.Answer.length > 0) {
+        return 'taken';
+      }
+      if (Array.isArray(json.Authority)) {
+        const lowerFqdn = fqdn.toLowerCase();
+        const hasOwnSoa = json.Authority.some((rec) => {
+          const recName = typeof rec?.name === 'string' ? rec.name.toLowerCase().replace(/\.$/, '') : '';
+          return rec?.type === 6 && recName === lowerFqdn;
+        });
+        if (hasOwnSoa) return 'taken';
+      }
+    }
+    return 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+async function checkComRdap(
+  fetchImpl: typeof globalThis.fetch,
+  fqdn: string,
+  timeoutMs: number
+): Promise<DomainAvailability> {
+  const url = `${VERISIGN_COM_RDAP_URL}${encodeURIComponent(fqdn)}`;
+  const res = await fetchWithTimeout(
+    fetchImpl,
+    url,
+    { Accept: 'application/rdap+json, application/json' },
+    timeoutMs
+  );
+  if (!res) return 'unknown';
+  if (res.status === 200) return 'taken';
+  if (res.status === 404) return 'available';
+  return 'unknown';
+}
+
+async function checkDomaineeFallback(
+  fetchImpl: typeof globalThis.fetch,
+  stem: string,
+  timeoutMs: number
+): Promise<Record<'at' | 'de' | 'com', DomainAvailability>> {
+  const url = `https://api.domainee.dev/v1/tools/domain-availability-checker?name=${encodeURIComponent(stem)}&tlds=at,de,com`;
+  const res = await fetchWithTimeout(fetchImpl, url, { Accept: 'application/json' }, timeoutMs);
+  if (!res || !res.ok) {
+    return { at: 'unknown', de: 'unknown', com: 'unknown' };
+  }
+  try {
+    const data: unknown = await res.json();
+    return normalizeDomaineePayload(stem, data);
+  } catch {
+    return { at: 'unknown', de: 'unknown', com: 'unknown' };
+  }
+}
+
+async function checkSingleTld(
+  fetchImpl: typeof globalThis.fetch,
+  stem: string,
+  tld: 'at' | 'de' | 'com',
+  timeoutMs: number
+): Promise<DomainAvailability> {
+  const fqdn = `${stem}.${tld}`;
+  if (tld === 'com') {
+    const rdap = await checkComRdap(fetchImpl, fqdn, timeoutMs);
+    if (rdap !== 'unknown') return rdap;
+    const gDoh = await checkDohNs(fetchImpl, GOOGLE_DOH_URL, fqdn, timeoutMs);
+    if (gDoh !== 'unknown') return gDoh;
+    return checkDohNs(fetchImpl, CLOUDFLARE_DOH_URL, fqdn, timeoutMs);
+  }
+
+  const gDoh = await checkDohNs(fetchImpl, GOOGLE_DOH_URL, fqdn, timeoutMs);
+  if (gDoh !== 'unknown') return gDoh;
+  return checkDohNs(fetchImpl, CLOUDFLARE_DOH_URL, fqdn, timeoutMs);
+}
+
+async function checkDomainStemAvailability(
+  fetchImpl: typeof globalThis.fetch,
+  stem: string,
+  timeoutMs: number
+): Promise<DomainCheckPayload> {
+  const [at, de, com] = await Promise.all([
+    checkSingleTld(fetchImpl, stem, 'at', timeoutMs),
+    checkSingleTld(fetchImpl, stem, 'de', timeoutMs),
+    checkSingleTld(fetchImpl, stem, 'com', timeoutMs),
+  ]);
+
+  const domains: Record<'at' | 'de' | 'com', DomainAvailability> = { at, de, com };
+
+  if (domains.at === 'unknown' || domains.de === 'unknown' || domains.com === 'unknown') {
+    const fallback = await checkDomaineeFallback(fetchImpl, stem, timeoutMs);
+    for (const tld of TARGET_TLDS) {
+      if (domains[tld] === 'unknown' && fallback[tld] !== 'unknown') {
+        domains[tld] = fallback[tld];
+      }
+    }
+  }
+
+  const hasAnyKnown = Object.values(domains).some((s) => s !== 'unknown');
+  return {
+    ok: hasAnyKnown,
+    status: hasAnyKnown ? 'checked' : 'unavailable',
+    name: stem,
+    domains,
+  };
+}
+
+async function checkDomainsForSuggestions(
+  fetchImpl: typeof globalThis.fetch,
+  suggestions: NamingSuggestion[],
+  totalBudgetMs = INLINE_DOMAIN_BATCH_BUDGET_MS
+): Promise<Record<string, DomainCheckPayload>> {
+  const uniqueStems = Array.from(
+    new Set(
+      suggestions
+        .map((item) => item.domain_stamm.toLowerCase())
+        .filter((stem) => DOMAIN_LABEL_PATTERN.test(stem))
+    )
+  );
+  const results: Record<string, DomainCheckPayload> = {};
+  if (uniqueStems.length === 0) return results;
+
+  const allChecks = Promise.all(
+    uniqueStems.map(async (stem) => {
+      const checked = await checkDomainStemAvailability(
+        fetchImpl,
+        stem,
+        INLINE_DOMAIN_PER_REQUEST_TIMEOUT_MS
+      );
+      if (checked.ok) {
+        results[stem] = checked;
+      }
+    })
+  );
+
+  let budgetTimer: ReturnType<typeof setTimeout> | undefined;
+  const budgetPromise = new Promise<void>((resolve) => {
+    budgetTimer = setTimeout(resolve, totalBudgetMs);
+  });
+
+  await Promise.race([allChecks, budgetPromise]);
+  if (budgetTimer !== undefined) clearTimeout(budgetTimer);
+  return results;
+}
+
 export async function handleNamingRequest(
   req: NamingRequestInput,
   options: NamingHandlerOptions = {}
@@ -617,58 +813,17 @@ export async function handleNamingRequest(
       };
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), DOMAIN_CHECK_TIMEOUT_MS);
-
-    try {
-      const url = `https://api.domainee.dev/v1/tools/domain-availability-checker?name=${encodeURIComponent(rawName)}&tlds=at,de,com`;
-      const upstream = await fetchImpl(url, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-
-      if (!upstream.ok) {
-        return {
-          status: 200,
-          contentType: 'application/json',
-          payload: {
-            ok: false,
-            status: 'unavailable',
-            name: rawName,
-            domains: { at: 'unknown', de: 'unknown', com: 'unknown' },
-          },
-        };
-      }
-
-      const data: unknown = await upstream.json();
-      const domains = normalizeDomaineePayload(rawName, data);
-      const hasAnyKnown = Object.values(domains).some((s) => s !== 'unknown');
-
-      return {
-        status: 200,
-        contentType: 'application/json',
-        payload: {
-          ok: hasAnyKnown,
-          status: hasAnyKnown ? 'checked' : 'unavailable',
-          name: rawName,
-          domains,
-        },
-      };
-    } catch {
-      return {
-        status: 200,
-        contentType: 'application/json',
-        payload: {
-          ok: false,
-          status: 'unavailable',
-          name: rawName,
-          domains: { at: 'unknown', de: 'unknown', com: 'unknown' },
-        },
-      };
-    } finally {
-      clearTimeout(timer);
-    }
+    const result = await checkDomainStemAvailability(fetchImpl, rawName, DOMAIN_CHECK_TIMEOUT_MS);
+    return {
+      status: 200,
+      contentType: 'application/json',
+      payload: {
+        ok: result.ok,
+        status: result.status,
+        name: result.name,
+        domains: result.domains,
+      },
+    };
   }
 
   // 3) POST /api/naming (verify or generate 10 corporate names via Gemini)
@@ -760,10 +915,11 @@ export async function handleNamingRequest(
     for (const model of geminiModels) {
       const attempt = await callGeminiModel(fetchImpl, geminiApiKey, model, userPrompt);
       if (attempt.suggestions) {
+        const domainChecks = await checkDomainsForSuggestions(fetchImpl, attempt.suggestions);
         return {
           status: 200,
           contentType: 'application/json',
-          payload: { vorschlaege: attempt.suggestions },
+          payload: { vorschlaege: attempt.suggestions, domain_checks: domainChecks },
         };
       }
       if (attempt.authFailed) break;
@@ -776,10 +932,11 @@ export async function handleNamingRequest(
     for (const model of groqModels) {
       const attempt = await callGroqModel(fetchImpl, groqApiKey, model, userPrompt);
       if (attempt.suggestions) {
+        const domainChecks = await checkDomainsForSuggestions(fetchImpl, attempt.suggestions);
         return {
           status: 200,
           contentType: 'application/json',
-          payload: { vorschlaege: attempt.suggestions },
+          payload: { vorschlaege: attempt.suggestions, domain_checks: domainChecks },
         };
       }
       if (attempt.authFailed) break;
