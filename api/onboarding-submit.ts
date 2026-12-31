@@ -37,6 +37,7 @@ import {
   MAX_VIDEO_BYTES,
   buildLegalPrecheckCompanyFacts,
   normalizeOnboardingSlug,
+  normalizeSupabaseOrigin,
   readOnboardingBucket,
   verifyOnboardingToken,
 } from './_lib/onboarding-auth.js';
@@ -700,12 +701,12 @@ export async function handleOnboardingSubmit(
   };
 
   const referenceId = generateOnboardingRef();
-  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const supabaseUrl = normalizeSupabaseOrigin(process.env.SUPABASE_URL);
   const supabaseKey = readSupabaseServerKey();
 
   let storedInDatabase = false;
 
-  if (isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey) {
+  if (supabaseUrl && isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey) {
     try {
       const dbRes = await safeServerFetch(`${supabaseUrl}/rest/v1/veltor_client_onboarding`, {
         method: 'POST',

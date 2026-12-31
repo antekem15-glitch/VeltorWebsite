@@ -118,6 +118,23 @@ export function readOnboardingBucket(): string {
 }
 
 /**
+ * Normalizes SUPABASE_URL to its pure HTTPS origin (e.g. "https://<ref>.supabase.co"),
+ * stripping any accidentally configured path like "/rest/v1" or "/rest/v1/table".
+ */
+export function normalizeSupabaseOrigin(rawUrl: string | undefined): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Computes a deterministic 32-char URL-safe HMAC-SHA256 invite token for a client slug.
  */
 export function signOnboardingToken(slug: string, secret: string): string {

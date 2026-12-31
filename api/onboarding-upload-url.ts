@@ -27,6 +27,7 @@ import {
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
   normalizeOnboardingSlug,
+  normalizeSupabaseOrigin,
   readOnboardingBucket,
   validateUploadMetadata,
   verifyOnboardingToken,
@@ -139,9 +140,9 @@ export async function handleOnboardingUploadUrl(
     };
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const supabaseUrl = normalizeSupabaseOrigin(process.env.SUPABASE_URL);
   const supabaseKey = readSupabaseServerKey();
-  const storageReady = Boolean(isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey);
+  const storageReady = Boolean(supabaseUrl && isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey);
 
   if (action === 'verify') {
     return {

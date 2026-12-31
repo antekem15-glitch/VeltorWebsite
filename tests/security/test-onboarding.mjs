@@ -41,6 +41,19 @@ test('HMAC onboarding invite token verifies valid slug and rejects tampering', (
     false
   );
   assert.equal(onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', '').valid, false);
+  assert.equal(
+    onboardingAuth.normalizeSupabaseOrigin('https://demo.supabase.co/rest/v1/'),
+    'https://demo.supabase.co'
+  );
+  assert.equal(
+    onboardingAuth.normalizeSupabaseOrigin('https://demo.supabase.co/rest/v1/leads'),
+    'https://demo.supabase.co'
+  );
+  assert.equal(
+    onboardingAuth.normalizeSupabaseOrigin('https://demo.supabase.co'),
+    'https://demo.supabase.co'
+  );
+  assert.equal(onboardingAuth.normalizeSupabaseOrigin('http://demo.supabase.co'), null);
 });
 
 test('Upload metadata validator blocks SVG, HTML, executables, and oversized files', () => {
