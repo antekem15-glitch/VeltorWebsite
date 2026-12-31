@@ -1,0 +1,261 @@
+// Security & contract tests for VELTOR Private Corporate Naming Generator (/namen & /api/naming)
+// Run: npm run test:naming
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { createServer } from 'vite';
+
+const TEST_SECRET = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+let server;
+let namingAuth;
+let namingRoute;
+let namingTemplate;
+
+before(async () => {
+  server = await createServer({
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'silent',
+  });
+  namingAuth = await server.ssrLoadModule('/api/_lib/naming-auth.ts');
+  namingRoute = await server.ssrLoadModule('/api/naming.ts');
+  namingTemplate = await server.ssrLoadModule('/api/_lib/naming-template.ts');
+});
+
+after(async () => {
+  if (server) {
+    await server.close();
+  }
+});
+
+function buildMockSuggestions() {
+  return Array.from({ length: 10 }, (_, idx) => ({
+    name: `MarkenName${idx + 1}`,
+    kategorie: idx % 2 === 0 ? 'Metaphorisch' : 'Kompositum',
+    domain_stamm: `markenname${idx + 1}`,
+    kurzbegruendung: 'Prägnant, gut aussprechbar und branchenpassend.',
+    radio_test_score: idx % 3 === 0 ? 'Mittel' : 'Hoch',
+    hinweis_markenrecht: 'Unterscheidungskraft im Markenregister gegenprüfen.',
+  }));
+}
+
+test('5-day naming HMAC token validates within TTL and rejects expired, tampered, or onboarding tokens', () => {
+  const issuedAt = Date.UTC(2026, 11, 31, 12, 0, 0);
+  const fiveDaysMs = 5 * 24 * 60 * 60 * 1000;
+  const { token, expSec } = namingAuth.signNamingToken(TEST_SECRET, { nowMs: issuedAt });
+
+  assert.match(token, /^\d{10,12}\.[a-f0-9]{64}$/);
+  assert.equal(
+    namingAuth.verifyNamingToken(token, TEST_SECRET, { nowMs: issuedAt + fiveDaysMs - 1000 }).valid,
+    true
+  );
+  const expired = namingAuth.verifyNamingToken(token, TEST_SECRET, {
+    nowMs: issuedAt + fiveDaysMs,
+  });
+  assert.equal(expired.valid, false);
+  assert.equal(expired.reason, 'expired');
+
+  const [, sigHex] = token.split('.');
+  assert.equal(
+    namingAuth.verifyNamingToken(`${expSec + 60}.${sigHex}`, TEST_SECRET, { nowMs: issuedAt })
+      .reason,
+    'invalid_signature'
+  );
+  assert.equal(
+    namingAuth.verifyNamingToken(
+      `${expSec}.${sigHex.slice(0, -1)}${sigHex.endsWith('0') ? '1' : '0'}`,
+      TEST_SECRET,
+      { nowMs: issuedAt }
+    ).reason,
+    'invalid_signature'
+  );
+});
+
+test('/namen entrypoint is strictly fail-closed (HTTP 403 without valid 5-day token) and sets HttpOnly session cookie', async () => {
+  const env = { ONBOARDING_TOKEN_SECRET: TEST_SECRET };
+  const { token } = namingAuth.signNamingToken(TEST_SECRET);
+  const expired = namingAuth.signNamingToken(TEST_SECRET, {
+    nowMs: Date.now() - 6 * 24 * 60 * 60 * 1000,
+  });
+
+  // Public access without token -> 403 and UI HTML is never leaked
+  const noToken = await namingRoute.handleNamingRequest(
+    { method: 'GET', headers: { host: 'www.veltorcore.com' }, query: { mode: 'app' } },
+    { env }
+  );
+  assert.equal(noToken.status, 403);
+  assert.equal(noToken.html.includes('id="naming-form"'), false);
+  assert.equal(
+    noToken.html.includes(
+      'Dieser Link ist abgelaufen oder ungültig. Bitte fordere einen neuen Zugang an.'
+    ),
+    true
+  );
+
+  // Expired token -> 403
+  const expiredEntry = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: { host: 'www.veltorcore.com' },
+      query: { mode: 'app', token: expired.token },
+    },
+    { env }
+  );
+  assert.equal(expiredEntry.status, 403);
+
+  // Valid token -> 200 + HttpOnly; SameSite=Strict; Secure browser-session cookie
+  const validEntry = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: { host: 'www.veltorcore.com', 'x-forwarded-proto': 'https' },
+      query: { mode: 'app', token },
+    },
+    { env }
+  );
+  assert.equal(validEntry.status, 200);
+  assert.equal(validEntry.html.includes('id="naming-form"'), true);
+  const cookie = validEntry.headers['Set-Cookie'];
+  assert.ok(cookie.includes(`${namingAuth.NAMING_SESSION_COOKIE}=${token}`));
+  assert.ok(cookie.includes('HttpOnly'));
+  assert.ok(cookie.includes('SameSite=Strict'));
+  assert.ok(cookie.includes('Secure'));
+  assert.equal(cookie.includes('Max-Age'), false);
+
+  // Reload without ?token=... works via HttpOnly session cookie
+  const reloadEntry = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: {
+        host: 'www.veltorcore.com',
+        cookie: `${namingAuth.NAMING_SESSION_COOKIE}=${token}`,
+      },
+      query: { mode: 'app' },
+    },
+    { env }
+  );
+  assert.equal(reloadEntry.status, 200);
+  assert.equal(reloadEntry.html.includes('id="naming-form"'), true);
+});
+
+test('/api/naming enforces 403 auth, CSRF, input length limits, and Gemini 10-item JSON output', async () => {
+  const env = { ONBOARDING_TOKEN_SECRET: TEST_SECRET, GEMINI_API_KEY: 'dummy-key' };
+  const { token } = namingAuth.signNamingToken(TEST_SECRET);
+  const expired = namingAuth.signNamingToken(TEST_SECRET, {
+    nowMs: Date.now() - 6 * 24 * 60 * 60 * 1000,
+  });
+
+  // Missing / expired token -> 403 { error: 'invalid_or_expired_token' }
+  for (const candidate of ['', 'bad', expired.token]) {
+    const res = await namingRoute.handleNamingRequest(
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-access-token': candidate },
+        body: { branche: 'Solaranlagen' },
+      },
+      { env }
+    );
+    assert.equal(res.status, 403);
+    assert.deepEqual(res.payload, { error: 'invalid_or_expired_token' });
+  }
+
+  // Cross-site CSRF attempt with valid cookie -> 403
+  const csrf = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        cookie: `${namingAuth.NAMING_SESSION_COOKIE}=${token}`,
+        'sec-fetch-site': 'cross-site',
+      },
+      body: { branche: 'Solaranlagen' },
+    },
+    { env }
+  );
+  assert.equal(csrf.status, 403);
+
+  // Input limits
+  const tooLong = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-token': token },
+      body: { branche: 'A'.repeat(201) },
+    },
+    { env }
+  );
+  assert.equal(tooLong.status, 400);
+
+  // Valid mocked Gemini call
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({
+      candidates: [
+        { content: { parts: [{ text: JSON.stringify({ vorschlaege: buildMockSuggestions() }) }] } },
+      ],
+    }),
+  });
+
+  const ok = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-token': token },
+      body: { branche: 'Architekturbüro für Holzbau' },
+    },
+    { env, fetchImpl: mockFetch }
+  );
+  assert.equal(ok.status, 200);
+  assert.equal(ok.payload.vorschlaege.length, 10);
+  assert.equal(namingRoute.normalizeDomainStem('Österreich-Büro.at'), 'oesterreich-buero');
+});
+
+test('/api/naming domain-check enforces token auth, validates domain stem, and falls back gracefully', async () => {
+  const env = { ONBOARDING_TOKEN_SECRET: TEST_SECRET };
+  const { token } = namingAuth.signNamingToken(TEST_SECRET);
+
+  const unauth = await namingRoute.handleNamingRequest(
+    { method: 'GET', headers: {}, query: { action: 'domain-check', name: 'nordlicht' } },
+    { env }
+  );
+  assert.equal(unauth.status, 403);
+
+  const badStem = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: { 'x-access-token': token },
+      query: { action: 'domain-check', name: '../evil.com' },
+    },
+    { env }
+  );
+  assert.equal(badStem.status, 400);
+
+  const fallback = await namingRoute.handleNamingRequest(
+    {
+      method: 'GET',
+      headers: { cookie: `${namingAuth.NAMING_SESSION_COOKIE}=${token}` },
+      query: { action: 'domain-check', name: 'nordlicht' },
+    },
+    {
+      env,
+      fetchImpl: async () => {
+        throw new Error('network error');
+      },
+    }
+  );
+  assert.equal(fallback.status, 200);
+  assert.equal(fallback.payload.ok, false);
+  assert.equal(fallback.payload.status, 'unavailable');
+});
+
+test('robots.txt disallows /namen and template enforces XSS safety, sessionStorage-only, and replaceState token hygiene', () => {
+  const robots = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf8');
+  assert.ok(robots.includes('Disallow: /namen'));
+
+  const html = namingTemplate.NAMING_APP_HTML;
+  assert.equal(html.includes('innerHTML'), false);
+  assert.equal(html.includes('outerHTML'), false);
+  assert.equal(html.includes('localStorage'), false);
+  assert.equal(html.includes('document.cookie'), false);
+  assert.equal(html.includes('history.replaceState'), true);
+  assert.equal(html.includes('sessionStorage.clear()'), true);
+});
