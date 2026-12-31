@@ -230,6 +230,18 @@ test('Onboarding submit enforces cross-client path isolation, rights confirmatio
     remoteAddress: '198.51.100.12',
   });
   assert.equal(missingRights.status, 400);
+
+  // Reject missing mediaRightsConfirmed even when no media assets are attached
+  const missingRightsNoMedia = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      ...baseBody,
+      noMediaYet: true,
+      mediaRightsConfirmed: false,
+    },
+    remoteAddress: '198.51.100.13',
+  });
+  assert.equal(missingRightsNoMedia.status, 400);
 });
 
 test('company-facts.json builder outputs legal-precheck v1.3.0 schema without inventing missing values', () => {

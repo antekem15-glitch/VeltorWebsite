@@ -622,13 +622,16 @@ export async function handleOnboardingSubmit(
 
   const noMediaYet = input.body.noMediaYet === true;
   const mediaRightsConfirmed = input.body.mediaRightsConfirmed === true;
-  if ((assetValidation.assets.length > 0 || externalMediaUrl.length > 0) && !mediaRightsConfirmed) {
+  if (!mediaRightsConfirmed) {
     return {
       status: 400,
       corsOrigin,
       payload: {
         ok: false,
-        error: 'Please confirm media usage rights and written consent for uploaded/linked photos & videos.',
+        error:
+          lang === 'de'
+            ? 'Bitte bestätigen Sie die Rechte- & Einwilligungsbestätigung für Bilder und Videos.'
+            : 'Please confirm media usage rights and written consent for photos & videos.',
       },
     };
   }

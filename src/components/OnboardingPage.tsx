@@ -555,12 +555,14 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   const [uploading, setUploading] = useState<UploadingItem[]>([]);
   const [dragActiveCategory, setDragActiveCategory] = useState<AssetCategory | null>(null);
   const [stepError, setStepError] = useState<string>('');
+  const [mediaRightsError, setMediaRightsError] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [success, setSuccess] = useState<SubmissionSuccess | null>(null);
   const [hoursDayRange, setHoursDayRange] = useState<string>('Mo–Fr');
   const [hoursFrom, setHoursFrom] = useState<string>('08:00');
   const [hoursTo, setHoursTo] = useState<string>('17:00');
   const idempotencyKeyRef = useRef<string>(createIdempotencyKey(normalizedSlug || 'client'));
+  const mediaRightsBoxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = isDe ? 'de-AT' : 'en';
@@ -1169,6 +1171,18 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     setUploading((prev) => prev.filter((item) => item.localId !== localId));
   };
 
+  const mediaRightsErrorMessage = isDe
+    ? 'Bitte bestätigen Sie die Rechte- & Einwilligungsbestätigung für Bilder und Videos, um fortzufahren.'
+    : 'Please confirm the media rights & consent box to continue.';
+
+  const focusMediaRightsError = () => {
+    setMediaRightsError(true);
+    setStepError('');
+    window.requestAnimationFrame(() => {
+      mediaRightsBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
+
   const validateStep = (targetStep: number): string | null => {
     if (targetStep === 1) {
       if (form.companyName.trim().length < 2) {
@@ -1201,13 +1215,8 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
           ? 'Bitte warten Sie kurz, bis alle laufenden Datei-Uploads abgeschlossen sind.'
           : 'Please wait until all active file uploads have completed.';
       }
-      if (
-        (uploadedAssets.length > 0 || form.externalMediaUrl.trim().length > 0) &&
-        !form.mediaRightsConfirmed
-      ) {
-        return isDe
-          ? 'Bitte bestätigen Sie die Nutzungsrechte und schriftlichen Einwilligungen für hochgeladene/verlinkte Bilder und Videos.'
-          : 'Please confirm media usage rights and written consent for uploaded or linked photos and videos.';
+      if (!form.mediaRightsConfirmed) {
+        return mediaRightsErrorMessage;
       }
     }
     return null;
@@ -1216,24 +1225,60 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   const handleNextStep = () => {
     const err = validateStep(step);
     if (err) {
+      if (step === 5 && !uploading.some((u) => !u.error) && !form.mediaRightsConfirmed) {
+        focusMediaRightsError();
+        return;
+      }
+      setMediaRightsError(false);
       setStepError(err);
       return;
     }
+    setMediaRightsError(false);
     setStepError('');
     setStep((s) => Math.min(6, s + 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePrevStep = () => {
+    setMediaRightsError(false);
     setStepError('');
     setStep((s) => Math.max(1, s - 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStepTabClick = (targetStep: number) => {
+    if (targetStep === step) return;
+    if (targetStep < step) {
+      setMediaRightsError(false);
+      setStepError('');
+      setStep(targetStep);
+      return;
+    }
+    for (let checkStep = step; checkStep < targetStep; checkStep += 1) {
+      const err = validateStep(checkStep);
+      if (err) {
+        if (checkStep !== step) {
+          setStep(checkStep);
+        }
+        if (checkStep === 5 && !uploading.some((u) => !u.error) && !form.mediaRightsConfirmed) {
+          focusMediaRightsError();
+        } else {
+          setMediaRightsError(false);
+          setStepError(err);
+        }
+        return;
+      }
+    }
+    setMediaRightsError(false);
+    setStepError('');
+    setStep(targetStep);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const err1 = validateStep(1);
     if (err1) {
+      setMediaRightsError(false);
       setStep(1);
       setStepError(err1);
       return;
@@ -1241,7 +1286,12 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     const err5 = validateStep(5);
     if (err5) {
       setStep(5);
-      setStepError(err5);
+      if (!uploading.some((u) => !u.error) && !form.mediaRightsConfirmed) {
+        focusMediaRightsError();
+      } else {
+        setMediaRightsError(false);
+        setStepError(err5);
+      }
       return;
     }
 
@@ -1737,12 +1787,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                         <button
                           key={s.num}
                           type="button"
-                          onClick={() => {
-                            if (s.num < step || !validateStep(step)) {
-                              setStepError('');
-                              setStep(s.num);
-                            }
-                          }}
+                          onClick={() => handleStepTabClick(s.num)}
                           className={`flex min-h-[44px] items-center gap-2 border px-2.5 py-2 text-left text-xs font-bold transition-colors ${
                             isCurrent
                               ? 'border-basalt bg-basalt text-ivory'
@@ -3236,29 +3281,60 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                           </span>
                         </label>
 
-                        <div className="border-2 border-basalt bg-ivory p-4">
-                          <label
-                            htmlFor="mediaRightsConfirmed"
-                            className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink"
+                        <div>
+                          <div
+                            ref={mediaRightsBoxRef}
+                            className={`border-2 bg-ivory p-4 transition-colors ${
+                              mediaRightsError ? 'border-loss' : 'border-basalt'
+                            }`}
                           >
-                            <input
-                              id="mediaRightsConfirmed"
-                              type="checkbox"
-                              checked={form.mediaRightsConfirmed}
-                              onChange={(e) => updateField('mediaRightsConfirmed', e.target.checked)}
-                              className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
-                            />
-                            <span>
-                              <strong>
+                            <label
+                              htmlFor="mediaRightsConfirmed"
+                              className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-ink"
+                            >
+                              <input
+                                id="mediaRightsConfirmed"
+                                type="checkbox"
+                                required
+                                aria-required="true"
+                                aria-invalid={mediaRightsError}
+                                aria-describedby={
+                                  mediaRightsError ? 'mediaRightsConfirmed-error' : undefined
+                                }
+                                checked={form.mediaRightsConfirmed}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  updateField('mediaRightsConfirmed', checked);
+                                  if (checked && mediaRightsError) {
+                                    setMediaRightsError(false);
+                                  }
+                                }}
+                                className="mt-0.5 h-5 w-5 shrink-0 accent-basalt"
+                              />
+                              <span>
+                                <strong>
+                                  {isDe
+                                    ? 'Rechte- & Einwilligungsbestätigung für Bilder/Videos *:'
+                                    : 'Media Rights & Consent Confirmation *:'}
+                                </strong>{' '}
                                 {isDe
-                                  ? 'Rechte- & Einwilligungsbestätigung für Bilder/Videos:'
-                                  : 'Media Rights & Consent Confirmation:'}
-                              </strong>{' '}
-                              {isDe
-                                ? 'Ich bestätige, dass wir die erforderlichen Nutzungsrechte an allen hochgeladenen oder verlinkten Fotos, Logos und Videos besitzen und für alle erkennbar abgebildeten Personen (Team, Kunden) eine gültige Einwilligung zur Veröffentlichung auf unserer Website (DSGVO Art. 6 / Bildnisschutz) vorliegt.'
-                                : 'I confirm that we hold the necessary usage rights for all uploaded or linked photos, logos, and videos, and have obtained valid written consent from all identifiable individuals (team members, clients) for website publication.'}
-                            </span>
-                          </label>
+                                  ? 'Ich bestätige, dass wir die erforderlichen Nutzungsrechte an allen hochgeladenen oder verlinkten Fotos, Logos und Videos besitzen und für alle erkennbar abgebildeten Personen (Team, Kunden) eine gültige Einwilligung zur Veröffentlichung auf unserer Website (DSGVO Art. 6 / Bildnisschutz) vorliegt.'
+                                  : 'I confirm that we hold the necessary usage rights for all uploaded or linked photos, logos, and videos, and have obtained valid written consent from all identifiable individuals (team members, clients) for website publication.'}
+                              </span>
+                            </label>
+                          </div>
+
+                          {mediaRightsError && (
+                            <div
+                              id="mediaRightsConfirmed-error"
+                              role="alert"
+                              aria-live="assertive"
+                              className="mt-2.5 flex items-start gap-2.5 border-l-4 border-loss bg-loss-soft p-3.5 text-sm font-semibold text-loss"
+                            >
+                              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>{mediaRightsErrorMessage}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
