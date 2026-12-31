@@ -731,19 +731,29 @@ export const OPENING_HOURS_OPTIONS_EN: readonly SelectOption[] = [
 export const DAY_RANGE_OPTIONS_DE: readonly string[] = [
   'Mo–Fr',
   'Mo–Do',
-  'Fr',
-  'Sa',
   'Mo–Sa',
   'Mo–So',
+  'Mo',
+  'Di',
+  'Mi',
+  'Do',
+  'Fr',
+  'Sa',
+  'So',
 ];
 
 export const DAY_RANGE_OPTIONS_EN: readonly string[] = [
   'Mon-Fri',
   'Mon-Thu',
-  'Fri',
-  'Sat',
   'Mon-Sat',
   'Mon-Sun',
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
 ];
 
 export const TIME_SLOTS_30M: readonly string[] = [
@@ -1195,4 +1205,185 @@ export function findCityTypoSuggestion(
     }
   }
   return best?.entry;
+}
+
+export interface ParsedHoursSlot {
+  days: number[];
+  startMin: number;
+  endMin: number;
+  raw: string;
+}
+
+const DAY_TOKEN_TO_INDEX: Record<string, number> = {
+  mo: 0,
+  mon: 0,
+  montag: 0,
+  monday: 0,
+  di: 1,
+  tue: 1,
+  dienstag: 1,
+  tuesday: 1,
+  mi: 2,
+  wed: 2,
+  mittwoch: 2,
+  wednesday: 2,
+  do: 3,
+  thu: 3,
+  donnerstag: 3,
+  thursday: 3,
+  fr: 4,
+  fri: 4,
+  freitag: 4,
+  friday: 4,
+  sa: 5,
+  sat: 5,
+  samstag: 5,
+  saturday: 5,
+  so: 6,
+  sun: 6,
+  sonntag: 6,
+  sunday: 6,
+};
+
+export function expandDayRange(dayExpr: string): number[] {
+  const cleaned = dayExpr.trim().toLowerCase();
+  if (!cleaned) return [];
+  const rangeMatch = cleaned.match(/^([a-zäöü]+)\s*[–-]\s*([a-zäöü]+)$/);
+  if (rangeMatch) {
+    const start = DAY_TOKEN_TO_INDEX[rangeMatch[1]];
+    const end = DAY_TOKEN_TO_INDEX[rangeMatch[2]];
+    if (start === undefined || end === undefined) return [];
+    const days: number[] = [];
+    if (start <= end) {
+      for (let d = start; d <= end; d++) days.push(d);
+    } else {
+      for (let d = start; d <= 6; d++) days.push(d);
+      for (let d = 0; d <= end; d++) days.push(d);
+    }
+    return days;
+  }
+  const single = DAY_TOKEN_TO_INDEX[cleaned];
+  return single !== undefined ? [single] : [];
+}
+
+export function parseTimeToMinutes(raw: string): number | null {
+  const m = raw.trim().match(/^(\d{1,2}):(\d{2})(?:\s*(am|pm))?$/i);
+  if (!m) return null;
+  let hours = Number(m[1]);
+  const minutes = Number(m[2]);
+  const meridiem = m[3]?.toLowerCase();
+  if (minutes < 0 || minutes > 59) return null;
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return null;
+    if (meridiem === 'am') {
+      hours = hours === 12 ? 0 : hours;
+    } else {
+      hours = hours === 12 ? 12 : hours + 12;
+    }
+  } else if (hours < 0 || hours > 24 || (hours === 24 && minutes > 0)) {
+    return null;
+  }
+  return hours * 60 + minutes;
+}
+
+export function parseOpeningHoursSlots(text: string): ParsedHoursSlot[] {
+  if (!text.trim()) return [];
+  const segments = text
+    .split(/[·;,\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const slots: ParsedHoursSlot[] = [];
+  for (const seg of segments) {
+    const match = seg.match(
+      /^([A-Za-zÄÖÜäöü]+(?:\s*[–-]\s*[A-Za-zÄÖÜäöü]+)?)\s+(\d{1,2}:\d{2}(?:\s*(?:AM|PM))?)\s*[–-]\s*(\d{1,2}:\d{2}(?:\s*(?:AM|PM))?)(?:\s*Uhr)?$/i
+    );
+    if (!match) continue;
+    const days = expandDayRange(match[1]);
+    const startMin = parseTimeToMinutes(match[2]);
+    const endMin = parseTimeToMinutes(match[3]);
+    if (days.length === 0 || startMin === null || endMin === null || endMin <= startMin) {
+      continue;
+    }
+    slots.push({ days, startMin, endMin, raw: seg });
+  }
+  return slots;
+}
+
+export function isIntervalFreeForDays(
+  days: readonly number[],
+  startMin: number,
+  endMin: number,
+  occupied: readonly ParsedHoursSlot[]
+): boolean {
+  if (days.length === 0 || endMin <= startMin) return false;
+  for (const slot of occupied) {
+    const sharesDay = days.some((d) => slot.days.includes(d));
+    if (!sharesDay) continue;
+    if (startMin < slot.endMin && endMin > slot.startMin) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function getAvailableEndTimes(
+  dayRange: string,
+  fromTime: string,
+  occupied: readonly ParsedHoursSlot[]
+): string[] {
+  const days = expandDayRange(dayRange);
+  const startMin = parseTimeToMinutes(fromTime);
+  if (days.length === 0 || startMin === null) return [];
+  const result: string[] = [];
+  for (const candidate of TIME_SLOTS_30M) {
+    const endMin = parseTimeToMinutes(candidate);
+    if (endMin === null || endMin <= startMin) continue;
+    if (isIntervalFreeForDays(days, startMin, endMin, occupied)) {
+      result.push(candidate);
+    }
+  }
+  return result;
+}
+
+export function getAvailableStartTimes(
+  dayRange: string,
+  occupied: readonly ParsedHoursSlot[]
+): string[] {
+  const days = expandDayRange(dayRange);
+  if (days.length === 0) return [];
+  const result: string[] = [];
+  for (const candidate of TIME_SLOTS_30M) {
+    if (getAvailableEndTimes(dayRange, candidate, occupied).length > 0) {
+      result.push(candidate);
+    }
+  }
+  return result;
+}
+
+export function canAppendOpeningHoursSlot(
+  existingText: string,
+  dayRange: string,
+  fromTime: string,
+  toTime: string
+): { ok: boolean; reason?: 'invalid_range' | 'duplicate' | 'overlap' } {
+  const days = expandDayRange(dayRange);
+  const startMin = parseTimeToMinutes(fromTime);
+  const endMin = parseTimeToMinutes(toTime);
+  if (days.length === 0 || startMin === null || endMin === null || endMin <= startMin) {
+    return { ok: false, reason: 'invalid_range' };
+  }
+  const occupied = parseOpeningHoursSlots(existingText);
+  for (const slot of occupied) {
+    const sameDays =
+      slot.days.length === days.length && days.every((d) => slot.days.includes(d));
+    if (sameDays && slot.startMin === startMin && slot.endMin === endMin) {
+      return { ok: false, reason: 'duplicate' };
+    }
+    const sharesDay = days.some((d) => slot.days.includes(d));
+    if (sharesDay && startMin < slot.endMin && endMin > slot.startMin) {
+      return { ok: false, reason: 'overlap' };
+    }
+  }
+  return { ok: true };
 }

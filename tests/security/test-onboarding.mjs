@@ -321,3 +321,57 @@ test('Postal code and city validation enforces strict country rules while allowi
   });
   assert.equal(badCity.status, 400);
 });
+
+test('Opening hours prevent duplicates/overlaps and filter selects to only remaining free times', () => {
+  const existing = 'Mo–Fr 08:00–12:00 Uhr';
+  const occupied = onboardingOptions.parseOpeningHoursSlots(existing);
+  assert.equal(occupied.length, 1);
+
+  // Exact duplicate and overlapping range on same or subset day are blocked
+  assert.deepEqual(
+    onboardingOptions.canAppendOpeningHoursSlot(existing, 'Mo–Fr', '08:00', '12:00'),
+    { ok: false, reason: 'duplicate' }
+  );
+  assert.deepEqual(
+    onboardingOptions.canAppendOpeningHoursSlot(existing, 'Fr', '10:00', '15:00'),
+    { ok: false, reason: 'overlap' }
+  );
+
+  // Non-overlapping afternoon slot on same day (e.g. after lunch break) IS allowed
+  assert.deepEqual(
+    onboardingOptions.canAppendOpeningHoursSlot(existing, 'Mo–Fr', '13:00', '17:00'),
+    { ok: true }
+  );
+
+  // Available start times for Friday exclude 08:00..11:30, keep 06:00..07:30 and 12:00..21:30
+  const frStarts = onboardingOptions.getAvailableStartTimes('Fr', occupied);
+  assert.equal(frStarts.includes('08:00'), false);
+  assert.equal(frStarts.includes('10:00'), false);
+  assert.equal(frStarts.includes('11:30'), false);
+  assert.equal(frStarts.includes('07:00'), true);
+  assert.equal(frStarts.includes('12:00'), true);
+  assert.equal(frStarts.includes('13:00'), true);
+
+  // End times when starting at 06:00 on Friday cannot cross into 08:00..12:00
+  const frEarlyEnds = onboardingOptions.getAvailableEndTimes('Fr', '06:00', occupied);
+  assert.equal(frEarlyEnds.includes('08:00'), true);
+  assert.equal(frEarlyEnds.includes('08:30'), false);
+  assert.equal(frEarlyEnds.includes('14:00'), false);
+
+  // Saturday is completely free -> all normal start times available
+  const saStarts = onboardingOptions.getAvailableStartTimes('Sa', occupied);
+  assert.equal(saStarts.includes('08:00'), true);
+  assert.equal(saStarts.includes('10:00'), true);
+
+  // Full day occupied (06:00-22:00) leaves zero available slots
+  const fullDay = onboardingOptions.parseOpeningHoursSlots('Mo–Fr 06:00–22:00 Uhr');
+  assert.equal(onboardingOptions.getAvailableStartTimes('Mo–Fr', fullDay).length, 0);
+  assert.equal(onboardingOptions.getAvailableStartTimes('Mi', fullDay).length, 0);
+  assert.ok(onboardingOptions.getAvailableStartTimes('Sa', fullDay).length > 0);
+
+  // English AM/PM preset parsing also blocks already-taken hours
+  const enOccupied = onboardingOptions.parseOpeningHoursSlots('Mon-Fri 8:00 AM - 5:00 PM');
+  const enFriStarts = onboardingOptions.getAvailableStartTimes('Fri', enOccupied);
+  assert.equal(enFriStarts.includes('09:00'), false);
+  assert.equal(enFriStarts.includes('17:00'), true);
+});

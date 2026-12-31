@@ -41,10 +41,13 @@ import {
   RESPONSE_SLA_OPTIONS_EN,
   SPECIAL_DATA_OPTIONS_DE,
   SPECIAL_DATA_OPTIONS_EN,
-  TIME_SLOTS_30M,
   WEBSITE_LANGUAGE_OPTIONS,
+  canAppendOpeningHoursSlot,
   findCityTypoSuggestion,
   findPostalMatchInMarket,
+  getAvailableEndTimes,
+  getAvailableStartTimes,
+  parseOpeningHoursSlots,
   resolveDirectoryMarket,
   sanitizeCityInput,
   sanitizePostalInput,
@@ -866,10 +869,51 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     ? hoursDayRange
     : dayRangeOptions[0];
 
+  const occupiedHoursSlots = useMemo(
+    () => parseOpeningHoursSlots(form.openingHours),
+    [form.openingHours]
+  );
+
+  const availableFromSlots = useMemo(
+    () => getAvailableStartTimes(activeDayRange, occupiedHoursSlots),
+    [activeDayRange, occupiedHoursSlots]
+  );
+
+  const effectiveHoursFrom = availableFromSlots.includes(hoursFrom)
+    ? hoursFrom
+    : availableFromSlots[0] || '';
+
+  const availableToSlots = useMemo(
+    () =>
+      effectiveHoursFrom
+        ? getAvailableEndTimes(activeDayRange, effectiveHoursFrom, occupiedHoursSlots)
+        : [],
+    [activeDayRange, effectiveHoursFrom, occupiedHoursSlots]
+  );
+
+  const effectiveHoursTo = availableToSlots.includes(hoursTo)
+    ? hoursTo
+    : availableToSlots[Math.min(7, Math.max(0, availableToSlots.length - 1))] || '';
+
+  const appendCheck = useMemo(() => {
+    if (!effectiveHoursFrom || !effectiveHoursTo) {
+      return { ok: false as const, reason: 'overlap' as const };
+    }
+    return canAppendOpeningHoursSlot(
+      form.openingHours,
+      activeDayRange,
+      effectiveHoursFrom,
+      effectiveHoursTo
+    );
+  }, [activeDayRange, effectiveHoursFrom, effectiveHoursTo, form.openingHours]);
+
   const applyCustomOpeningHours = (mode: 'replace' | 'append') => {
+    if (!effectiveHoursFrom || !effectiveHoursTo) return;
+    if (mode === 'append' && !appendCheck.ok) return;
+
     const slot = isDe
-      ? `${activeDayRange} ${hoursFrom}–${hoursTo} Uhr`
-      : `${activeDayRange} ${hoursFrom}-${hoursTo}`;
+      ? `${activeDayRange} ${effectiveHoursFrom}–${effectiveHoursTo} Uhr`
+      : `${activeDayRange} ${effectiveHoursFrom}-${effectiveHoursTo}`;
     setForm((prev) => {
       const existing = prev.openingHours.trim();
       if (
@@ -882,6 +926,14 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       }
       return { ...prev, openingHours: slot };
     });
+  };
+
+  const removeOpeningHoursSlot = (rawSlot: string) => {
+    const remaining = form.openingHours
+      .split(/[·;,\n]+/)
+      .map((s) => s.trim())
+      .filter((s) => s && s !== rawSlot);
+    updateField('openingHours', remaining.join(' · '));
   };
 
   const isOtherIndustry =
@@ -2371,12 +2423,47 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
                           {/* Custom Day & Time Picker + "Persönlich besprechen" quick option */}
                           <div className="mt-2.5 border border-stone-rule bg-white p-3.5">
-                            <p className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-muted">
-                              {isDe
-                                ? 'Oder individuelle Zeiten zusammenstellen'
-                                : 'Or pick custom days & hours'}
-                            </p>
-                            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-muted">
+                                {isDe
+                                  ? 'Oder individuelle Zeiten zusammenstellen (nur noch freie Zeiten wählbar)'
+                                  : 'Or pick custom days & hours (only remaining free times shown)'}
+                              </p>
+                              {occupiedHoursSlots.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => updateField('openingHours', '')}
+                                  className="text-[11px] font-bold text-loss underline"
+                                >
+                                  {isDe ? 'Alle Zeiten löschen' : 'Clear all'}
+                                </button>
+                              )}
+                            </div>
+
+                            {occupiedHoursSlots.length > 0 && (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {occupiedHoursSlots.map((slot) => (
+                                  <span
+                                    key={slot.raw}
+                                    className="inline-flex min-h-[44px] items-center gap-2 border border-basalt bg-ivory px-3 text-xs font-semibold text-ink"
+                                  >
+                                    <span>{slot.raw}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeOpeningHoursSlot(slot.raw)}
+                                      aria-label={
+                                        isDe ? `${slot.raw} entfernen` : `Remove ${slot.raw}`
+                                      }
+                                      className="font-bold text-loss hover:text-ink"
+                                    >
+                                      ×
+                                    </button>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                               <div>
                                 <label
                                   htmlFor="hoursDayRange"
@@ -2403,19 +2490,26 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                                   htmlFor="hoursFrom"
                                   className="block text-[11px] font-bold uppercase text-ink"
                                 >
-                                  {isDe ? 'Von' : 'From'}
+                                  {isDe ? 'Von (nur frei)' : 'From (free only)'}
                                 </label>
                                 <select
                                   id="hoursFrom"
-                                  value={hoursFrom}
+                                  disabled={availableFromSlots.length === 0}
+                                  value={effectiveHoursFrom}
                                   onChange={(e) => setHoursFrom(e.target.value)}
-                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 font-mono-num text-xs font-semibold text-ink focus:border-basalt"
+                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 font-mono-num text-xs font-semibold text-ink focus:border-basalt disabled:opacity-50"
                                 >
-                                  {TIME_SLOTS_30M.map((t) => (
-                                    <option key={t} value={t}>
-                                      {t}
+                                  {availableFromSlots.length === 0 ? (
+                                    <option value="">
+                                      {isDe ? 'Alle Zeiten belegt' : 'No free slots left'}
                                     </option>
-                                  ))}
+                                  ) : (
+                                    availableFromSlots.map((t) => (
+                                      <option key={t} value={t}>
+                                        {t}
+                                      </option>
+                                    ))
+                                  )}
                                 </select>
                               </div>
 
@@ -2424,38 +2518,56 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                                   htmlFor="hoursTo"
                                   className="block text-[11px] font-bold uppercase text-ink"
                                 >
-                                  {isDe ? 'Bis' : 'To'}
+                                  {isDe ? 'Bis (nur frei)' : 'To (free only)'}
                                 </label>
                                 <select
                                   id="hoursTo"
-                                  value={hoursTo}
+                                  disabled={availableToSlots.length === 0}
+                                  value={effectiveHoursTo}
                                   onChange={(e) => setHoursTo(e.target.value)}
-                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 font-mono-num text-xs font-semibold text-ink focus:border-basalt"
+                                  className="mt-1 block min-h-[44px] w-full border border-stone-rule bg-ivory px-2.5 font-mono-num text-xs font-semibold text-ink focus:border-basalt disabled:opacity-50"
                                 >
-                                  {TIME_SLOTS_30M.map((t) => (
-                                    <option key={t} value={t}>
-                                      {t}
+                                  {availableToSlots.length === 0 ? (
+                                    <option value="">
+                                      {isDe ? 'Keine freie Endzeit' : 'No free end time'}
                                     </option>
-                                  ))}
+                                  ) : (
+                                    availableToSlots.map((t) => (
+                                      <option key={t} value={t}>
+                                        {t}
+                                      </option>
+                                    ))
+                                  )}
                                 </select>
                               </div>
                             </div>
 
+                            {availableFromSlots.length === 0 && (
+                              <p className="mt-2 text-[11px] font-semibold text-brass-ink">
+                                {isDe
+                                  ? `Für ${activeDayRange} sind bereits alle Zeiten (06:00–22:00) vergeben. Wählen Sie einen anderen Tag oder entfernen Sie oben einen bestehenden Zeitraum.`
+                                  : `All hours (06:00-22:00) are already taken for ${activeDayRange}. Pick another day or remove an existing slot above.`}
+                              </p>
+                            )}
+
                             <div className="mt-3 flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                onClick={() => applyCustomOpeningHours('replace')}
-                                className="inline-flex min-h-[44px] items-center border border-basalt bg-basalt px-3.5 text-xs font-bold text-ivory hover:bg-basalt-raised"
-                              >
-                                {isDe ? 'Zeit übernehmen' : 'Set hours'}
-                              </button>
-                              {form.openingHours.trim().length > 0 && (
+                              {occupiedHoursSlots.length === 0 ? (
                                 <button
                                   type="button"
-                                  onClick={() => applyCustomOpeningHours('append')}
-                                  className="inline-flex min-h-[44px] items-center border border-basalt bg-white px-3.5 text-xs font-bold text-ink hover:bg-stone"
+                                  disabled={!effectiveHoursFrom || !effectiveHoursTo}
+                                  onClick={() => applyCustomOpeningHours('replace')}
+                                  className="inline-flex min-h-[44px] items-center border border-basalt bg-basalt px-3.5 text-xs font-bold text-ivory hover:bg-basalt-raised disabled:opacity-50"
                                 >
-                                  {isDe ? '+ Weiteren Zeitraum anhängen' : '+ Append another slot'}
+                                  {isDe ? 'Zeit übernehmen' : 'Set hours'}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={!appendCheck.ok}
+                                  onClick={() => applyCustomOpeningHours('append')}
+                                  className="inline-flex min-h-[44px] items-center border border-basalt bg-basalt px-3.5 text-xs font-bold text-ivory hover:bg-basalt-raised disabled:opacity-50"
+                                >
+                                  {isDe ? '+ Weiteren Zeitraum anhängen' : '+ Append free time slot'}
                                 </button>
                               )}
                               <button
