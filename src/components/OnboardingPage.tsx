@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -488,6 +488,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     return [];
   });
   const [uploading, setUploading] = useState<UploadingItem[]>([]);
+  const [dragActiveCategory, setDragActiveCategory] = useState<AssetCategory | null>(null);
   const [stepError, setStepError] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [success, setSuccess] = useState<SubmissionSuccess | null>(null);
@@ -889,19 +890,42 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     ? form.industry.split(':').slice(1).join(':').trimStart()
     : '';
 
-  const handleFilesSelected = async (
+  const processFilesForZone = async (
     category: AssetCategory,
     maxMb: number,
-    e: ChangeEvent<HTMLInputElement>
+    accept: string,
+    files: File[]
   ) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = '';
     if (files.length === 0) return;
+
+    const allowedMimes = new Set(
+      accept
+        .split(',')
+        .map((m) => m.trim().toLowerCase())
+        .filter(Boolean)
+    );
 
     setStepError('');
 
     for (const file of files) {
       const localId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const mime = (file.type || '').toLowerCase();
+      if (allowedMimes.size > 0 && mime && !allowedMimes.has(mime)) {
+        setUploading((prev) => [
+          ...prev,
+          {
+            localId,
+            category,
+            fileName: file.name,
+            progress: 0,
+            error: isDe
+              ? `Dateityp nicht erlaubt (${mime}). Bitte passendes Format für diesen Bereich nutzen.`
+              : `File type not supported here (${mime}). Please use a matching file format.`,
+          },
+        ]);
+        continue;
+      }
+
       const maxBytes = maxMb * 1024 * 1024;
       if (file.size > maxBytes) {
         setUploading((prev) => [
@@ -983,6 +1007,52 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
         );
       }
     }
+  };
+
+  const handleFilesSelected = async (
+    category: AssetCategory,
+    maxMb: number,
+    accept: string,
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    await processFilesForZone(category, maxMb, accept, files);
+  };
+
+  const handleZoneDragOver = (category: AssetCategory, e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!storageReady) return;
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
+    if (dragActiveCategory !== category) {
+      setDragActiveCategory(category);
+    }
+  };
+
+  const handleZoneDragLeave = (category: AssetCategory, e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (dragActiveCategory === category) {
+      setDragActiveCategory(null);
+    }
+  };
+
+  const handleZoneDrop = (
+    category: AssetCategory,
+    maxMb: number,
+    accept: string,
+    e: DragEvent<HTMLElement>
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActiveCategory(null);
+    if (!storageReady) return;
+    const files = Array.from(e.dataTransfer?.files || []);
+    void processFilesForZone(category, maxMb, accept, files);
   };
 
   const removeUploadedAsset = (objectPath: string) => {
@@ -2649,17 +2719,28 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div
+                        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => e.preventDefault()}
+                      >
                         {UPLOAD_ZONES.map((zone) => {
                           const zoneAssets = uploadedAssets.filter((a) => a.category === zone.category);
                           const zoneUploading = uploading.filter((u) => u.category === zone.category);
+                          const isDragging = dragActiveCategory === zone.category;
                           const inputId = `upload-${zone.category}`;
                           return (
                             <div
                               key={zone.category}
-                              className={`flex flex-col justify-between border border-stone-rule bg-white p-4 ${
-                                zone.isVideo ? 'md:col-span-2' : ''
-                              }`}
+                              onDragEnter={(e) => handleZoneDragOver(zone.category, e)}
+                              onDragOver={(e) => handleZoneDragOver(zone.category, e)}
+                              onDragLeave={(e) => handleZoneDragLeave(zone.category, e)}
+                              onDrop={(e) => handleZoneDrop(zone.category, zone.maxMb, zone.accept, e)}
+                              className={`flex flex-col justify-between border p-4 transition-colors ${
+                                isDragging
+                                  ? 'border-basalt bg-brass-soft'
+                                  : 'border-stone-rule bg-white'
+                              } ${zone.isVideo ? 'md:col-span-2' : ''}`}
                             >
                               <div>
                                 <div className="flex items-start justify-between gap-2">
@@ -2678,21 +2759,40 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
                                 <label
                                   htmlFor={inputId}
-                                  className={`mt-3 flex min-h-[52px] cursor-pointer items-center justify-center gap-2 border-2 border-dashed px-3 py-3 text-xs font-bold transition-colors ${
-                                    storageReady
-                                      ? 'border-basalt/50 bg-ivory text-ink hover:border-basalt hover:bg-stone'
-                                      : 'cursor-not-allowed border-stone-rule bg-stone/40 text-muted'
+                                  className={`mt-3 flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed px-3 py-3 text-center text-xs font-bold transition-colors ${
+                                    !storageReady
+                                      ? 'cursor-not-allowed border-stone-rule bg-stone/40 text-muted'
+                                      : isDragging
+                                        ? 'border-basalt bg-white text-ink'
+                                        : 'border-basalt/50 bg-ivory text-ink hover:border-basalt hover:bg-stone'
                                   }`}
                                 >
-                                  <Upload className="h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
-                                  <span>{isDe ? 'Dateien auswählen' : 'Select files'}</span>
+                                  <span className="inline-flex items-center gap-2">
+                                    <Upload className="h-4 w-4 shrink-0 text-brass-ink" aria-hidden="true" />
+                                    <span>
+                                      {isDragging
+                                        ? isDe
+                                          ? 'Dateien jetzt hier ablegen'
+                                          : 'Drop files here to upload'
+                                        : isDe
+                                          ? 'Dateien hierher ziehen oder auswählen'
+                                          : 'Drag & drop files here or click to browse'}
+                                    </span>
+                                  </span>
+                                  <span className="text-[11px] font-normal text-muted">
+                                    {isDe
+                                      ? 'Mehrere Dateien gleichzeitig möglich'
+                                      : 'Multiple files supported at once'}
+                                  </span>
                                   <input
                                     id={inputId}
                                     type="file"
                                     multiple
                                     accept={zone.accept}
                                     disabled={!storageReady}
-                                    onChange={(e) => void handleFilesSelected(zone.category, zone.maxMb, e)}
+                                    onChange={(e) =>
+                                      void handleFilesSelected(zone.category, zone.maxMb, zone.accept, e)
+                                    }
                                     className="sr-only"
                                   />
                                 </label>
