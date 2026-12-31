@@ -74,21 +74,26 @@ if (secret.length < 32) {
   process.exit(1);
 }
 
+const DEFAULT_TTL_DAYS = 14;
 const siteUrl = (
   process.env.PUBLIC_SITE_URL ||
   dotEnv.PUBLIC_SITE_URL ||
   'https://www.veltorcore.com'
 ).replace(/\/+$/, '');
 
-const token = createHmac('sha256', secret)
-  .update(`veltor:onboarding:v1:${slug}`, 'utf8')
+const expSeconds = Math.floor(Date.now() / 1000) + DEFAULT_TTL_DAYS * 24 * 60 * 60;
+const sig = createHmac('sha256', secret)
+  .update(`veltor:onboarding:v2:${slug}:${expSeconds}`, 'utf8')
   .digest('base64url')
   .slice(0, 32);
+const token = `${expSeconds}.${sig}`;
+const expiresAtIso = new Date(expSeconds * 1000).toISOString();
 
 const langParam = rawLang === 'de' || rawLang === 'en' ? `&lang=${rawLang}` : '';
 const url = `${siteUrl}/onboarding/${slug}?k=${token}${langParam}`;
 
-console.log('\nVELTOR Client Onboarding Link:\n');
+console.log('\nVELTOR Client Onboarding Link (valid for 14 days):\n');
 console.log(`  ${url}\n`);
-console.log(`Slug:  ${slug}`);
-console.log(`Token: ${token}\n`);
+console.log(`Slug:       ${slug}`);
+console.log(`Token:      ${token}`);
+console.log(`Expires at: ${expiresAtIso} (${DEFAULT_TTL_DAYS} days)\n`);

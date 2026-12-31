@@ -132,10 +132,13 @@ export async function handleOnboardingUploadUrl(
       corsOrigin,
       payload: {
         ok: false,
+        reason: tokenCheck.reason === 'expired' ? 'expired' : 'invalid',
         error:
           tokenCheck.reason === 'missing_secret'
             ? 'Onboarding portal is not configured yet.'
-            : 'Invalid or expired onboarding invite link.',
+            : tokenCheck.reason === 'expired'
+              ? 'This onboarding invite link has expired (valid for 14 days). Please request a fresh link.'
+              : 'Invalid or expired onboarding invite link.',
       },
     };
   }
@@ -152,6 +155,7 @@ export async function handleOnboardingUploadUrl(
         ok: true,
         valid: true,
         slug,
+        expiresAt: tokenCheck.expiresAt ?? null,
         storageReady,
         maxImageMb: Math.round(MAX_IMAGE_BYTES / (1024 * 1024)),
         maxVideoMb: Math.round(MAX_VIDEO_BYTES / (1024 * 1024)),

@@ -515,11 +515,18 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
   const isDe = lang === 'de';
   const storageKey = `veltor_onboarding_draft_v2_${normalizedSlug}`;
 
-  const hasValidTokenFormat = /^[A-Za-z0-9_-]{16,64}$/.test(inviteToken);
-  // Render immediately for valid-format invite links (0ms paint / sub-1s Speed Index),
-  // while verifying the HMAC signature in the background (uploads & submit also verify server-side).
+  const tokenMatch = /^(\d{10,12})\.[A-Za-z0-9_-]{32}$/.exec(inviteToken);
+  const isLocalDevPreviewToken =
+    normalizedSlug === 'demo' && inviteToken === 'dev-preview-token-local';
+  const isClientExpired = Boolean(tokenMatch && Number(tokenMatch[1]) * 1000 <= Date.now());
+  const hasValidTokenFormat = isLocalDevPreviewToken || (Boolean(tokenMatch) && !isClientExpired);
+  // Render immediately for valid-format, unexpired invite links (0ms paint / sub-1s Speed Index),
+  // while verifying the HMAC signature and server clock in the background (uploads & submit also verify server-side).
   const [authState, setAuthState] = useState<'authorized' | 'denied'>(() =>
     hasValidTokenFormat ? 'authorized' : 'denied'
+  );
+  const [deniedReason, setDeniedReason] = useState<'invalid' | 'expired'>(() =>
+    isClientExpired ? 'expired' : 'invalid'
   );
   const [storageReady, setStorageReady] = useState<boolean>(true);
   const [step, setStep] = useState<number>(1);
@@ -582,6 +589,7 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
 
   useEffect(() => {
     if (inviteToken.length < 16) {
+      setDeniedReason('invalid');
       setAuthState('denied');
       return;
     }
@@ -597,20 +605,24 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
     })
       .then(async (res) => {
         if (!active) return;
-        if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as {
+          valid?: boolean;
+          storageReady?: boolean;
+          reason?: string;
+        };
+        if (!res.ok || !data.valid) {
+          setDeniedReason(data.reason === 'expired' ? 'expired' : 'invalid');
           setAuthState('denied');
           return;
         }
-        const data = (await res.json()) as { valid?: boolean; storageReady?: boolean };
-        if (data.valid) {
-          setStorageReady(data.storageReady !== false);
-          setAuthState('authorized');
-        } else {
-          setAuthState('denied');
-        }
+        setStorageReady(data.storageReady !== false);
+        setAuthState('authorized');
       })
       .catch(() => {
-        if (active) setAuthState('denied');
+        if (active) {
+          setDeniedReason('invalid');
+          setAuthState('denied');
+        }
       });
 
     return () => {
@@ -1679,14 +1691,22 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
                 {isDe ? 'GESCHÜTZTER KUNDENBEREICH' : 'PRIVATE CLIENT PORTAL'}
               </p>
               <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-chalk sm:text-3xl">
-                {isDe
-                  ? 'Ungültiger oder fehlender Einladungslink.'
-                  : 'Invalid or missing invite link.'}
+                {deniedReason === 'expired'
+                  ? isDe
+                    ? 'Dieser Einladungslink ist abgelaufen.'
+                    : 'This invite link has expired.'
+                  : isDe
+                    ? 'Ungültiger oder fehlender Einladungslink.'
+                    : 'Invalid or missing invite link.'}
               </h1>
               <p className="font-editorial mt-3 text-base leading-relaxed text-chalk-muted">
-                {isDe
-                  ? 'Dieses Onboarding-Formular ist ausschließlich über den persönlichen, signierten Kundenlink erreichbar. Fordern Sie bei Bedarf kurz einen neuen Link per E-Mail an.'
-                  : 'This onboarding form is only accessible via your personal signed client link. Please request a fresh invite link by email if needed.'}
+                {deniedReason === 'expired'
+                  ? isDe
+                    ? 'Aus Sicherheitsgründen sind persönliche Onboarding-Links 14 Tage gültig. Schreiben Sie uns kurz per E-Mail — wir senden Ihnen sofort einen neuen Link.'
+                    : 'For security reasons, personal onboarding links are valid for 14 days. Send us a quick email and we will issue a fresh invite link right away.'
+                  : isDe
+                    ? 'Dieses Onboarding-Formular ist ausschließlich über den persönlichen, signierten Kundenlink erreichbar. Fordern Sie bei Bedarf kurz einen neuen Link per E-Mail an.'
+                    : 'This onboarding form is only accessible via your personal signed client link. Please request a fresh invite link by email if needed.'}
               </p>
               <div className="mt-6">
                 <a

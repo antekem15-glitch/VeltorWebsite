@@ -33,16 +33,51 @@ after(async () => {
   }
 });
 
-test('HMAC onboarding invite token verifies valid slug and rejects tampering', () => {
-  const token = onboardingAuth.signOnboardingToken('muster-bau-gmbh', TEST_SECRET);
+test('HMAC onboarding invite token verifies valid slug, enforces 14-day expiry, and rejects tampering', () => {
+  const issuedAt = Date.UTC(2026, 11, 31, 12, 0, 0);
+  const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
+  const token = onboardingAuth.signOnboardingToken('muster-bau-gmbh', TEST_SECRET, {
+    nowMs: issuedAt,
+  });
 
-  assert.equal(onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', token).valid, true);
-  assert.equal(onboardingAuth.verifyOnboardingToken('other-company', token).valid, false);
+  // Valid immediately and just before 14 days
+  const okCheck = onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', token, {
+    nowMs: issuedAt + fourteenDaysMs - 1000,
+  });
+  assert.equal(okCheck.valid, true);
+  assert.equal(okCheck.reason, 'ok');
+  assert.equal(okCheck.expiresAt, issuedAt + fourteenDaysMs);
+
+  // Expired at exactly 14 days
+  const expiredCheck = onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', token, {
+    nowMs: issuedAt + fourteenDaysMs,
+  });
+  assert.equal(expiredCheck.valid, false);
+  assert.equal(expiredCheck.reason, 'expired');
+
+  // Wrong slug, tampered signature, tampered timestamp, empty, and legacy v1 format all rejected
   assert.equal(
-    onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', `${token.slice(0, -1)}X`).valid,
+    onboardingAuth.verifyOnboardingToken('other-company', token, { nowMs: issuedAt }).valid,
     false
   );
+  assert.equal(
+    onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', `${token.slice(0, -1)}X`, {
+      nowMs: issuedAt,
+    }).valid,
+    false
+  );
+  const [expPart, sigPart] = token.split('.');
+  assert.equal(
+    onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', `${Number(expPart) + 86400}.${sigPart}`, {
+      nowMs: issuedAt,
+    }).reason,
+    'invalid_token'
+  );
   assert.equal(onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', '').valid, false);
+  assert.equal(
+    onboardingAuth.verifyOnboardingToken('muster-bau-gmbh', sigPart, { nowMs: issuedAt }).valid,
+    false
+  );
   assert.equal(
     onboardingAuth.normalizeSupabaseOrigin('https://demo.supabase.co/rest/v1/'),
     'https://demo.supabase.co'
@@ -154,6 +189,17 @@ test('Upload URL endpoint rejects invalid token and non-JSON content-type', asyn
   });
   assert.equal(okVerify.status, 200);
   assert.equal(okVerify.payload.valid, true);
+
+  const expiredToken = onboardingAuth.signOnboardingToken('muster-bau', TEST_SECRET, {
+    nowMs: Date.now() - 15 * 24 * 60 * 60 * 1000,
+  });
+  const expiredVerify = await uploadRoute.handleOnboardingUploadUrl({
+    headers,
+    body: { action: 'verify', slug: 'muster-bau', token: expiredToken },
+    remoteAddress: '198.51.100.4',
+  });
+  assert.equal(expiredVerify.status, 403);
+  assert.equal(expiredVerify.payload.reason, 'expired');
 });
 
 test('Onboarding submit enforces cross-client path isolation, rights confirmation, and allowlist', async () => {
@@ -242,6 +288,22 @@ test('Onboarding submit enforces cross-client path isolation, rights confirmatio
     remoteAddress: '198.51.100.13',
   });
   assert.equal(missingRightsNoMedia.status, 400);
+
+  // Reject expired 14-day invite token on submit
+  const expiredSubmitToken = onboardingAuth.signOnboardingToken('muster-bau', TEST_SECRET, {
+    nowMs: Date.now() - 15 * 24 * 60 * 60 * 1000,
+  });
+  const expiredSubmit = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      ...baseBody,
+      token: expiredSubmitToken,
+      mediaRightsConfirmed: true,
+    },
+    remoteAddress: '198.51.100.14',
+  });
+  assert.equal(expiredSubmit.status, 403);
+  assert.equal(expiredSubmit.payload.reason, 'expired');
 });
 
 test('company-facts.json builder outputs legal-precheck v1.3.0 schema without inventing missing values', () => {

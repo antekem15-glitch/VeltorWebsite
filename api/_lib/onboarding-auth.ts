@@ -134,10 +134,27 @@ export function normalizeSupabaseOrigin(rawUrl: string | undefined): string | nu
   }
 }
 
+export const ONBOARDING_TOKEN_TTL_DAYS = 14;
+export const ONBOARDING_TOKEN_TTL_SECONDS = ONBOARDING_TOKEN_TTL_DAYS * 24 * 60 * 60;
+
+const ONBOARDING_TOKEN_V2_PATTERN = /^(\d{10,12})\.([A-Za-z0-9_-]{32})$/;
+
+function computeOnboardingHmacV2(slug: string, expSeconds: number, secret: string): string {
+  return createHmac('sha256', secret.trim())
+    .update(`veltor:onboarding:v2:${slug}:${expSeconds}`, 'utf8')
+    .digest('base64url')
+    .slice(0, 32);
+}
+
 /**
- * Computes a deterministic 32-char URL-safe HMAC-SHA256 invite token for a client slug.
+ * Computes a time-limited HMAC-SHA256 invite token (`<expUnixSeconds>.<32-char-sig>`)
+ * bound to both the client slug and a 14-day expiry timestamp (default).
  */
-export function signOnboardingToken(slug: string, secret: string): string {
+export function signOnboardingToken(
+  slug: string,
+  secret: string,
+  options?: { ttlSeconds?: number; nowMs?: number }
+): string {
   const normalized = normalizeOnboardingSlug(slug);
   if (!isValidOnboardingSlug(normalized)) {
     throw new Error('Invalid onboarding slug.');
@@ -145,16 +162,26 @@ export function signOnboardingToken(slug: string, secret: string): string {
   if (!isStrongSecret(secret)) {
     throw new Error('Onboarding token secret does not meet minimum strength requirements.');
   }
-  return createHmac('sha256', secret.trim())
-    .update(`veltor:onboarding:v1:${normalized}`, 'utf8')
-    .digest('base64url')
-    .slice(0, 32);
+  const ttlSeconds =
+    options?.ttlSeconds !== undefined ? Math.floor(options.ttlSeconds) : ONBOARDING_TOKEN_TTL_SECONDS;
+  if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds <= 0) {
+    throw new Error('Invalid onboarding token TTL.');
+  }
+  const nowMs = options?.nowMs !== undefined ? options.nowMs : Date.now();
+  const expSeconds = Math.floor(nowMs / 1000) + ttlSeconds;
+  const sig = computeOnboardingHmacV2(normalized, expSeconds, secret);
+  return `${expSeconds}.${sig}`;
 }
 
 export function verifyOnboardingToken(
   slug: string,
-  providedToken: unknown
-): { valid: boolean; reason: 'ok' | 'invalid_slug' | 'missing_secret' | 'invalid_token' } {
+  providedToken: unknown,
+  options?: { nowMs?: number }
+): {
+  valid: boolean;
+  reason: 'ok' | 'invalid_slug' | 'missing_secret' | 'invalid_token' | 'expired';
+  expiresAt?: number;
+} {
   const normalized = normalizeOnboardingSlug(slug);
   if (!isValidOnboardingSlug(normalized)) {
     return { valid: false, reason: 'invalid_slug' };
@@ -163,9 +190,6 @@ export function verifyOnboardingToken(
     return { valid: false, reason: 'invalid_token' };
   }
   const trimmedToken = providedToken.trim();
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(trimmedToken)) {
-    return { valid: false, reason: 'invalid_token' };
-  }
 
   const secret = readOnboardingSecret();
   if (!secret) {
@@ -175,13 +199,31 @@ export function verifyOnboardingToken(
     return { valid: false, reason: 'missing_secret' };
   }
 
-  const expected = signOnboardingToken(normalized, secret);
-  const a = Buffer.from(trimmedToken, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
+  const match = ONBOARDING_TOKEN_V2_PATTERN.exec(trimmedToken);
+  if (!match) {
+    return { valid: false, reason: 'invalid_token' };
+  }
+
+  const expSeconds = Number(match[1]);
+  const providedSig = match[2];
+  if (!Number.isSafeInteger(expSeconds) || expSeconds <= 0) {
+    return { valid: false, reason: 'invalid_token' };
+  }
+
+  const expectedSig = computeOnboardingHmacV2(normalized, expSeconds, secret);
+  const a = Buffer.from(providedSig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
   if (a.length !== b.length || !timingSafeEqual(a, b)) {
     return { valid: false, reason: 'invalid_token' };
   }
-  return { valid: true, reason: 'ok' };
+
+  const nowMs = options?.nowMs !== undefined ? options.nowMs : Date.now();
+  const nowSeconds = Math.floor(nowMs / 1000);
+  if (nowSeconds >= expSeconds) {
+    return { valid: false, reason: 'expired', expiresAt: expSeconds * 1000 };
+  }
+
+  return { valid: true, reason: 'ok', expiresAt: expSeconds * 1000 };
 }
 
 export function validateUploadMetadata(input: {

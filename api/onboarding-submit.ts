@@ -493,7 +493,14 @@ export async function handleOnboardingSubmit(
     return {
       status: 403,
       corsOrigin,
-      payload: { ok: false, error: 'Invalid or expired onboarding invite link.' },
+      payload: {
+        ok: false,
+        reason: tokenCheck.reason === 'expired' ? 'expired' : 'invalid',
+        error:
+          tokenCheck.reason === 'expired'
+            ? 'This onboarding invite link has expired (valid for 14 days). Please request a fresh link.'
+            : 'Invalid or expired onboarding invite link.',
+      },
     };
   }
 
