@@ -1611,7 +1611,17 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
       {/* Minimal Isolated Basalt Header */}
       <header className="sticky top-0 z-40 border-b border-brass/35 bg-basalt">
         <div className="mx-auto flex min-h-[64px] max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex min-h-[44px] items-center gap-2.5 text-chalk">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={
+              isDe
+                ? `${OPERATOR.brand} Website in neuem Tab öffnen`
+                : `Open ${OPERATOR.brand} website in a new tab`
+            }
+            className="flex min-h-[44px] items-center gap-2.5 text-chalk transition-colors hover:text-brass"
+          >
             <img
               src="/favicon.svg"
               alt=""
@@ -1620,14 +1630,14 @@ export default function OnboardingPage({ slug }: OnboardingPageProps) {
               className="h-8 w-8 shrink-0 border border-brass/75"
             />
             <div>
-              <span className="block font-display text-sm font-extrabold leading-snug tracking-[0.22em] text-chalk">
+              <span className="block font-display text-sm font-extrabold leading-snug tracking-[0.22em]">
                 {OPERATOR.brand}
               </span>
               <span className="block font-mono-num text-[11px] leading-snug text-chalk-dim">
                 {isDe ? 'GESCHÜTZTES KUNDEN-ONBOARDING' : 'PRIVATE CLIENT ONBOARDING'}
               </span>
             </div>
-          </div>
+          </a>
 
           <div
             role="group"
