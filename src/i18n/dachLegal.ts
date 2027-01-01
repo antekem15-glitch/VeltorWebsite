@@ -60,7 +60,7 @@ export const DACH_LEGAL_BLOCKS: Pick<
     },
     {
       heading: 'Stand',
-      lines: ['Zuletzt aktualisiert: Dezember 2026. Datenkategorien und Zwecke der Verarbeitung: siehe Datenschutzhinweise (/datenschutz).'],
+      lines: ['Zuletzt aktualisiert: Januar 2027. Datenkategorien und Zwecke der Verarbeitung: siehe Datenschutzhinweise (/datenschutz).'],
     },
   ],
   privacyBlocks: [
@@ -178,7 +178,7 @@ export const DACH_LEGAL_BLOCKS: Pick<
       heading: 'Konformitätsstatus',
       lines: [
         'Diese Website möchte WCAG 2.2 Level AA erfüllen (EAA / EN 301 549 v3.2.1; BaFG AT, BFSG DE). Ein vollständiger externer Audit liegt noch nicht vor.',
-        'Stand: Dezember 2026. Umgesetzte Maßnahmen: dynamisches lang-Attribut, Skip-to-Content-Link, Kontrastverhältnisse >= 4,5:1, sichtbarer Tastaturfokus inkl. scroll-margin-top (SC 2.4.11), Klick-Steuerung ohne Drag-Zwang (SC 2.5.7) und beschriftete Formular- & Progressbar-Elemente.',
+        'Stand: Januar 2027. Umgesetzte Maßnahmen: dynamisches lang-Attribut, Skip-to-Content-Link, Kontrastverhältnisse >= 4,5:1, sichtbarer Tastaturfokus inkl. scroll-margin-top (SC 2.4.11), Klick-Steuerung ohne Drag-Zwang (SC 2.5.7) und beschriftete Formular- & Progressbar-Elemente.',
         'Bekannte Einschränkungen: Untertitel für das Demo-Video fehlen teilweise; eingebettete Drittanbieter-Widgets (Cal.com, Loom) können eigene Einschränkungen haben; vollständige Screenreader-Tests stehen aus. Alternative Kontaktwege: E-Mail und Telefon.',
       ],
     },

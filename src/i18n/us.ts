@@ -30,7 +30,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Company/VAT registration: Austrian sole trader (Einzelunternehmen), VAT-exempt small business under Austrian § 6(1)(27) UStG; no US entity registration.',
         'Copyright: Website content, design, and code are protected by applicable copyright and intellectual property laws. Reproduction or reuse beyond statutory limits requires prior written consent.',
         'External links: Linked third-party sites are operated by their respective owners; we are not responsible for their content. Report unlawful links to info@veltorweb.com for prompt review/removal.',
-        'Last updated: December 2026. Data categories and processing purposes: see the Privacy Policy (/privacy/us).',
+        'Last updated: January 2027. Data categories and processing purposes: see the Privacy Policy (/privacy/us).',
       ],
     },
   ],
@@ -90,7 +90,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
         'Links to Other Websites: This privacy notice applies only to this website. If you follow a link to an external website or service (such as Cal.com), please review that service’s own privacy notice.',
         'Lead Supervisory Authority (Austria / EU): Österreichische Datenschutzbehörde (DSB), Barichgasse 40–42, 1030 Vienna, Austria, Tel. +43 1 52 152-0, dsb@dsb.gv.at (https://www.dsb.gv.at).',
         'US Authorities: Federal Trade Commission (FTC) for CAN-SPAM matters; where CCPA/CPRA applies, the California Privacy Protection Agency (CPPA) and the California Attorney General.',
-        'Updates: This notice is reviewed annually. Last updated: December 2026.',
+        'Updates: This notice is reviewed annually. Last updated: January 2027.',
       ],
     },
     {
@@ -128,7 +128,7 @@ export const US_LEGAL_BLOCKS: ContentBundle['legal'] = {
       heading: 'Conformance Status',
       lines: [
         'This website aims to meet WCAG 2.2 Level AA accessibility standards and ADA accessibility best practices for web content. A full external audit has not yet been completed.',
-        'Last updated: December 2026.',
+        'Last updated: January 2027.',
         'Implemented measures include dynamic lang attributes, a skip-to-content link, >= 4.5:1 contrast, visible keyboard focus, click alternatives without drag requirements, and labeled form controls.',
         'Known limitations: captions for the demo video are pending; third-party embeds (Cal.com, Loom) may have their own accessibility limitations; full screen-reader testing is pending. Alternative contact routes: email and telephone.',
       ],
@@ -676,7 +676,7 @@ export const US_CONTENT: ContentBundle = {
     directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',
     cookieSettings: 'Change or withdraw cookie consent',
     jurisdictionSwitchLabel: 'Switch jurisdiction',
-    rightsNote: '© 2026 VELTOR · Operated by Ante Katic, Vienna. All rights reserved.',
+    rightsNote: `© ${new Date().getFullYear()} VELTOR · Operated by Ante Katic, Vienna. All rights reserved.`,
   },
   legal: US_LEGAL_BLOCKS,
 };

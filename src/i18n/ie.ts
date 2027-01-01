@@ -533,7 +533,7 @@ export const IE_CONTENT: ContentBundle = {
     directAdRouteLabel: 'Isolated Campaign Funnel (/apply)',
     cookieSettings: 'Change or withdraw cookie consent',
     jurisdictionSwitchLabel: 'Switch jurisdiction',
-    rightsNote: '© 2026 VELTOR · Operated by Ante Katic, Vienna. All rights reserved.',
+    rightsNote: `© ${new Date().getFullYear()} VELTOR · Operated by Ante Katic, Vienna. All rights reserved.`,
   },
   legal: {
     backToSite: 'Back to VELTOR',
@@ -567,7 +567,7 @@ export const IE_CONTENT: ContentBundle = {
           'Disclosures follow the European Communities (Directive 2000/31/EC) Regulations 2003 (E-Commerce Regulations, S.I. No. 68/2003) and applicable Austrian disclosure law (§ 5 ECG, § 14 UGB, § 63 GewO). Services are offered exclusively to commercial B2B entities.',
           'Copyright: All content on this website is protected by copyright and related intellectual property rights. Any reproduction or distribution beyond statutory limits requires prior written consent from the operator.',
           'External Links Liability: Despite careful content checks, the operator assumes no liability for external links. The operators of linked pages are solely responsible for their content. Upon notification of unlawful content or copyright infringement, the relevant link or content will be removed immediately (§ 17(2) ECG).',
-          'Last updated: December 2026. Data categories and processing purposes: see the Privacy Policy (/privacy/ie).',
+          'Last updated: January 2027. Data categories and processing purposes: see the Privacy Policy (/privacy/ie).',
         ],
       },
     ],
@@ -656,7 +656,7 @@ export const IE_CONTENT: ContentBundle = {
         heading: 'Conformance Standard',
         lines: [
           'This website aims to meet WCAG 2.2 Level AA, aligned with the European Accessibility Act and S.I. No. 636/2023 (Ireland). A full external audit has not yet been completed.',
-          'Last updated: December 2026.',
+          'Last updated: January 2027.',
           'Known limitations: captions for the demo video are pending; third-party embeds (Cal.com, Loom) may have their own accessibility limitations; full screen-reader testing is pending. Alternative contact routes: email and telephone.',
         ],
       },

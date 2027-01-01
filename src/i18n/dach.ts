@@ -533,7 +533,7 @@ export const DACH_CONTENT: ContentBundle = {
     directAdRouteLabel: 'Isolierter Kampagnen-Funnel (/apply)',
     cookieSettings: 'Cookie-Einstellungen widerrufen / ändern',
     jurisdictionSwitchLabel: 'Zielmarkt wechseln',
-    rightsNote: '© 2026 VELTOR · Ante Katic, Wien. Alle Rechte vorbehalten.',
+    rightsNote: `© ${new Date().getFullYear()} VELTOR · Ante Katic, Wien. Alle Rechte vorbehalten.`,
   },
   legal: {
     backToSite: 'Zurück zu VELTOR',

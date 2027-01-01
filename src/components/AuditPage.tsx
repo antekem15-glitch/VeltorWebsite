@@ -495,8 +495,8 @@ export default function AuditPage({ slug }: AuditPageProps) {
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-6 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p className="font-mono-num text-xs text-chalk-dim">
             {isGerman
-              ? `© 2026 ${OPERATOR.brand} · ${OPERATOR.owner}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`
-              : `© 2026 ${OPERATOR.brand} · Operated by ${OPERATOR.owner}, Vienna, Austria`}
+              ? `© ${new Date().getFullYear()} ${OPERATOR.brand} · ${OPERATOR.owner}, ${OPERATOR.cityZip}, ${OPERATOR.countryDe}`
+              : `© ${new Date().getFullYear()} ${OPERATOR.brand} · Operated by ${OPERATOR.owner}, Vienna, Austria`}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <a
