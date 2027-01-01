@@ -287,14 +287,14 @@ function parseAndValidateInput(
   }
 
   const rawBranche = typeof body.branche === 'string' ? body.branche.trim() : '';
-  if (rawBranche.length > 200) {
+  if (rawBranche.length > 400) {
     return {
       ok: false,
       status: 400,
-      error: 'Branche / Produkt / Dienstleistung darf maximal 200 Zeichen enthalten.',
+      error: 'Branche / Produkt / Dienstleistung darf maximal 400 Zeichen enthalten.',
     };
   }
-  const branche = sanitizeText(rawBranche, 200);
+  const branche = sanitizeText(rawBranche, 400);
   if (branche.length < 2) {
     return {
       ok: false,

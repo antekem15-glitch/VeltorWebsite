@@ -177,12 +177,12 @@ test('/api/naming enforces 403 auth, CSRF, input length limits, and Gemini 10-it
   );
   assert.equal(csrf.status, 403);
 
-  // Input limits
+  // Input limits (branche supports multi-selection up to 400 chars)
   const tooLong = await namingRoute.handleNamingRequest(
     {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-access-token': token },
-      body: { branche: 'A'.repeat(201) },
+      body: { branche: 'A'.repeat(401) },
     },
     { env }
   );
@@ -442,6 +442,8 @@ test('robots.txt disallows /namen and template enforces XSS safety, sessionStora
   assert.equal(html.includes('sessionStorage.clear()'), true);
   assert.equal(html.includes('Google Gemini / Groq'), true);
   assert.equal(html.includes('savedFavorites'), true);
+  assert.equal(html.includes('id="branche-tags"'), true);
+  assert.equal(html.includes('Entrümpelung'), true);
   assert.equal(html.includes('https://cal.com/veltorcore/15min'), true);
 });
 
