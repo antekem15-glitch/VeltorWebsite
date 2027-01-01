@@ -1,7 +1,9 @@
 // Shared Client Onboarding Security, Invite-Token Auth & Full company-facts.json Mapper (VELTOR)
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { isProductionRuntime, isStrongSecret, readStrongEnvSecret } from './security.js';
+import { getHeader, isProductionRuntime, isStrongSecret, readStrongEnvSecret, type ApiHeaderMap } from './security.js';
+
+export const ONBOARDING_SESSION_COOKIE = 'veltor_onboarding_session';
 
 export const DEFAULT_ONBOARDING_BUCKET = 'veltor-onboarding-assets';
 export const MAX_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB
@@ -224,6 +226,61 @@ export function verifyOnboardingToken(
   }
 
   return { valid: true, reason: 'ok', expiresAt: expSeconds * 1000 };
+}
+
+export function parseOnboardingCookies(cookieHeader: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader.trim()) return out;
+  for (const part of cookieHeader.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq <= 0) continue;
+    const key = part.slice(0, eq).trim();
+    const val = part.slice(eq + 1).trim();
+    if (key) out[key] = val;
+  }
+  return out;
+}
+
+export function extractOnboardingToken(
+  headers: ApiHeaderMap | undefined,
+  bodyToken: unknown
+): string {
+  if (typeof bodyToken === 'string' && bodyToken.trim()) {
+    return bodyToken.trim();
+  }
+  if (!headers) return '';
+  const cookies = parseOnboardingCookies(getHeader(headers, 'cookie'));
+  return (cookies[ONBOARDING_SESSION_COOKIE] || '').trim();
+}
+
+export function buildOnboardingSessionCookie(
+  token: string,
+  headers: ApiHeaderMap | undefined,
+  expiresAtMs?: number
+): string {
+  const proto = headers ? getHeader(headers, 'x-forwarded-proto').toLowerCase() : '';
+  const host = headers ? getHeader(headers, 'host').toLowerCase() : '';
+  const isLocalDev =
+    (host.startsWith('localhost:') || host === 'localhost' || host.startsWith('127.0.0.1')) &&
+    proto !== 'https';
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const maxAgeSec =
+    typeof expiresAtMs === 'number' && Number.isFinite(expiresAtMs)
+      ? Math.max(60, Math.min(90 * 24 * 60 * 60, Math.floor(expiresAtMs / 1000) - nowSec))
+      : ONBOARDING_TOKEN_TTL_SECONDS;
+
+  const parts = [
+    `${ONBOARDING_SESSION_COOKIE}=${token.trim()}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Strict',
+    `Max-Age=${maxAgeSec}`,
+  ];
+  if (!isLocalDev) {
+    parts.push('Secure');
+  }
+  return parts.join('; ');
 }
 
 export function validateUploadMetadata(input: {

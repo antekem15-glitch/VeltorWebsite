@@ -104,7 +104,7 @@ function resolveLandingMode(pathname: string): LandingMode {
 
 function getLegalPageType(pathname: string): LegalPageType | null {
   if (pathname === '/impressum' || pathname === '/legal-notice') return 'imprint';
-  if (/^\/(datenschutz|privacy-policy|privacy)(?:\/(dach|ie|us|at|de))?$/.test(pathname)) {
+  if (/^\/(datenschutz|privacy-policy|privacy)(?:\/(dach|ie|uk|us|at|de))?$/.test(pathname)) {
     return 'privacy';
   }
   if (pathname === '/accessibility') return 'accessibility';
@@ -135,7 +135,7 @@ function isKnownPathname(pathname: string): boolean {
   if (getLegalPageType(pathname) !== null) {
     return true;
   }
-  return /^\/(datenschutz|privacy-policy|privacy)\/(dach|ie|us|at|de)$/.test(pathname);
+  return /^\/(datenschutz|privacy-policy|privacy)\/(dach|ie|uk|us|at|de)$/.test(pathname);
 }
 
 export default function App() {

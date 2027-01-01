@@ -71,12 +71,12 @@ export function detectBrowserJurisdiction(
 function _resolveInitialJurisdiction(pathname: string): JurisdictionId {
   if (typeof window === 'undefined') return 'dach';
   const pathRegion = pathname
-    .match(/^\/(?:datenschutz|privacy-policy|privacy)\/(dach|ie|us|at|de)$/)?.[1];
+    .match(/^\/(?:datenschutz|privacy-policy|privacy)\/(dach|ie|uk|us|at|de)$/)?.[1];
   if (pathRegion) {
     if (pathRegion === 'dach' || pathRegion === 'at' || pathRegion === 'de') {
       return 'dach';
     }
-    if (pathRegion === 'ie') return 'ie';
+    if (pathRegion === 'ie' || pathRegion === 'uk') return 'ie';
     if (pathRegion === 'us') return 'us';
   }
   const params = new URLSearchParams(window.location.search);

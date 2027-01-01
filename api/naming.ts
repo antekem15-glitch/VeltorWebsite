@@ -16,9 +16,20 @@ import {
   verifyNamingToken,
 } from './_lib/naming-auth.js';
 import { NAMING_APP_HTML, NAMING_DENIED_HTML } from './_lib/naming-template.js';
-import type { ApiHeaderMap } from './_lib/security.js';
+import {
+  checkSharedRateLimit,
+  extractTrustedClientIp,
+  sha256Hex,
+  type ApiHeaderMap,
+} from './_lib/security.js';
 
-const MAX_BODY_BYTES = 16_384;
+const MAX_BODY_BYTES = 24_576;
+const RATE_WINDOW_SECONDS = 600;
+const GENERATE_MAX_PER_TOKEN = 6;
+const GENERATE_MAX_PER_IP = 12;
+const DOMAIN_MAX_PER_TOKEN = 60;
+const DOMAIN_MAX_PER_IP = 90;
+const VERIFY_MAX_PER_IP = 30;
 const PROVIDER_ATTEMPT_TIMEOUT_MS = 14_000;
 const DOMAIN_CHECK_TIMEOUT_MS = 3_500;
 const INLINE_DOMAIN_PER_REQUEST_TIMEOUT_MS = 2_200;
@@ -34,17 +45,36 @@ const DEFAULT_GROQ_MODELS = [
 ] as const;
 const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DOMAIN_LABEL_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-const TARGET_TLDS = ['at', 'de', 'com'] as const;
+type NamingMarket = 'dach' | 'ie' | 'uk' | 'us';
+const MARKET_TLDS: Record<NamingMarket, readonly string[]> = {
+  dach: ['at', 'de', 'com'],
+  ie: ['ie', 'eu', 'com'],
+  uk: ['co.uk', 'uk', 'com'],
+  us: ['com', 'us', 'co'],
+};
+
+function resolveNamingMarket(raw: unknown): NamingMarket {
+  if (typeof raw === 'string') {
+    const clean = raw.trim().toLowerCase();
+    if (clean === 'ie' || clean === 'uk' || clean === 'us' || clean === 'dach') {
+      return clean;
+    }
+  }
+  return 'dach';
+}
 
 const ALLOWED_KEYS = new Set([
   'action',
   'token',
+  'market',
   'branche',
   'zielgruppe',
   'tonalitaet',
   'sprache',
   'kernbegriffe',
   'ausschluss',
+  'bisherige_namen',
+  'fokus_namen',
 ]);
 
 const SYSTEM_PROMPT = `Du bist ein erfahrener Markenstratege und Spezialist für Corporate Naming. Deine Aufgabe ist es, auf Basis der Eingaben des Nutzers treffsichere, merkfähige und rechtlich sowie sprachlich unbedenkliche Firmennamen zu entwickeln.
@@ -139,6 +169,7 @@ interface NamingRequestInput {
   headers?: ApiHeaderMap;
   query?: Record<string, string | string[] | undefined>;
   body?: unknown;
+  remoteAddress?: string;
 }
 
 interface NamingHandlerResult {
@@ -211,6 +242,23 @@ export function normalizeDomainStem(rawStem: unknown, fallbackName = ''): string
   return DOMAIN_LABEL_PATTERN.test(cleaned) ? cleaned : '';
 }
 
+function sanitizeNameList(raw: unknown, maxItems: number): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const clean = sanitizeText(item, 80);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
 function parseAndValidateInput(
   body: unknown
 ):
@@ -223,6 +271,8 @@ function parseAndValidateInput(
         sprache: string;
         kernbegriffe: string;
         ausschluss: string;
+        bisherige_namen: string[];
+        fokus_namen: string[];
       };
     }
   | { ok: false; status: number; error: string } {
@@ -249,7 +299,7 @@ function parseAndValidateInput(
     return {
       ok: false,
       status: 400,
-      error: 'Bitte gib Branche, Produkt oder Dienstleistung an (mindestens 2 Zeichen).',
+      error: 'Bitte geben Sie Branche, Produkt oder Dienstleistung an (mindestens 2 Zeichen).',
     };
   }
 
@@ -272,6 +322,9 @@ function parseAndValidateInput(
   const ausschluss = readOpt('ausschluss');
   if (!ausschluss.ok) return { ok: false, status: 400, error: ausschluss.error };
 
+  const bisherige_namen = sanitizeNameList(body.bisherige_namen, 80);
+  const fokus_namen = sanitizeNameList(body.fokus_namen, 20);
+
   return {
     ok: true,
     data: {
@@ -281,6 +334,8 @@ function parseAndValidateInput(
       sprache: sprache.value || 'Deutsch',
       kernbegriffe: kernbegriffe.value,
       ausschluss: ausschluss.value,
+      bisherige_namen,
+      fokus_namen,
     },
   };
 }
@@ -292,10 +347,12 @@ function buildUserPrompt(data: {
   sprache: string;
   kernbegriffe: string;
   ausschluss: string;
+  bisherige_namen: string[];
+  fokus_namen: string[];
 }): string {
   const safeVal = (v: string, fallback: string) =>
     v ? v.replace(/<\/?USER_INPUT>/gi, '') : fallback;
-  return [
+  const lines = [
     'Erstelle exakt 10 Firmennamen-Vorschläge anhand folgender Eingabedaten:',
     '<USER_INPUT>',
     `- Branche / Produkt / Dienstleistung: ${safeVal(data.branche, '')}`,
@@ -304,8 +361,25 @@ function buildUserPrompt(data: {
     `- Bevorzugte Sprache(n): ${safeVal(data.sprache, 'Deutsch')}`,
     `- Optionale Kernbegriffe / Werte: ${safeVal(data.kernbegriffe, 'Keine Vorgabe')}`,
     `- Auszuschließende Begriffe oder Stile: ${safeVal(data.ausschluss, 'Keine Vorgabe')}`,
-    '</USER_INPUT>',
-  ].join('\n');
+  ];
+  if (data.fokus_namen.length > 0) {
+    lines.push(
+      `- Bevorzugte Richtung (ähnlicher Stil/Klang wie diese Favoriten, aber eigenständige neue Namen): ${safeVal(
+        data.fokus_namen.join(', '),
+        ''
+      )}`
+    );
+  }
+  if (data.bisherige_namen.length > 0) {
+    lines.push(
+      `- Bereits gezeigte Namen (strikt nicht wiederholen und keine trivialen Varianten davon): ${safeVal(
+        data.bisherige_namen.join(', '),
+        ''
+      )}`
+    );
+  }
+  lines.push('</USER_INPUT>');
+  return lines.join('\n');
 }
 
 function parseProviderSuggestions(rawText: string): NamingSuggestion[] | null {
@@ -489,13 +563,11 @@ function interpretAvailability(val: unknown): DomainAvailability {
 
 function normalizeDomaineePayload(
   stem: string,
-  payload: unknown
-): Record<'at' | 'de' | 'com', DomainAvailability> {
-  const domains: Record<'at' | 'de' | 'com', DomainAvailability> = {
-    at: 'unknown',
-    de: 'unknown',
-    com: 'unknown',
-  };
+  payload: unknown,
+  tlds: readonly string[]
+): Record<string, DomainAvailability> {
+  const domains: Record<string, DomainAvailability> = {};
+  for (const tld of tlds) domains[tld] = 'unknown';
   if (!payload || typeof payload !== 'object') return domains;
 
   const obj = payload as Record<string, unknown>;
@@ -515,9 +587,9 @@ function normalizeDomaineePayload(
       if (!isPlainObject(entry)) continue;
       const domainStr = String(entry.domain ?? entry.name ?? '').toLowerCase();
       const tldRaw = String(entry.tld ?? '').toLowerCase().replace(/^\./, '');
-      const tld = TARGET_TLDS.includes(tldRaw as (typeof TARGET_TLDS)[number])
-        ? (tldRaw as 'at' | 'de' | 'com')
-        : TARGET_TLDS.find((t) => domainStr === `${stem}.${t}` || domainStr.endsWith(`.${t}`));
+      const tld = tlds.includes(tldRaw)
+        ? tldRaw
+        : tlds.find((t) => domainStr === `${stem}.${t}` || domainStr.endsWith(`.${t}`));
       if (!tld) continue;
       const rawStatus =
         entry.available !== undefined
@@ -532,7 +604,7 @@ function normalizeDomaineePayload(
   const mapCandidates: unknown[] = [obj.results, obj.domains, obj.data, obj];
   for (const candidate of mapCandidates) {
     if (!isPlainObject(candidate)) continue;
-    for (const tld of TARGET_TLDS) {
+    for (const tld of tlds) {
       if (domains[tld] !== 'unknown') continue;
       const direct = candidate[`${stem}.${tld}`] ?? candidate[tld] ?? candidate[`.${tld}`];
       if (direct === undefined) continue;
@@ -557,7 +629,9 @@ interface DomainCheckPayload {
   ok: boolean;
   status: 'checked' | 'unavailable';
   name: string;
-  domains: Record<'at' | 'de' | 'com', DomainAvailability>;
+  market: NamingMarket;
+  tlds: readonly string[];
+  domains: Record<string, DomainAvailability>;
 }
 
 async function fetchWithTimeout(
@@ -640,25 +714,28 @@ async function checkComRdap(
 async function checkDomaineeFallback(
   fetchImpl: typeof globalThis.fetch,
   stem: string,
+  tlds: readonly string[],
   timeoutMs: number
-): Promise<Record<'at' | 'de' | 'com', DomainAvailability>> {
-  const url = `https://api.domainee.dev/v1/tools/domain-availability-checker?name=${encodeURIComponent(stem)}&tlds=at,de,com`;
+): Promise<Record<string, DomainAvailability>> {
+  const empty: Record<string, DomainAvailability> = {};
+  for (const tld of tlds) empty[tld] = 'unknown';
+  const url = `https://api.domainee.dev/v1/tools/domain-availability-checker?name=${encodeURIComponent(stem)}&tlds=${encodeURIComponent(tlds.join(','))}`;
   const res = await fetchWithTimeout(fetchImpl, url, { Accept: 'application/json' }, timeoutMs);
   if (!res || !res.ok) {
-    return { at: 'unknown', de: 'unknown', com: 'unknown' };
+    return empty;
   }
   try {
     const data: unknown = await res.json();
-    return normalizeDomaineePayload(stem, data);
+    return normalizeDomaineePayload(stem, data, tlds);
   } catch {
-    return { at: 'unknown', de: 'unknown', com: 'unknown' };
+    return empty;
   }
 }
 
 async function checkSingleTld(
   fetchImpl: typeof globalThis.fetch,
   stem: string,
-  tld: 'at' | 'de' | 'com',
+  tld: string,
   timeoutMs: number
 ): Promise<DomainAvailability> {
   const fqdn = `${stem}.${tld}`;
@@ -678,19 +755,22 @@ async function checkSingleTld(
 async function checkDomainStemAvailability(
   fetchImpl: typeof globalThis.fetch,
   stem: string,
-  timeoutMs: number
+  timeoutMs: number,
+  market: NamingMarket = 'dach'
 ): Promise<DomainCheckPayload> {
-  const [at, de, com] = await Promise.all([
-    checkSingleTld(fetchImpl, stem, 'at', timeoutMs),
-    checkSingleTld(fetchImpl, stem, 'de', timeoutMs),
-    checkSingleTld(fetchImpl, stem, 'com', timeoutMs),
-  ]);
+  const tlds = MARKET_TLDS[market];
+  const statuses = await Promise.all(
+    tlds.map((tld) => checkSingleTld(fetchImpl, stem, tld, timeoutMs))
+  );
 
-  const domains: Record<'at' | 'de' | 'com', DomainAvailability> = { at, de, com };
+  const domains: Record<string, DomainAvailability> = {};
+  tlds.forEach((tld, idx) => {
+    domains[tld] = statuses[idx];
+  });
 
-  if (domains.at === 'unknown' || domains.de === 'unknown' || domains.com === 'unknown') {
-    const fallback = await checkDomaineeFallback(fetchImpl, stem, timeoutMs);
-    for (const tld of TARGET_TLDS) {
+  if (tlds.some((tld) => domains[tld] === 'unknown')) {
+    const fallback = await checkDomaineeFallback(fetchImpl, stem, tlds, timeoutMs);
+    for (const tld of tlds) {
       if (domains[tld] === 'unknown' && fallback[tld] !== 'unknown') {
         domains[tld] = fallback[tld];
       }
@@ -702,6 +782,8 @@ async function checkDomainStemAvailability(
     ok: hasAnyKnown,
     status: hasAnyKnown ? 'checked' : 'unavailable',
     name: stem,
+    market,
+    tlds,
     domains,
   };
 }
@@ -709,6 +791,7 @@ async function checkDomainStemAvailability(
 async function checkDomainsForSuggestions(
   fetchImpl: typeof globalThis.fetch,
   suggestions: NamingSuggestion[],
+  market: NamingMarket = 'dach',
   totalBudgetMs = INLINE_DOMAIN_BATCH_BUDGET_MS
 ): Promise<Record<string, DomainCheckPayload>> {
   const uniqueStems = Array.from(
@@ -726,7 +809,8 @@ async function checkDomainsForSuggestions(
       const checked = await checkDomainStemAvailability(
         fetchImpl,
         stem,
-        INLINE_DOMAIN_PER_REQUEST_TIMEOUT_MS
+        INLINE_DOMAIN_PER_REQUEST_TIMEOUT_MS,
+        market
       );
       if (checked.ok) {
         results[stem] = checked;
@@ -773,7 +857,10 @@ export async function handleNamingRequest(
 
     const headers: Record<string, string> = {};
     if (queryToken) {
-      headers['Set-Cookie'] = buildNamingSessionCookie(queryToken, req.headers);
+      headers['Set-Cookie'] = buildNamingSessionCookie(queryToken, req.headers, {
+        expSec: tokenCheck.expSec,
+        nowMs: options.nowMs,
+      });
     }
 
     return {
@@ -783,6 +870,8 @@ export async function handleNamingRequest(
       headers,
     };
   }
+
+  const clientIp = extractTrustedClientIp(req.headers || {}, req.remoteAddress);
 
   // 2) Domain Availability Proxy: GET /api/naming?action=domain-check&name=<stem>
   if (method === 'GET' && queryAction === 'domain-check') {
@@ -804,6 +893,34 @@ export async function handleNamingRequest(
       };
     }
 
+    const tokenKey = sha256Hex(token).slice(0, 16);
+    const [tokenRate, ipRate] = await Promise.all([
+      checkSharedRateLimit({
+        namespace: 'naming-domain-tok',
+        ip: tokenKey,
+        windowSeconds: RATE_WINDOW_SECONDS,
+        maxRequests: DOMAIN_MAX_PER_TOKEN,
+      }),
+      checkSharedRateLimit({
+        namespace: 'naming-domain-ip',
+        ip: clientIp,
+        windowSeconds: RATE_WINDOW_SECONDS,
+        maxRequests: DOMAIN_MAX_PER_IP,
+      }),
+    ]);
+    if (!tokenRate.allowed || !ipRate.allowed) {
+      const retry = Math.max(tokenRate.retryAfterSeconds, ipRate.retryAfterSeconds, 1);
+      return {
+        status: 429,
+        contentType: 'application/json',
+        headers: { 'Retry-After': String(retry) },
+        payload: {
+          error: `Zu viele Domain-Prüfungen in kurzer Zeit. Bitte warten Sie ca. ${retry} Sekunden.`,
+          retryAfterSeconds: retry,
+        },
+      };
+    }
+
     const rawName = readQueryParam(req.query, 'name').toLowerCase();
     if (!DOMAIN_LABEL_PATTERN.test(rawName)) {
       return {
@@ -813,7 +930,13 @@ export async function handleNamingRequest(
       };
     }
 
-    const result = await checkDomainStemAvailability(fetchImpl, rawName, DOMAIN_CHECK_TIMEOUT_MS);
+    const domainMarket = resolveNamingMarket(readQueryParam(req.query, 'market'));
+    const result = await checkDomainStemAvailability(
+      fetchImpl,
+      rawName,
+      DOMAIN_CHECK_TIMEOUT_MS,
+      domainMarket
+    );
     return {
       status: 200,
       contentType: 'application/json',
@@ -821,6 +944,8 @@ export async function handleNamingRequest(
         ok: result.ok,
         status: result.status,
         name: result.name,
+        market: result.market,
+        tlds: result.tlds,
         domains: result.domains,
       },
     };
@@ -870,6 +995,27 @@ export async function handleNamingRequest(
     body = {};
   }
 
+  const isVerifyAction = isPlainObject(body) && body.action === 'verify';
+  if (isVerifyAction) {
+    const verifyRate = await checkSharedRateLimit({
+      namespace: 'naming-verify-ip',
+      ip: clientIp,
+      windowSeconds: RATE_WINDOW_SECONDS,
+      maxRequests: VERIFY_MAX_PER_IP,
+    });
+    if (!verifyRate.allowed) {
+      return {
+        status: 429,
+        contentType: 'application/json',
+        headers: { 'Retry-After': String(verifyRate.retryAfterSeconds) },
+        payload: {
+          error: `Zu viele Anfragen. Bitte warten Sie ca. ${verifyRate.retryAfterSeconds} Sekunden.`,
+          retryAfterSeconds: verifyRate.retryAfterSeconds,
+        },
+      };
+    }
+  }
+
   const token = extractNamingToken(req.headers, body, req.query);
   const tokenCheck = verifyNamingToken(token, secret, { nowMs: options.nowMs });
   if (!tokenCheck.valid || !tokenCheck.expSec) {
@@ -880,11 +1026,39 @@ export async function handleNamingRequest(
     };
   }
 
-  if (isPlainObject(body) && body.action === 'verify') {
+  if (isVerifyAction) {
     return {
       status: 200,
       contentType: 'application/json',
       payload: { ok: true, expiresAt: tokenCheck.expSec * 1000 },
+    };
+  }
+
+  const tokenKey = sha256Hex(token).slice(0, 16);
+  const [genTokenRate, genIpRate] = await Promise.all([
+    checkSharedRateLimit({
+      namespace: 'naming-generate-tok',
+      ip: tokenKey,
+      windowSeconds: RATE_WINDOW_SECONDS,
+      maxRequests: GENERATE_MAX_PER_TOKEN,
+    }),
+    checkSharedRateLimit({
+      namespace: 'naming-generate-ip',
+      ip: clientIp,
+      windowSeconds: RATE_WINDOW_SECONDS,
+      maxRequests: GENERATE_MAX_PER_IP,
+    }),
+  ]);
+  if (!genTokenRate.allowed || !genIpRate.allowed) {
+    const retry = Math.max(genTokenRate.retryAfterSeconds, genIpRate.retryAfterSeconds, 1);
+    return {
+      status: 429,
+      contentType: 'application/json',
+      headers: { 'Retry-After': String(retry) },
+      payload: {
+        error: `Zu viele Generierungen in kurzer Zeit (max. ${GENERATE_MAX_PER_TOKEN} pro 10 Minuten). Bitte warten Sie ca. ${retry} Sekunden.`,
+        retryAfterSeconds: retry,
+      },
     };
   }
 
@@ -907,6 +1081,7 @@ export async function handleNamingRequest(
     };
   }
 
+  const requestMarket = resolveNamingMarket(isPlainObject(body) ? body.market : 'dach');
   const userPrompt = buildUserPrompt(validated.data);
 
   // 1) Primary cascade: Gemini (structured JSON schema)
@@ -915,11 +1090,20 @@ export async function handleNamingRequest(
     for (const model of geminiModels) {
       const attempt = await callGeminiModel(fetchImpl, geminiApiKey, model, userPrompt);
       if (attempt.suggestions) {
-        const domainChecks = await checkDomainsForSuggestions(fetchImpl, attempt.suggestions);
+        const domainChecks = await checkDomainsForSuggestions(
+          fetchImpl,
+          attempt.suggestions,
+          requestMarket
+        );
         return {
           status: 200,
           contentType: 'application/json',
-          payload: { vorschlaege: attempt.suggestions, domain_checks: domainChecks },
+          payload: {
+            vorschlaege: attempt.suggestions,
+            market: requestMarket,
+            tlds: MARKET_TLDS[requestMarket],
+            domain_checks: domainChecks,
+          },
         };
       }
       if (attempt.authFailed) break;
@@ -932,11 +1116,20 @@ export async function handleNamingRequest(
     for (const model of groqModels) {
       const attempt = await callGroqModel(fetchImpl, groqApiKey, model, userPrompt);
       if (attempt.suggestions) {
-        const domainChecks = await checkDomainsForSuggestions(fetchImpl, attempt.suggestions);
+        const domainChecks = await checkDomainsForSuggestions(
+          fetchImpl,
+          attempt.suggestions,
+          requestMarket
+        );
         return {
           status: 200,
           contentType: 'application/json',
-          payload: { vorschlaege: attempt.suggestions, domain_checks: domainChecks },
+          payload: {
+            vorschlaege: attempt.suggestions,
+            market: requestMarket,
+            tlds: MARKET_TLDS[requestMarket],
+            domain_checks: domainChecks,
+          },
         };
       }
       if (attempt.authFailed) break;
@@ -948,7 +1141,7 @@ export async function handleNamingRequest(
     contentType: 'application/json',
     payload: {
       error:
-        'Die Namensgenerierung konnte kurzfristig nicht abgeschlossen werden. Bitte versuche es in einem Moment erneut.',
+        'Die Namensgenerierung konnte kurzfristig nicht abgeschlossen werden. Bitte versuchen Sie es in einem Moment erneut.',
     },
   };
 }
@@ -958,6 +1151,7 @@ interface VercelReq {
   headers: ApiHeaderMap;
   query?: Record<string, string | string[] | undefined>;
   body?: unknown;
+  socket?: { remoteAddress?: string };
 }
 
 interface VercelRes {
@@ -981,6 +1175,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     headers: req.headers,
     query: req.query,
     body: req.body,
+    remoteAddress: req.socket?.remoteAddress,
   });
 
   if (result.headers) {

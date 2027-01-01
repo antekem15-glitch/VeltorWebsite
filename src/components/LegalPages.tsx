@@ -45,11 +45,50 @@ export default function LegalPages({
     };
   }, [jurisdiction, dachLegal]);
 
+  const isUkPrivacyPath =
+    typeof window !== 'undefined' &&
+    /^\/(datenschutz|privacy-policy|privacy)\/uk\/?$/i.test(window.location.pathname);
+
+  const ukPrivacyBlocks: ContentBundle['legal']['privacyBlocks'] = [
+    {
+      heading: '1. Controller & UK GDPR Scope',
+      lines: [
+        `${OPERATOR.brand} — Operated by ${OPERATOR.owner}, ${OPERATOR.street}, ${OPERATOR.cityZip}, ${OPERATOR.countryEn}. Email: ${OPERATOR.legalEmail}.`,
+        'This privacy notice applies to UK business visitors, prospects, and clients under the UK GDPR, the Data Protection Act 2018, and the Privacy and Electronic Communications Regulations (PECR).',
+      ],
+    },
+    {
+      heading: '2. Categories of Data & Lawful Bases',
+      lines: [
+        'Pre-contractual & Onboarding Data (Art. 6(1)(b) UK GDPR): Company details, address, contact email, website brief, and files submitted via the private onboarding portal (/onboarding/...).',
+        'Private Corporate Naming Generator (/namen): Inputs are transmitted over HTTPS to AI providers (Google Gemini / Groq, US) to generate suggestions and are neither stored nor logged on VELTOR servers. Local draft and favourites storage remains inside your browser session (sessionStorage).',
+        'Technical Security & Rate Limiting (Art. 6(1)(f) UK GDPR): Hashed IP addresses for abuse prevention and strictly necessary HttpOnly session cookies (veltor_onboarding_session, veltor_naming_session).',
+      ],
+    },
+    {
+      heading: '3. Client Onboarding Storage & Local Drafts',
+      lines: [
+        'No analytics or marketing scripts are loaded on /onboarding/... or /namen. Submitted onboarding records are stored in access-restricted Supabase Postgres (Row Level Security), and uploaded files are stored in a private Supabase Storage bucket (veltor-onboarding-assets).',
+        'To prevent accidental data loss across tab reloads, /onboarding/... stores a strictly necessary local draft in browser localStorage (veltor_onboarding_draft_v2_*) which automatically expires after 14 days and can be cleared immediately via the "Clear draft" button.',
+      ],
+    },
+    {
+      heading: '4. Your UK GDPR Rights & Supervisory Authority (ICO)',
+      emphasis: 'objection',
+      lines: [
+        'You have the right to access, rectify, erase, restrict, or port your personal data, and to object to processing based on legitimate interests (Art. 21 UK GDPR) by emailing info@veltorweb.com.',
+        'UK Supervisory Authority: Information Commissioner’s Office (ICO), Wycliffe House, Water Lane, Wilmslow, Cheshire, SK9 5AF, United Kingdom (https://ico.org.uk).',
+      ],
+    },
+  ];
+
   const title =
     pageType === 'imprint'
       ? t.legal.imprintTitle
       : pageType === 'privacy'
-      ? t.legal.privacyTitle
+      ? isUkPrivacyPath
+        ? 'Privacy Policy (United Kingdom — UK GDPR & PECR)'
+        : t.legal.privacyTitle
       : t.legal.accessibilityTitle;
 
   const legalSource = jurisdiction === 'dach' && dachLegal ? dachLegal : t.legal;
@@ -57,7 +96,9 @@ export default function LegalPages({
     pageType === 'imprint'
       ? legalSource.imprintBlocks
       : pageType === 'privacy'
-      ? legalSource.privacyBlocks
+      ? isUkPrivacyPath
+        ? ukPrivacyBlocks
+        : legalSource.privacyBlocks
       : legalSource.accessibilityBlocks;
 
   return (

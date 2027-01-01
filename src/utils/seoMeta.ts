@@ -120,7 +120,7 @@ export function resolveCanonicalPath(pathname: string): string {
   if (clean === '/impressum' || clean === '/legal-notice') return clean;
   if (clean === '/accessibility') return '/accessibility';
   if (
-    /^\/(datenschutz|privacy-policy|privacy)(?:\/(dach|ie|us))?$/.test(clean)
+    /^\/(datenschutz|privacy-policy|privacy)(?:\/(dach|ie|uk|us))?$/.test(clean)
   ) {
     return clean;
   }
@@ -146,6 +146,15 @@ export function getRouteSeoMeta(
     };
   }
   if (legalPageType === 'privacy') {
+    if (canonicalPath === '/privacy/uk') {
+      return {
+        title: 'Privacy Policy (United Kingdom — UK GDPR & PECR) | VELTOR',
+        description:
+          'UK GDPR, Data Protection Act 2018, and PECR privacy disclosures for VELTOR client onboarding and private corporate naming tools, including ICO contact details.',
+        canonicalUrl,
+        lang: 'en-GB',
+      };
+    }
     if (canonicalPath === '/privacy') {
       return {
         title: 'Privacy Policy & Datenschutz-Übersicht | VELTOR',

@@ -89,10 +89,12 @@ test('/namen entrypoint is strictly fail-closed (HTTP 403 without valid 5-day to
   assert.equal(noToken.html.includes('id="naming-form"'), false);
   assert.equal(
     noToken.html.includes(
-      'Dieser Link ist abgelaufen oder ungültig. Bitte fordere einen neuen Zugang an.'
+      'Dieser Link ist abgelaufen oder ungültig. Bitte fordern Sie einen neuen Zugang an'
     ),
     true
   );
+  assert.equal(noToken.html.includes('mailto:info@veltorweb.com'), true);
+  assert.equal(noToken.html.includes('https://cal.com/veltorcore/15min'), true);
 
   // Expired token -> 403
   const expiredEntry = await namingRoute.handleNamingRequest(
@@ -105,7 +107,7 @@ test('/namen entrypoint is strictly fail-closed (HTTP 403 without valid 5-day to
   );
   assert.equal(expiredEntry.status, 403);
 
-  // Valid token -> 200 + HttpOnly; SameSite=Strict; Secure browser-session cookie
+  // Valid token -> 200 + HttpOnly; SameSite=Strict; Secure; Max-Age cookie aligned to token TTL
   const validEntry = await namingRoute.handleNamingRequest(
     {
       method: 'GET',
@@ -121,7 +123,7 @@ test('/namen entrypoint is strictly fail-closed (HTTP 403 without valid 5-day to
   assert.ok(cookie.includes('HttpOnly'));
   assert.ok(cookie.includes('SameSite=Strict'));
   assert.ok(cookie.includes('Secure'));
-  assert.equal(cookie.includes('Max-Age'), false);
+  assert.match(cookie, /Max-Age=\d+/);
 
   // Reload without ?token=... works via HttpOnly session cookie
   const reloadEntry = await namingRoute.handleNamingRequest(
@@ -438,4 +440,101 @@ test('robots.txt disallows /namen and template enforces XSS safety, sessionStora
   assert.equal(html.includes('document.cookie'), false);
   assert.equal(html.includes('history.replaceState'), true);
   assert.equal(html.includes('sessionStorage.clear()'), true);
+  assert.equal(html.includes('Google Gemini / Groq'), true);
+  assert.equal(html.includes('savedFavorites'), true);
+  assert.equal(html.includes('https://cal.com/veltorcore/15min'), true);
+});
+
+test('/api/naming enforces rate limits (HTTP 429 + Retry-After) and supports refine exclusions', async () => {
+  const env = { ONBOARDING_TOKEN_SECRET: TEST_SECRET, GEMINI_API_KEY: 'dummy-key' };
+  const { token } = namingAuth.signNamingToken(TEST_SECRET, { ttlSeconds: 7 * 24 * 3600 });
+
+  let lastUserPrompt = '';
+  const mockFetch = async (_url, init) => {
+    if (init && typeof init.body === 'string') {
+      const parsed = JSON.parse(init.body);
+      lastUserPrompt = parsed?.contents?.[0]?.parts?.[0]?.text || '';
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify({ vorschlaege: buildMockSuggestions() }) }] } },
+        ],
+      }),
+    };
+  };
+
+  // First 6 calls succeed; first call checks bisherige_namen + fokus_namen in prompt
+  for (let i = 0; i < 6; i += 1) {
+    const res = await namingRoute.handleNamingRequest(
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-access-token': token },
+        body: {
+          branche: 'Architekturbüro',
+          bisherige_namen: ['AltName1', 'AltName2'],
+          fokus_namen: ['FavoritName'],
+        },
+        remoteAddress: `198.51.100.${50 + i}`,
+      },
+      { env, fetchImpl: mockFetch }
+    );
+    assert.equal(res.status, 200);
+    if (i === 0) {
+      assert.ok(lastUserPrompt.includes('AltName1, AltName2'));
+      assert.ok(lastUserPrompt.includes('FavoritName'));
+    }
+  }
+
+  // 7th call on the same token hits per-token rate limit (HTTP 429 + Retry-After)
+  const limited = await namingRoute.handleNamingRequest(
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-token': token },
+      body: { branche: 'Architekturbüro' },
+      remoteAddress: '198.51.100.99',
+    },
+    { env, fetchImpl: mockFetch }
+  );
+  assert.equal(limited.status, 429);
+  assert.ok(Number(limited.headers?.['Retry-After']) > 0);
+});
+
+test('/api/naming domain-check adapts TLDs per market (dach/ie/uk/us) and template links /privacy/uk', async () => {
+  const env = { ONBOARDING_TOKEN_SECRET: TEST_SECRET };
+  const { token } = namingAuth.signNamingToken(TEST_SECRET, { ttlSeconds: 10 * 24 * 3600 });
+
+  assert.equal(namingTemplate.NAMING_APP_HTML.includes('/privacy/uk'), true);
+
+  const mockFetch = async (url) => {
+    const u = String(url);
+    if (u.startsWith('https://rdap.verisign.com/com/v1/domain/')) {
+      return { ok: true, status: 404, json: async () => ({}) };
+    }
+    if (u.startsWith('https://dns.google/resolve')) {
+      return { ok: true, status: 200, json: async () => ({ Status: 3 }) };
+    }
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+
+  for (const [market, expectedTlds] of [
+    ['ie', ['ie', 'eu', 'com']],
+    ['uk', ['co.uk', 'uk', 'com']],
+    ['us', ['com', 'us', 'co']],
+  ]) {
+    const res = await namingRoute.handleNamingRequest(
+      {
+        method: 'GET',
+        headers: { 'x-access-token': token },
+        query: { action: 'domain-check', name: 'nordlicht', market },
+        remoteAddress: '198.51.100.120',
+      },
+      { env, fetchImpl: mockFetch }
+    );
+    assert.equal(res.status, 200);
+    assert.equal(res.payload.market, market);
+    assert.deepEqual(res.payload.tlds, expectedTlds);
+    assert.deepEqual(Object.keys(res.payload.domains), expectedTlds);
+  }
 });

@@ -26,6 +26,8 @@ import {
   ALL_ALLOWED_STORAGE_MIMES,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
+  buildOnboardingSessionCookie,
+  extractOnboardingToken,
   normalizeOnboardingSlug,
   normalizeSupabaseOrigin,
   readOnboardingBucket,
@@ -58,6 +60,7 @@ interface UploadUrlResponse {
   payload: Record<string, unknown>;
   retryAfterSeconds?: number;
   corsOrigin?: string | null;
+  setCookie?: string;
 }
 
 function encodeStoragePath(objectPath: string): string {
@@ -124,7 +127,8 @@ export async function handleOnboardingUploadUrl(
 
   const action = typeof input.body.action === 'string' ? input.body.action.trim() : '';
   const slug = normalizeOnboardingSlug(input.body.slug);
-  const tokenCheck = verifyOnboardingToken(slug, input.body.token);
+  const resolvedToken = extractOnboardingToken(input.headers, input.body.token);
+  const tokenCheck = verifyOnboardingToken(slug, resolvedToken);
 
   if (!tokenCheck.valid) {
     return {
@@ -137,7 +141,7 @@ export async function handleOnboardingUploadUrl(
           tokenCheck.reason === 'missing_secret'
             ? 'Onboarding portal is not configured yet.'
             : tokenCheck.reason === 'expired'
-              ? 'This onboarding invite link has expired (valid for 14 days). Please request a fresh link.'
+              ? 'This onboarding invite link has expired. Please request a fresh link.'
               : 'Invalid or expired onboarding invite link.',
       },
     };
@@ -148,9 +152,13 @@ export async function handleOnboardingUploadUrl(
   const storageReady = Boolean(supabaseUrl && isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey);
 
   if (action === 'verify') {
+    const providedBodyToken = typeof input.body.token === 'string' && input.body.token.trim().length > 0;
     return {
       status: 200,
       corsOrigin,
+      setCookie: providedBodyToken
+        ? buildOnboardingSessionCookie(resolvedToken, input.headers, tokenCheck.expiresAt)
+        : undefined,
       payload: {
         ok: true,
         valid: true,
@@ -408,6 +416,9 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     body: parsedBody,
     remoteAddress: req.socket?.remoteAddress,
   });
+  if (result.setCookie) {
+    res.setHeader('Set-Cookie', result.setCookie);
+  }
   if (result.corsOrigin) {
     res.setHeader('Access-Control-Allow-Origin', result.corsOrigin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');

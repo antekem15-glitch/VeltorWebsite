@@ -36,6 +36,7 @@ import {
   MAX_ASSETS_PER_SUBMISSION,
   MAX_VIDEO_BYTES,
   buildLegalPrecheckCompanyFacts,
+  extractOnboardingToken,
   normalizeOnboardingSlug,
   normalizeSupabaseOrigin,
   readOnboardingBucket,
@@ -53,6 +54,8 @@ const ALLOWED_B2C = new Set(['b2b', 'b2c', 'mixed']);
 const ALLOWED_YES_NO = new Set(['yes', 'no', 'unknown']);
 
 const ALLOWED_BODY_KEYS = new Set([
+  'action',
+  'referenceId',
   'slug',
   'token',
   'lang',
@@ -102,6 +105,9 @@ const ALLOWED_BODY_KEYS = new Set([
   'openingHours',
   'emergencyPhone',
   'bookingUrl',
+  'domainAndDnsAccess',
+  'googleBusinessProfileUrl',
+  'targetKeywordsAndCompetitors',
   'socialLinks',
   'brandColorsOrStyle',
   'existingReviewsSource',
@@ -377,6 +383,129 @@ async function sendOnboardingTelegramAlert(meta: {
   }
 }
 
+const appendIdempotencyCache = new Map<
+  string,
+  { referenceId: string; addedCount: number; totalAssetCount: number; ts: number }
+>();
+const MAX_APPEND_IDEM_CACHE = 300;
+const APPEND_IDEM_TTL_MS = 10 * 60 * 1000;
+
+function readAppendIdempotency(key: string) {
+  const now = Date.now();
+  const hit = appendIdempotencyCache.get(key);
+  if (!hit) return null;
+  if (now - hit.ts > APPEND_IDEM_TTL_MS) {
+    appendIdempotencyCache.delete(key);
+    return null;
+  }
+  return hit;
+}
+
+function storeAppendIdempotency(
+  key: string,
+  val: { referenceId: string; addedCount: number; totalAssetCount: number }
+) {
+  if (appendIdempotencyCache.size >= MAX_APPEND_IDEM_CACHE) {
+    const oldest = appendIdempotencyCache.keys().next().value;
+    if (oldest) appendIdempotencyCache.delete(oldest);
+  }
+  appendIdempotencyCache.set(key, { ...val, ts: Date.now() });
+}
+
+async function sendClientConfirmationEmail(meta: {
+  referenceId: string;
+  slug: string;
+  lang: 'de' | 'en';
+  companyName: string;
+  email: string;
+  primaryMarket: string;
+  address: string;
+  assetCount: number;
+  externalMediaUrl: string;
+}): Promise<boolean> {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const fromEmail = sanitizeHeaderValue(
+    process.env.LEAD_FROM_EMAIL || 'VELTOR Onboarding <audit@veltorweb.com>'
+  );
+  const replyTo = sanitizeHeaderValue(process.env.LEAD_REPLY_TO_EMAIL || 'info@veltorweb.com');
+  if (!resendKey || !fromEmail || !meta.email) return false;
+
+  const isDe = meta.lang === 'de';
+  const calLink = sanitizeHeaderValue(process.env.REMINDER_CAL_LINK || 'https://cal.com/veltorcore/15min');
+
+  const subject = isDe
+    ? `[VELTOR] Eingangsbestätigung Projekt-Onboarding (${meta.referenceId})`
+    : `[VELTOR] Project Onboarding Confirmation (${meta.referenceId})`;
+
+  const text = isDe
+    ? [
+        `Guten Tag,`,
+        '',
+        `vielen Dank für Ihre Onboarding-Unterlagen für ${meta.companyName}. Wir haben alle Angaben und Dateien sicher erhalten.`,
+        '',
+        `Zusammenfassung:`,
+        `- Referenz-ID: ${meta.referenceId}`,
+        `- Unternehmen: ${meta.companyName}`,
+        `- Anschrift: ${meta.address}`,
+        `- Hauptmarkt: ${meta.primaryMarket.toUpperCase()}`,
+        `- Hochgeladene Dateien: ${meta.assetCount}`,
+        meta.externalMediaUrl ? `- Cloud-Link: ${meta.externalMediaUrl}` : `- Cloud-Link: keiner angegeben`,
+        '',
+        `Wie geht es jetzt weiter?`,
+        `1. Wir prüfen Ihre Pflichtangaben, Rechtstexte und Medien zeitnah und melden uns mit dem konkreten Zeitplan sowie eventuellen Rückfragen.`,
+        `2. Falls noch kein Kickoff-Termin feststeht, können Sie direkt hier einen 15-Minuten-Slot wählen: ${calLink}`,
+        '',
+        `Dateien von jedem Gerät nachreichen: Öffnen Sie Ihren persönlichen Onboarding-Link (optional mit &ref=${meta.referenceId} am Ende) und wählen Sie „Dateien zu bestehender Referenz nachreichen“ mit Ihrer Referenz-ID ${meta.referenceId}, oder antworten Sie einfach auf diese E-Mail.`,
+        '',
+        `Freundliche Grüße`,
+        `VELTOR · Ante Katic`,
+        `info@veltorweb.com`,
+      ].join('\n')
+    : [
+        `Hello,`,
+        '',
+        `Thank you for submitting your onboarding details for ${meta.companyName}. We have securely received your information and files.`,
+        '',
+        `Summary:`,
+        `- Reference ID: ${meta.referenceId}`,
+        `- Company: ${meta.companyName}`,
+        `- Address: ${meta.address}`,
+        `- Primary Market: ${meta.primaryMarket.toUpperCase()}`,
+        `- Uploaded Files: ${meta.assetCount}`,
+        meta.externalMediaUrl ? `- Cloud Link: ${meta.externalMediaUrl}` : `- Cloud Link: none provided`,
+        '',
+        `What happens next?`,
+        `1. We review your legal disclosures, copy brief, and media promptly and follow up with your build timeline and any open questions.`,
+        `2. If your kickoff call is not scheduled yet, you can book a 15-minute slot here: ${calLink}`,
+        '',
+        `Sending additional files from any device: Reopen your personal onboarding link (optionally appending &ref=${meta.referenceId}) and use "Append files to an existing reference" with reference ID ${meta.referenceId}, or simply reply to this email.`,
+        '',
+        `Best regards,`,
+        `VELTOR · Ante Katic`,
+        `info@veltorweb.com`,
+      ].join('\n');
+
+  try {
+    const res = await safeServerFetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [meta.email],
+        reply_to: replyTo,
+        subject: sanitizeHeaderValue(subject),
+        text,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function sendOptionalResendNotification(meta: {
   referenceId: string;
   slug: string;
@@ -488,7 +617,8 @@ export async function handleOnboardingSubmit(
   }
 
   const slug = normalizeOnboardingSlug(input.body.slug);
-  const tokenCheck = verifyOnboardingToken(slug, input.body.token);
+  const resolvedToken = extractOnboardingToken(input.headers, input.body.token);
+  const tokenCheck = verifyOnboardingToken(slug, resolvedToken);
   if (!tokenCheck.valid) {
     return {
       status: 403,
@@ -498,7 +628,7 @@ export async function handleOnboardingSubmit(
         reason: tokenCheck.reason === 'expired' ? 'expired' : 'invalid',
         error:
           tokenCheck.reason === 'expired'
-            ? 'This onboarding invite link has expired (valid for 14 days). Please request a fresh link.'
+            ? 'This onboarding invite link has expired. Please request a fresh link.'
             : 'Invalid or expired onboarding invite link.',
       },
     };
@@ -506,6 +636,260 @@ export async function handleOnboardingSubmit(
 
   const langRaw = sanitizeLine(input.body.lang, 8).toLowerCase();
   const lang: 'de' | 'en' = ALLOWED_LANGS.has(langRaw) ? (langRaw as 'de' | 'en') : 'de';
+
+  const action = sanitizeLine(input.body.action, 32).toLowerCase();
+  if (action === 'append-media') {
+    const refId = sanitizeLine(input.body.referenceId, 40).toUpperCase();
+    if (!/^OB-\d{4}-[A-F0-9]{8}$/.test(refId)) {
+      return {
+        status: 400,
+        corsOrigin,
+        payload: { ok: false, error: 'Invalid onboarding reference ID.' },
+      };
+    }
+
+    const rawAppendIdem = getHeader(input.headers, 'x-idempotency-key').trim();
+    const appendIdemKey = /^[A-Za-z0-9_-]{16,100}$/.test(rawAppendIdem)
+      ? `${slug}:${refId}:${rawAppendIdem}`
+      : null;
+    if (appendIdemKey) {
+      const prior = readAppendIdempotency(appendIdemKey);
+      if (prior) {
+        return {
+          status: 200,
+          corsOrigin,
+          payload: {
+            ok: true,
+            appended: true,
+            duplicate: true,
+            referenceId: prior.referenceId,
+            addedCount: prior.addedCount,
+            totalAssetCount: prior.totalAssetCount,
+          },
+        };
+      }
+    }
+
+    const bucket = readOnboardingBucket();
+    const assetValidation = validateUploadedAssets(input.body.uploadedAssets, slug, bucket);
+    if (!assetValidation.ok) {
+      return { status: 400, corsOrigin, payload: { ok: false, error: assetValidation.error } };
+    }
+
+    const rawExternalMedia = sanitizeLine(input.body.externalMediaUrl, 450);
+    const externalMediaUrl = rawExternalMedia ? sanitizeOptionalHttpsUrl(rawExternalMedia, 450) : '';
+    if (rawExternalMedia && !externalMediaUrl) {
+      return {
+        status: 400,
+        corsOrigin,
+        payload: { ok: false, error: 'External media link must be a valid public HTTPS URL.' },
+      };
+    }
+
+    if (assetValidation.assets.length === 0 && !externalMediaUrl) {
+      return {
+        status: 400,
+        corsOrigin,
+        payload: {
+          ok: false,
+          error:
+            lang === 'de'
+              ? 'Bitte laden Sie mindestens eine Datei hoch oder geben Sie einen Cloud-Link an.'
+              : 'Please upload at least one file or provide a cloud link.',
+        },
+      };
+    }
+
+    if (input.body.mediaRightsConfirmed !== true) {
+      return {
+        status: 400,
+        corsOrigin,
+        payload: {
+          ok: false,
+          error:
+            lang === 'de'
+              ? 'Bitte bestätigen Sie die Rechte- & Einwilligungsbestätigung für die nachgereichten Medien.'
+              : 'Please confirm media usage rights and consent for the appended files.',
+        },
+      };
+    }
+
+    const supabaseUrl = normalizeSupabaseOrigin(process.env.SUPABASE_URL);
+    const supabaseKey = readSupabaseServerKey();
+    let updatedInDatabase = false;
+    let addedCount = assetValidation.assets.length;
+    let totalAssetCount = assetValidation.assets.length;
+
+    if (supabaseUrl && isSafeOutboundHttpsUrl(supabaseUrl) && supabaseKey) {
+      try {
+        const queryUrl = `${supabaseUrl}/rest/v1/veltor_client_onboarding?reference_id=eq.${encodeURIComponent(refId)}&client_slug=eq.${encodeURIComponent(slug)}&select=reference_id,uploaded_assets,external_media_url`;
+        const getRes = await safeServerFetch(queryUrl, {
+          method: 'GET',
+          headers: buildSupabaseServerHeaders(supabaseKey, { Accept: 'application/json' }),
+        });
+        if (getRes.ok) {
+          const rows = (await getRes.json()) as Array<{
+            reference_id?: string;
+            uploaded_assets?: ValidatedAsset[];
+            external_media_url?: string;
+          }>;
+          const existing = Array.isArray(rows) ? rows[0] : null;
+          if (!existing) {
+            return {
+              status: 404,
+              corsOrigin,
+              payload: {
+                ok: false,
+                error:
+                  lang === 'de'
+                    ? 'Referenz-ID wurde für diesen Kundenlink nicht gefunden.'
+                    : 'Reference ID was not found for this client link.',
+              },
+            };
+          }
+
+          const existingAssets = Array.isArray(existing.uploaded_assets) ? existing.uploaded_assets : [];
+          const byPath = new Map<string, ValidatedAsset>();
+          for (const a of existingAssets) {
+            if (a && typeof a.objectPath === 'string') byPath.set(a.objectPath, a);
+          }
+          for (const a of assetValidation.assets) {
+            byPath.set(a.objectPath, a);
+          }
+
+          // Fail explicitly if total exceeds cap instead of silently dropping uploaded files
+          if (byPath.size > MAX_ASSETS_PER_SUBMISSION) {
+            const remaining = Math.max(0, MAX_ASSETS_PER_SUBMISSION - existingAssets.length);
+            return {
+              status: 400,
+              corsOrigin,
+              payload: {
+                ok: false,
+                error:
+                  lang === 'de'
+                    ? `Maximal ${MAX_ASSETS_PER_SUBMISSION} Dateien pro Einreichung möglich (aktuell ${existingAssets.length} vorhanden, noch ${remaining} frei). Bitte nutzen Sie für weitere Dateien den Cloud-Link.`
+                    : `Maximum ${MAX_ASSETS_PER_SUBMISSION} files per submission (${existingAssets.length} already stored, ${remaining} slot(s) remaining). Please use the cloud link for additional files.`,
+              },
+            };
+          }
+
+          const mergedAssets = Array.from(byPath.values());
+          addedCount = Math.max(0, mergedAssets.length - existingAssets.length);
+          totalAssetCount = mergedAssets.length;
+
+          const patchPayload: Record<string, unknown> = {
+            uploaded_assets: mergedAssets,
+            media_rights_confirmed: true,
+          };
+          if (externalMediaUrl) {
+            patchPayload.external_media_url = externalMediaUrl;
+          }
+
+          const patchUrl = `${supabaseUrl}/rest/v1/veltor_client_onboarding?reference_id=eq.${encodeURIComponent(refId)}&client_slug=eq.${encodeURIComponent(slug)}`;
+          const patchRes = await safeServerFetch(patchUrl, {
+            method: 'PATCH',
+            headers: buildSupabaseServerHeaders(supabaseKey, {
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal',
+            }),
+            body: JSON.stringify(patchPayload),
+          });
+          if (patchRes.ok) {
+            updatedInDatabase = true;
+          }
+        }
+      } catch (err) {
+        const safeErr = sanitizeInternalError(err);
+        console.error('[veltor-onboarding-append-exception]', {
+          requestId,
+          errorClass: safeErr.errorClass,
+          summary: safeErr.summary,
+        });
+      }
+    }
+
+    if (!updatedInDatabase) {
+      const upstashUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+      const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+      if (isSafeOutboundHttpsUrl(upstashUrl) && upstashToken) {
+        try {
+          const qRes = await safeServerFetch(upstashUrl, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${upstashToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify([
+              'RPUSH',
+              'veltor_onboarding_queue',
+              JSON.stringify({
+                type: 'append-media',
+                referenceId: refId,
+                slug,
+                uploadedAssets: assetValidation.assets,
+                externalMediaUrl,
+                mediaRightsConfirmed: true,
+                receivedAt: new Date().toISOString(),
+              }),
+            ]),
+          });
+          if (qRes.ok) updatedInDatabase = true;
+        } catch {
+          // Handled below
+        }
+      }
+    }
+
+    if (!updatedInDatabase && isProductionRuntime()) {
+      return {
+        status: 503,
+        corsOrigin,
+        payload: {
+          ok: false,
+          error:
+            lang === 'de'
+              ? 'Die nachgereichten Dateien konnten nicht automatisch gespeichert werden. Bitte senden Sie diese per E-Mail an info@veltorweb.com.'
+              : 'Could not save the appended files automatically. Please email them to info@veltorweb.com.',
+          requestId,
+        },
+      };
+    }
+
+    if (appendIdemKey) {
+      storeAppendIdempotency(appendIdemKey, { referenceId: refId, addedCount, totalAssetCount });
+    }
+
+    await Promise.allSettled([
+      sendOnboardingTelegramAlert({
+        referenceId: `${refId} (+NACHREICHUNG)`,
+        slug,
+        primaryMarket: 'append',
+        assetCount: addedCount,
+        hasExternalMedia: externalMediaUrl.length > 0,
+        storedInDatabase: updatedInDatabase,
+      }),
+      sendOptionalResendNotification({
+        referenceId: `${refId} (Nachreichung)`,
+        slug,
+        primaryMarket: 'append',
+        companyName: slug,
+        assetCount: addedCount,
+        hasExternalMedia: externalMediaUrl.length > 0,
+      }),
+    ]);
+
+    return {
+      status: 200,
+      corsOrigin,
+      payload: {
+        ok: true,
+        appended: true,
+        referenceId: refId,
+        addedCount,
+        totalAssetCount,
+      },
+    };
+  }
 
   const marketRaw = sanitizeLine(input.body.primaryMarket, 8).toLowerCase();
   if (!ALLOWED_MARKETS.has(marketRaw)) {
@@ -601,6 +985,9 @@ export async function handleOnboardingSubmit(
   const openingHours = sanitizeMultiline(input.body.openingHours, 500);
   const emergencyPhone = sanitizeLine(input.body.emergencyPhone, 50);
   const bookingUrl = sanitizeOptionalHttpsUrl(input.body.bookingUrl, 260);
+  const domainAndDnsAccess = sanitizeMultiline(input.body.domainAndDnsAccess, 400);
+  const googleBusinessProfileUrl = sanitizeOptionalHttpsUrl(input.body.googleBusinessProfileUrl, 300);
+  const targetKeywordsAndCompetitors = sanitizeMultiline(input.body.targetKeywordsAndCompetitors, 1_000);
   const socialLinks = sanitizeMultiline(input.body.socialLinks, 800);
   const brandColorsOrStyle = sanitizeMultiline(input.body.brandColorsOrStyle, 800);
   const existingReviewsSource = sanitizeMultiline(input.body.existingReviewsSource, 800);
@@ -628,8 +1015,10 @@ export async function handleOnboardingSubmit(
   }
 
   const noMediaYet = input.body.noMediaYet === true;
+  const hasAnyMedia = assetValidation.assets.length > 0 || externalMediaUrl.length > 0;
+  const mediaRightsRequired = hasAnyMedia || !noMediaYet;
   const mediaRightsConfirmed = input.body.mediaRightsConfirmed === true;
-  if (!mediaRightsConfirmed) {
+  if (mediaRightsRequired && !mediaRightsConfirmed) {
     return {
       status: 400,
       corsOrigin,
@@ -698,6 +1087,9 @@ export async function handleOnboardingSubmit(
     openingHours,
     emergencyPhone,
     bookingUrl,
+    domainAndDnsAccess,
+    googleBusinessProfileUrl,
+    targetKeywordsAndCompetitors,
     socialLinks,
     brandColorsOrStyle,
     existingReviewsSource,
@@ -822,7 +1214,11 @@ export async function handleOnboardingSubmit(
     };
   }
 
-  await Promise.allSettled([
+  const formattedAddress = [street, `${postalCode} ${city}`.trim(), country]
+    .filter(Boolean)
+    .join(', ');
+
+  const notifyResults = await Promise.allSettled([
     sendOnboardingTelegramAlert({
       referenceId,
       slug,
@@ -839,7 +1235,21 @@ export async function handleOnboardingSubmit(
       assetCount: assetValidation.assets.length,
       hasExternalMedia: externalMediaUrl.length > 0,
     }),
+    sendClientConfirmationEmail({
+      referenceId,
+      slug,
+      lang,
+      companyName,
+      email,
+      primaryMarket,
+      address: formattedAddress,
+      assetCount: assetValidation.assets.length,
+      externalMediaUrl,
+    }),
   ]);
+
+  const clientEmailSent =
+    notifyResults[2]?.status === 'fulfilled' && notifyResults[2].value === true;
 
   return {
     status: 201,
@@ -848,6 +1258,7 @@ export async function handleOnboardingSubmit(
       ok: true,
       referenceId,
       assetCount: assetValidation.assets.length,
+      clientEmailSent,
       companyFacts,
       websiteBrief,
     },

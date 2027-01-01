@@ -126,18 +126,38 @@ export function parseCookieHeader(cookieHeader: string): Record<string, string> 
   return out;
 }
 
-export function buildNamingSessionCookie(token: string, headers: ApiHeaderMap | undefined): string {
+export function buildNamingSessionCookie(
+  token: string,
+  headers: ApiHeaderMap | undefined,
+  options?: { expSec?: number; nowMs?: number }
+): string {
   const proto = readHeaderValue(headers, 'x-forwarded-proto').toLowerCase();
   const host = readHeaderValue(headers, 'host').toLowerCase();
   const isLocalDev =
     (host.startsWith('localhost:') || host === 'localhost' || host.startsWith('127.0.0.1')) &&
     proto !== 'https';
 
+  let maxAgeSec = NAMING_TOKEN_TTL_SECONDS;
+  if (typeof options?.expSec === 'number' && Number.isSafeInteger(options.expSec)) {
+    const nowSec = Math.floor((options.nowMs ?? Date.now()) / 1000);
+    maxAgeSec = Math.max(60, Math.min(90 * 24 * 60 * 60, options.expSec - nowSec));
+  } else {
+    const match = TOKEN_PATTERN.exec(token.trim());
+    if (match) {
+      const parsedExp = Number(match[1]);
+      const nowSec = Math.floor((options?.nowMs ?? Date.now()) / 1000);
+      if (Number.isSafeInteger(parsedExp) && parsedExp > nowSec) {
+        maxAgeSec = Math.max(60, Math.min(90 * 24 * 60 * 60, parsedExp - nowSec));
+      }
+    }
+  }
+
   const parts = [
     `${NAMING_SESSION_COOKIE}=${token}`,
     'Path=/',
     'HttpOnly',
     'SameSite=Strict',
+    `Max-Age=${maxAgeSec}`,
   ];
   if (!isLocalDev) {
     parts.push('Secure');

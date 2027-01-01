@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 const TEST_SECRET = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0';
 
 let server;
+let securityLib;
 let onboardingAuth;
 let uploadRoute;
 let submitRoute;
@@ -20,6 +21,7 @@ before(async () => {
     appType: 'custom',
     logLevel: 'silent',
   });
+  securityLib = await server.ssrLoadModule('/api/_lib/security.ts');
   onboardingAuth = await server.ssrLoadModule('/api/_lib/onboarding-auth.ts');
   uploadRoute = await server.ssrLoadModule('/api/onboarding-upload-url.ts');
   submitRoute = await server.ssrLoadModule('/api/onboarding-submit.ts');
@@ -189,6 +191,21 @@ test('Upload URL endpoint rejects invalid token and non-JSON content-type', asyn
   });
   assert.equal(okVerify.status, 200);
   assert.equal(okVerify.payload.valid, true);
+  assert.ok(okVerify.setCookie?.includes(`${onboardingAuth.ONBOARDING_SESSION_COOKIE}=${validToken}`));
+  assert.ok(okVerify.setCookie?.includes('HttpOnly'));
+  assert.ok(okVerify.setCookie?.includes('SameSite=Strict'));
+
+  // Cookie-authenticated verify works without resending token in body
+  const cookieVerify = await uploadRoute.handleOnboardingUploadUrl({
+    headers: {
+      ...headers,
+      cookie: `${onboardingAuth.ONBOARDING_SESSION_COOKIE}=${validToken}`,
+    },
+    body: { action: 'verify', slug: 'muster-bau' },
+    remoteAddress: '198.51.100.5',
+  });
+  assert.equal(cookieVerify.status, 200);
+  assert.equal(cookieVerify.payload.valid, true);
 
   const expiredToken = onboardingAuth.signOnboardingToken('muster-bau', TEST_SECRET, {
     nowMs: Date.now() - 15 * 24 * 60 * 60 * 1000,
@@ -277,17 +294,75 @@ test('Onboarding submit enforces cross-client path isolation, rights confirmatio
   });
   assert.equal(missingRights.status, 400);
 
-  // Reject missing mediaRightsConfirmed even when no media assets are attached
-  const missingRightsNoMedia = await submitRoute.handleOnboardingSubmit({
+  // Reject missing mediaRightsConfirmed when externalMediaUrl is provided even if noMediaYet=true
+  const missingRightsCloudLink = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      ...baseBody,
+      noMediaYet: true,
+      externalMediaUrl: 'https://drive.google.com/drive/folders/example123',
+      mediaRightsConfirmed: false,
+    },
+    remoteAddress: '198.51.100.13',
+  });
+  assert.equal(missingRightsCloudLink.status, 400);
+
+  // Allow submit WITHOUT mediaRightsConfirmed when noMediaYet=true and zero files/cloud-link
+  const noMediaAllowed = await submitRoute.handleOnboardingSubmit({
     headers,
     body: {
       ...baseBody,
       noMediaYet: true,
       mediaRightsConfirmed: false,
     },
-    remoteAddress: '198.51.100.13',
+    remoteAddress: '198.51.100.15',
   });
-  assert.equal(missingRightsNoMedia.status, 400);
+  assert.equal(noMediaAllowed.status, 201);
+  assert.equal(noMediaAllowed.payload.ok, true);
+
+  // Append-media mode enforces valid refId, media presence, rights confirmation, and succeeds with cookie auth
+  const badRefAppend = await submitRoute.handleOnboardingSubmit({
+    headers: {
+      ...headers,
+      cookie: `${onboardingAuth.ONBOARDING_SESSION_COOKIE}=${token}`,
+    },
+    body: {
+      action: 'append-media',
+      slug: 'muster-bau',
+      referenceId: 'INVALID',
+      mediaRightsConfirmed: true,
+      externalMediaUrl: 'https://drive.google.com/drive/folders/example123',
+    },
+    remoteAddress: '198.51.100.16',
+  });
+  assert.equal(badRefAppend.status, 400);
+
+  const okAppend = await submitRoute.handleOnboardingSubmit({
+    headers: {
+      ...headers,
+      cookie: `${onboardingAuth.ONBOARDING_SESSION_COOKIE}=${token}`,
+    },
+    body: {
+      action: 'append-media',
+      slug: 'muster-bau',
+      referenceId: String(noMediaAllowed.payload.referenceId),
+      mediaRightsConfirmed: true,
+      uploadedAssets: [
+        {
+          category: 'logo',
+          bucket: 'veltor-onboarding-assets',
+          objectPath: 'muster-bau/logo/999-logo.png',
+          originalName: 'logo.png',
+          mimeType: 'image/png',
+          sizeBytes: 2048,
+        },
+      ],
+    },
+    remoteAddress: '198.51.100.17',
+  });
+  assert.equal(okAppend.status, 200);
+  assert.equal(okAppend.payload.appended, true);
+  assert.equal(okAppend.payload.addedCount, 1);
 
   // Reject expired 14-day invite token on submit
   const expiredSubmitToken = onboardingAuth.signOnboardingToken('muster-bau', TEST_SECRET, {
@@ -516,4 +591,225 @@ test('Onboarding summary PDF generator outputs valid multi-section PDF 1.4 with 
   assert.ok(text.includes('Muster Bau GmbH'));
   assert.ok(text.includes('xref\n'));
   assert.ok(text.trimEnd().endsWith('%%EOF'));
+});
+
+test('Cookie-only submit, clientEmailSent flag, and Step 3 optional build fields work end-to-end', async () => {
+  const token = onboardingAuth.signOnboardingToken('cookie-client', TEST_SECRET);
+  const headers = {
+    host: '127.0.0.1:5173',
+    origin: 'http://127.0.0.1:5173',
+    'content-type': 'application/json',
+    'sec-fetch-site': 'same-origin',
+    cookie: `${onboardingAuth.ONBOARDING_SESSION_COOKIE}=${token}`,
+  };
+
+  // Without RESEND_API_KEY -> clientEmailSent must be false
+  const prevResend = process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  try {
+    const res = await submitRoute.handleOnboardingSubmit({
+      headers,
+      body: {
+        slug: 'cookie-client',
+        lang: 'de',
+        primaryMarket: 'at',
+        companyName: 'Cookie Test GmbH',
+        street: 'Ringstraße 5',
+        postalCode: '1010',
+        city: 'Wien',
+        country: 'Österreich',
+        email: 'office@cookietest.at',
+        domainAndDnsAccess: 'Cloudflare DNS vorhanden',
+        googleBusinessProfileUrl: 'https://maps.google.com/?cid=12345',
+        targetKeywordsAndCompetitors: 'Solar Wien | konkurrent.at',
+        noMediaYet: true,
+        mediaRightsConfirmed: false,
+      },
+      remoteAddress: '198.51.100.41',
+    });
+    assert.equal(res.status, 201);
+    assert.equal(res.payload.ok, true);
+    assert.equal(res.payload.clientEmailSent, false);
+    assert.equal(res.payload.websiteBrief.domainAndDnsAccess, 'Cloudflare DNS vorhanden');
+    assert.equal(res.payload.websiteBrief.googleBusinessProfileUrl, 'https://maps.google.com/?cid=12345');
+    assert.equal(res.payload.websiteBrief.targetKeywordsAndCompetitors, 'Solar Wien | konkurrent.at');
+  } finally {
+    if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
+  }
+});
+
+test('append-media enforces rights, 404 on unknown ref, merge+cap without silent drop, and idempotency', async () => {
+  const token = onboardingAuth.signOnboardingToken('append-client', TEST_SECRET);
+  const headers = {
+    host: '127.0.0.1:5173',
+    origin: 'http://127.0.0.1:5173',
+    'content-type': 'application/json',
+    'sec-fetch-site': 'same-origin',
+    cookie: `${onboardingAuth.ONBOARDING_SESSION_COOKIE}=${token}`,
+  };
+
+  // Missing mediaRightsConfirmed -> 400
+  const noRights = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      action: 'append-media',
+      slug: 'append-client',
+      referenceId: 'OB-2027-ABCDEF12',
+      mediaRightsConfirmed: false,
+      externalMediaUrl: 'https://drive.google.com/drive/folders/test',
+    },
+    remoteAddress: '198.51.100.60',
+  });
+  assert.equal(noRights.status, 400);
+
+  // Empty media -> 400
+  const noMedia = await submitRoute.handleOnboardingSubmit({
+    headers,
+    body: {
+      action: 'append-media',
+      slug: 'append-client',
+      referenceId: 'OB-2027-ABCDEF12',
+      mediaRightsConfirmed: true,
+    },
+    remoteAddress: '198.51.100.61',
+  });
+  assert.equal(noMedia.status, 400);
+
+  // Mock Supabase + public DNS to verify 404, PATCH merge, cap overflow (400), and idempotency
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevKey = process.env.SUPABASE_SECRET_KEY;
+  const origFetch = globalThis.fetch;
+
+  let storedAssets = Array.from({ length: 49 }, (_, i) => ({
+    category: 'team',
+    bucket: 'veltor-onboarding-assets',
+    objectPath: `append-client/team/existing-${i}.jpg`,
+    originalName: `existing-${i}.jpg`,
+    mimeType: 'image/jpeg',
+    sizeBytes: 1024,
+  }));
+  let patchCount = 0;
+
+  process.env.SUPABASE_URL = 'https://mock-project.supabase.co';
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_mock_key_1234567890abcdef';
+  securityLib.setDnsLookupForTesting(async () => [{ address: '198.51.100.200', family: 4 }]);
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    const method = (init?.method || 'GET').toUpperCase();
+    if (u.includes('OB-2027-00000000') && method === 'GET') {
+      return new Response(JSON.stringify([]), { status: 200 });
+    }
+    if (u.includes('OB-2027-ABCDEF12') && method === 'GET') {
+      return new Response(
+        JSON.stringify([
+          {
+            reference_id: 'OB-2027-ABCDEF12',
+            uploaded_assets: storedAssets,
+            external_media_url: '',
+          },
+        ]),
+        { status: 200 }
+      );
+    }
+    if (u.includes('OB-2027-ABCDEF12') && method === 'PATCH') {
+      patchCount += 1;
+      const body = JSON.parse(String(init?.body || '{}'));
+      storedAssets = body.uploaded_assets;
+      return new Response(null, { status: 204 });
+    }
+    return new Response(JSON.stringify({}), { status: 200 });
+  };
+
+  try {
+    // Unknown reference / foreign slug -> 404
+    const notFound = await submitRoute.handleOnboardingSubmit({
+      headers,
+      body: {
+        action: 'append-media',
+        slug: 'append-client',
+        referenceId: 'OB-2027-00000000',
+        mediaRightsConfirmed: true,
+        externalMediaUrl: 'https://drive.google.com/drive/folders/test',
+      },
+      remoteAddress: '198.51.100.62',
+    });
+    assert.equal(notFound.status, 404);
+
+    // 49 existing + 2 new = 51 > 50 cap -> explicit 400 (must NOT silently drop)
+    const capOverflow = await submitRoute.handleOnboardingSubmit({
+      headers,
+      body: {
+        action: 'append-media',
+        slug: 'append-client',
+        referenceId: 'OB-2027-ABCDEF12',
+        mediaRightsConfirmed: true,
+        uploadedAssets: [
+          {
+            category: 'logo',
+            bucket: 'veltor-onboarding-assets',
+            objectPath: 'append-client/logo/new-1.png',
+            originalName: 'new-1.png',
+            mimeType: 'image/png',
+            sizeBytes: 2048,
+          },
+          {
+            category: 'logo',
+            bucket: 'veltor-onboarding-assets',
+            objectPath: 'append-client/logo/new-2.png',
+            originalName: 'new-2.png',
+            mimeType: 'image/png',
+            sizeBytes: 2048,
+          },
+        ],
+      },
+      remoteAddress: '198.51.100.63',
+    });
+    assert.equal(capOverflow.status, 400);
+    assert.equal(patchCount, 0);
+
+    // 49 existing + 1 new = 50 -> succeeds, PATCH called once, idempotent replay skips second PATCH
+    const idemHeaders = { ...headers, 'x-idempotency-key': 'append_idem_key_1234567890' };
+    const appendBody = {
+      action: 'append-media',
+      slug: 'append-client',
+      referenceId: 'OB-2027-ABCDEF12',
+      mediaRightsConfirmed: true,
+      uploadedAssets: [
+        {
+          category: 'logo',
+          bucket: 'veltor-onboarding-assets',
+          objectPath: 'append-client/logo/final-50.png',
+          originalName: 'final-50.png',
+          mimeType: 'image/png',
+          sizeBytes: 2048,
+        },
+      ],
+    };
+
+    const okMerge = await submitRoute.handleOnboardingSubmit({
+      headers: idemHeaders,
+      body: appendBody,
+      remoteAddress: '198.51.100.64',
+    });
+    assert.equal(okMerge.status, 200);
+    assert.equal(okMerge.payload.addedCount, 1);
+    assert.equal(okMerge.payload.totalAssetCount, 50);
+    assert.equal(patchCount, 1);
+
+    const dupMerge = await submitRoute.handleOnboardingSubmit({
+      headers: idemHeaders,
+      body: appendBody,
+      remoteAddress: '198.51.100.65',
+    });
+    assert.equal(dupMerge.status, 200);
+    assert.equal(dupMerge.payload.duplicate, true);
+    assert.equal(patchCount, 1);
+  } finally {
+    globalThis.fetch = origFetch;
+    securityLib.setDnsLookupForTesting(null);
+    if (prevUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = prevUrl;
+    if (prevKey === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = prevKey;
+  }
 });
