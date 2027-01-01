@@ -137,6 +137,75 @@ function extractResponseValue(responses: Record<string, unknown>, key: string): 
 
 const BOOKED_EVENTS = new Set(['BOOKING_CREATED', 'BOOKING_RESCHEDULED']);
 const CANCELLED_EVENTS = new Set(['BOOKING_CANCELLED']);
+const ALLOWED_GSHEET_HOSTS = new Set(['script.google.com', 'script.googleusercontent.com']);
+
+function extractAttendeeEmail(body: Record<string, unknown>): string {
+  const payload = isPlainObject(body.payload) ? body.payload : {};
+  const attendees = Array.isArray(payload.attendees) ? payload.attendees : [];
+  const firstAttendee = isPlainObject(attendees[0]) ? attendees[0] : {};
+  const responses = isPlainObject(payload.responses) ? payload.responses : {};
+  const candidate = (
+    cleanText(firstAttendee.email, 160) || extractResponseValue(responses, 'email')
+  )
+    .trim()
+    .toLowerCase();
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(candidate) ? candidate : '';
+}
+
+async function syncBookingToOutreachSheet(
+  triggerEvent: string,
+  body: Record<string, unknown>,
+  requestId: string
+): Promise<void> {
+  if (!BOOKED_EVENTS.has(triggerEvent) && !CANCELLED_EVENTS.has(triggerEvent)) return;
+
+  const webhookUrl = (
+    process.env.OUTREACH_GSHEET_WEBHOOK ||
+    process.env.GSHEET_WEBHOOK ||
+    ''
+  ).trim();
+  if (!isSafeOutboundHttpsUrl(webhookUrl)) return;
+
+  let hostname = '';
+  try {
+    hostname = new URL(webhookUrl).hostname.toLowerCase();
+  } catch {
+    return;
+  }
+  if (!ALLOWED_GSHEET_HOSTS.has(hostname)) return;
+
+  const attendeeEmail = extractAttendeeEmail(body);
+  if (!attendeeEmail) return;
+
+  const payload = isPlainObject(body.payload) ? body.payload : {};
+  const title = cleanText(payload.title || payload.eventTitle || payload.type, 160) || '15-Min Call';
+  const startTime = cleanText(payload.startTime, 60);
+  const bookingUid = cleanText(payload.uid || payload.bookingId, 64);
+
+  try {
+    const res = await safeServerFetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'cal_booking',
+        email: attendeeEmail,
+        event: triggerEvent,
+        booking_uid: bookingUid,
+        start_time: startTime,
+        title,
+      }),
+    });
+    if (!res.ok) {
+      console.error('[veltor-cal-outreach-sheet-sync-error]', { requestId, status: res.status });
+    }
+  } catch (err) {
+    const safeErr = sanitizeInternalError(err);
+    console.error('[veltor-cal-outreach-sheet-sync-error]', {
+      requestId,
+      errorClass: safeErr.errorClass,
+    });
+  }
+}
 
 async function syncBookingStateToSupabase(
   triggerEvent: string,
@@ -149,17 +218,8 @@ async function syncBookingStateToSupabase(
   const supabaseKey = readSupabaseServerKey();
   if (!isSafeOutboundHttpsUrl(supabaseUrl) || !supabaseKey) return;
 
-  const payload = isPlainObject(body.payload) ? body.payload : {};
-  const attendees = Array.isArray(payload.attendees) ? payload.attendees : [];
-  const firstAttendee = isPlainObject(attendees[0]) ? attendees[0] : {};
-  const responses = isPlainObject(payload.responses) ? payload.responses : {};
-  const attendeeEmail = (
-    cleanText(firstAttendee.email, 160) || extractResponseValue(responses, 'email')
-  )
-    .trim()
-    .toLowerCase();
-
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(attendeeEmail)) return;
+  const attendeeEmail = extractAttendeeEmail(body);
+  if (!attendeeEmail) return;
 
   const patch = CANCELLED_EVENTS.has(triggerEvent)
     ? { booked_at: null }
@@ -300,8 +360,11 @@ export async function handleCalWebhook({
       };
     }
 
-    // Persist the booking state before notifying, so reminder emails stop even if Telegram fails.
-    await syncBookingStateToSupabase(triggerEvent, parsed, requestId);
+    // Persist booking state to both Supabase (website inbound) and Outreach Google Sheet before notifying.
+    await Promise.all([
+      syncBookingStateToSupabase(triggerEvent, parsed, requestId),
+      syncBookingToOutreachSheet(triggerEvent, parsed, requestId),
+    ]);
 
     const tg = readTelegramConfig();
     if (!tg) {
