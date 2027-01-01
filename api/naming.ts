@@ -303,15 +303,18 @@ function parseAndValidateInput(
     };
   }
 
-  const readOpt = (field: string): { ok: true; value: string } | { ok: false; error: string } => {
+  const readOpt = (
+    field: string,
+    maxLen = 300
+  ): { ok: true; value: string } | { ok: false; error: string } => {
     const raw = typeof body[field] === 'string' ? body[field].trim() : '';
-    if (raw.length > 300) {
-      return { ok: false, error: `Das Feld "${field}" darf maximal 300 Zeichen enthalten.` };
+    if (raw.length > maxLen) {
+      return { ok: false, error: `Das Feld "${field}" darf maximal ${maxLen} Zeichen enthalten.` };
     }
-    return { ok: true, value: sanitizeText(raw, 300) };
+    return { ok: true, value: sanitizeText(raw, maxLen) };
   };
 
-  const zielgruppe = readOpt('zielgruppe');
+  const zielgruppe = readOpt('zielgruppe', 400);
   if (!zielgruppe.ok) return { ok: false, status: 400, error: zielgruppe.error };
   const tonalitaet = readOpt('tonalitaet');
   if (!tonalitaet.ok) return { ok: false, status: 400, error: tonalitaet.error };

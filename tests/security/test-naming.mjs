@@ -443,6 +443,7 @@ test('robots.txt disallows /namen and template enforces XSS safety, sessionStora
   assert.equal(html.includes('Google Gemini / Groq'), true);
   assert.equal(html.includes('savedFavorites'), true);
   assert.equal(html.includes('id="branche-tags"'), true);
+  assert.equal(html.includes('id="zielgruppe-tags"'), true);
   assert.equal(html.includes('Entrümpelung'), true);
   assert.equal(html.includes('https://cal.com/veltorcore/15min'), true);
 });
