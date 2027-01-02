@@ -5,7 +5,6 @@ import ProofMatrix from './ProofMatrix';
 import OfferStack from './OfferStack';
 import MultiStepFunnel from './MultiStepFunnel';
 import FunnelErrorBoundary from './FunnelErrorBoundary';
-import LegalFooter from './LegalFooter';
 import MobileStickyBar from './MobileStickyBar';
 import CookieBanner from './CookieBanner';
 import type { EstimatorSelection } from './SystemEstimator';
@@ -76,26 +75,15 @@ export interface BelowFoldChromeProps {
 }
 
 export function BelowFoldChrome({
-  landingMode,
   jurisdiction,
   t,
   cookieOpenCount,
   cookieBannerVisible,
-  onSelectJurisdiction,
   onStartFunnel,
-  onOpenCookieSettings,
   onCookieVisibilityChange,
 }: BelowFoldChromeProps) {
   return (
     <>
-      <LegalFooter
-        mode={landingMode}
-        jurisdiction={jurisdiction}
-        onSelectJurisdiction={onSelectJurisdiction}
-        t={t}
-        onOpenCookieSettings={onOpenCookieSettings}
-      />
-
       <MobileStickyBar
         t={t}
         cookieBannerVisible={cookieBannerVisible}

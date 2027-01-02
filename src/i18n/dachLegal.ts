@@ -183,6 +183,13 @@ export const DACH_LEGAL_BLOCKS: Pick<
       ],
     },
     {
+      heading: 'Technische Bedienung & Kompatibilität',
+      lines: [
+        'Alle zentralen Bereiche der Website sind per Tastatur (Tab, Shift+Tab, Enter, Escape) sowie über den Skip-to-Content-Link direkt am Seitenanfang erreichbar. Das Layout ist für gängige Desktop- und Mobilgeräte sowie für Browser-Zoom bis 200 % ohne horizontales Scrollen ausgelegt.',
+        'Animationen respektieren die Betriebssystem-Einstellung „Bewegung reduzieren“ (prefers-reduced-motion). Sollten einzelne Formulare oder Terminbuchungen in Ihrer Umgebung schwer zugänglich sein, übernehmen wir die Anfrage jederzeit direkt per E-Mail oder Telefon.',
+      ],
+    },
+    {
       heading: 'Feedback & Durchsetzungsstelle',
       lines: [
         `Barrieren melden: ${OPERATOR.legalEmail} oder telefonisch unter ${OPERATOR.phoneDisplay}`,

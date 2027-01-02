@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { JurisdictionId, OfferVariantCopy } from '../config/offerVariants';
+import { DACH_LEGAL_BLOCKS } from '../i18n/dachLegal';
 import { OPERATOR, type ContentBundle } from '../i18n/shared';
 import type { LandingMode } from '../utils/attribution';
 import CookieBanner from './CookieBanner';
@@ -29,21 +30,6 @@ export default function LegalPages({
   onJumpToFunnel,
 }: LegalPagesProps) {
   const [cookieOpenCount, setCookieOpenCount] = useState(0);
-  const [dachLegal, setDachLegal] = useState<Pick<
-    ContentBundle['legal'],
-    'imprintBlocks' | 'privacyBlocks' | 'accessibilityBlocks'
-  > | null>(null);
-
-  useEffect(() => {
-    if (jurisdiction !== 'dach' || dachLegal) return;
-    let active = true;
-    void import('../i18n/dachLegal').then((mod) => {
-      if (active) setDachLegal(mod.DACH_LEGAL_BLOCKS);
-    });
-    return () => {
-      active = false;
-    };
-  }, [jurisdiction, dachLegal]);
 
   const isUkPrivacyPath =
     typeof window !== 'undefined' &&
@@ -91,7 +77,7 @@ export default function LegalPages({
         : t.legal.privacyTitle
       : t.legal.accessibilityTitle;
 
-  const legalSource = jurisdiction === 'dach' && dachLegal ? dachLegal : t.legal;
+  const legalSource = jurisdiction === 'dach' ? DACH_LEGAL_BLOCKS : t.legal;
   const blocks =
     pageType === 'imprint'
       ? legalSource.imprintBlocks

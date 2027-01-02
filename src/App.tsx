@@ -13,6 +13,7 @@ import { scrollToSection } from './utils/scrollToSection';
 import { applyDocumentSeoMeta, applyNotFoundSeoMeta, getRouteSeoMeta } from './utils/seoMeta';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import LegalFooter from './components/LegalFooter';
 import NotFoundPage from './components/NotFoundPage';
 import SkipLink from './components/SkipLink';
 import type { EstimatorSelection } from './components/SystemEstimator';
@@ -342,7 +343,7 @@ export default function App() {
 
   if (legalPageType) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+      <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
         <LegalPages
           pageType={legalPageType}
           jurisdiction={jurisdiction}
@@ -456,6 +457,14 @@ export default function App() {
           </Suspense>
         </SectionErrorBoundary>
       </main>
+
+      <LegalFooter
+        mode={landingMode}
+        jurisdiction={jurisdiction}
+        onSelectJurisdiction={handleSelectJurisdiction}
+        t={t}
+        onOpenCookieSettings={() => setCookieOpenCount((c) => c + 1)}
+      />
 
       <SectionErrorBoundary>
         <Suspense fallback={null}>
